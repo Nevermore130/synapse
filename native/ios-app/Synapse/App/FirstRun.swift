@@ -30,14 +30,12 @@ enum FirstRun {
         defaults.set(record.rawValue, forKey: key)
     }
 
-    /// Whether to show it at this launch. Scripted launches (the in-app tests, the screenshot and check
-    /// scripts, which all pass `-poki…` arguments) have nobody to go through it; `-pokiScreen welcome` asks
-    /// for it.
+    /// Whether to show it at this launch. A scripted launch has nobody to go through it;
+    /// `-pokiScreen welcome` asks for it.
     static func isDue(defaults: UserDefaults = .standard) -> Bool {
-        let arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        let arguments = ScriptedLaunch.arguments(of: defaults)
         if arguments["pokiScreen"] as? String == "welcome" { return true }
-        if ProcessInfo.processInfo.environment["XCTestBundlePath"] != nil { return false }
-        if arguments.keys.contains(where: { $0.hasPrefix("poki") }) { return false }
+        if ScriptedLaunch.isOn(arguments: arguments) { return false }
         return defaults.string(forKey: key) == Record.due.rawValue
     }
 

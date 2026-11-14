@@ -24,8 +24,11 @@ enum ApprovalNotice {
         center.delegate = ApprovalNoticeDelegate.shared
     }
 
+    /// Asks iOS to let Synapse send notifications. A scripted launch does not ask: iOS's question would
+    /// wait over every screen for an answer nobody gives.
     static func requestPermission() {
         Task { @MainActor in registerActions() }
+        guard !ScriptedLaunch.isOn() else { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             Task { @MainActor in AppLog.shared.add("notice", granted ? "notifications allowed" : "notifications not allowed") }
         }
