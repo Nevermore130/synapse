@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes the asset catalogs (macOS, needs swiftc). They are generated, not checked in. Run before xcodegen.
-# - The app icon and the launch screen's mark are drawn by scripts/draw-artwork.swift with the code that
+# - The app icon and the launch screen's mark are drawn by scripts/draw-artwork.sh with the code that
 #   draws Synapse's mark in the app, so there is no picture of it to keep in step. The icon is a
 #   full-bleed 1024 image (iOS applies its own corner mask), listed again for the dark appearance,
 #   because iOS makes its own darker version of an icon that has no dark entry.
@@ -18,10 +18,7 @@ colour() { # <catalog> <name> <red> <green> <blue>, each 0x00 to 0xFF
   echo "{\"colors\":[{\"idiom\":\"universal\",\"color\":{\"color-space\":\"srgb\",\"components\":{\"red\":\"$3\",\"green\":\"$4\",\"blue\":\"$5\",\"alpha\":\"1.000\"}}}],$INFO}" > "$1/$2.colorset/Contents.json"
 }
 
-DRAW="$(mktemp -d)/draw-artwork"
-xcrun --sdk macosx swiftc -parse-as-library \
-  "$HERE/Shared/SynapsePalette.swift" "$HERE/Shared/CoreLook.swift" "$HERE/Shared/SynapseMark.swift" \
-  "$HERE/scripts/draw-artwork.swift" -o "$DRAW"
+DRAW="$HERE/scripts/draw-artwork.sh"
 
 app_icon() {
   local set="$1/AppIcon.appiconset"
