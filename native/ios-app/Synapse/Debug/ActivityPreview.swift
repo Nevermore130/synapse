@@ -251,7 +251,7 @@ private struct LockScreenFrame: View {
         let card = RoundedRectangle(cornerRadius: ActivityMetrics.lockCorner, style: .continuous)
         LockScreenCard(face: state.face).dynamicTypeSize(...ActivityMetrics.largestType)
             .frame(maxWidth: 371)
-            .background(ActivityTheme.current.lockBackground ?? Color(.secondarySystemGroupedBackground), in: card)
+            .background(ActivityTheme.current.lockBackground, in: card)
             .containerShape(card)
             .clipShape(card)
     }
@@ -280,7 +280,7 @@ private struct TopBannerFrame: View {
 
             LockScreenCard(face: state.face).dynamicTypeSize(...ActivityMetrics.largestType)
                 .frame(maxWidth: 371)
-                .background(ActivityTheme.current.lockBackground ?? Site.boardBlue, in: card)
+                .background(ActivityTheme.current.lockBackground, in: card)
                 .containerShape(card)
                 .clipShape(card)
                 .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
@@ -331,7 +331,7 @@ private struct IslandExpandedFrame: View {
     }
 }
 
-/// The compact island: the bear's block, the camera, the words, and the minimal circle beside it.
+/// The compact island: the mark's block, the camera, the words, and the minimal circle beside it.
 private struct IslandCompactFrame: View {
     var state: PokiState
     /// `-pokiActivityClip YES`: the line the system cuts at, dashed red, to compare with the design.

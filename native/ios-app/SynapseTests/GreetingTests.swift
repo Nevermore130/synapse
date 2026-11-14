@@ -30,7 +30,7 @@ final class GreetingTests: XCTestCase {
         return (app, chat)
     }
 
-    /// With Never Ask the line under the bear says what still asks, as the top of Approvals has it:
+    /// With Never Ask the line under Synapse's picture says what still asks, as the top of Approvals has it:
     /// payments, deletions and Wallet need the owner, and the other sensitive steps go ahead.
     func testTheGreetingPromisesToAskOnlyWhenAskingIsOn() {
         let (_, off) = newChat(asking: .off)

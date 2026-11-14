@@ -143,13 +143,10 @@ struct TaskCard: View {
             .frame(width: 20, height: 20).background(color, in: .circle)
     }
 
-    /// Synapse's face while the task is alive; a tick, a cross or a stop sign once it is over.
+    /// Synapse's mark while the task is alive; where the task was once it is over.
     @ViewBuilder private var mark: some View {
         switch state {
-        case .running:
-            // On the blue card the face needs no edge: its own blue is the card's.
-            PokiBear(mood: .onYourPhone, small: true).frame(width: 34, height: 34)
-                .clipShape(.rect(cornerRadius: 10, style: .continuous))
+        case .running: PokiAvatar(size: 34, mood: .onYourPhone)
         case .needsYou: PokiAvatar(size: 34, mood: .needsYou)
         case .yourTurn: PokiAvatar(size: 34, mood: .yourTurn)
         case .done, .failed, .stopped:
@@ -158,7 +155,7 @@ struct TaskCard: View {
             } else if usedBrowser {
                 BrowserIcon()
             } else {
-                BearAvatar(size: 32)
+                PokiAvatar(size: 32)
             }
         }
     }
@@ -397,7 +394,7 @@ struct ApprovalAskCard: View {
         // as an alert's buttons.
         let answers = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(AnswerRow())
         VStack(alignment: .leading, spacing: 14) {
-            // At the accessibility sizes the question has the card's whole width under the bear and the
+            // At the accessibility sizes the question has the card's whole width under the mark and the
             // countdown, so a word is never broken in the middle ("Allow pay-ment?").
             if typeSize.isAccessibilitySize {
                 HStack(alignment: .center, spacing: 12) {

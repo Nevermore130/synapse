@@ -497,7 +497,7 @@ final class InProcessPasscodeTests: XCTestCase {
     }
 
     /// ESP-448 on the redesigned home: once the launcher hands a task to the mounted image, the chat,
-    /// Home's line and the bear stop saying Local Connection is off. If the session then fails to open,
+    /// Home's line and the mark stop saying Local Connection is off. If the session then fails to open,
     /// the chat says that instead and links to Setup.
     func testOnCellularTheChatTalksAboutTheLocalSessionNotTheLoopback() async {
         await handOverToTheMountedImage()
@@ -507,7 +507,7 @@ final class InProcessPasscodeTests: XCTestCase {
         let chat = ChatModel(app: model)
         XCTAssertNotEqual(SetupIssueHint.first(model: model)?.target, .step(.loopback), "the chat while the session opens")
         XCTAssertNotEqual(SetupIssueHint.home(model: model)?.target, .step(.loopback), "Home while the session opens")
-        XCTAssertNotEqual(PokiStatus.current(model: model, chat: chat).mood, .hello, "the bear while the session opens")
+        XCTAssertNotEqual(PokiStatus.current(model: model, chat: chat).mood, .hello, "the mark while the session opens")
 
         session.answer(["ok": false, "code": "missing_framework"])
         await waitFor("the local failure is reported") { self.model.host.currentRunner.describe.contains("missing_framework") }
@@ -642,7 +642,7 @@ final class FrontendSubtractionTests: XCTestCase {
         XCTAssertTrue(model.sessionOn, "Pause stands by; it does not turn Synapse off")
     }
 
-    /// ESP-340: the bear sleeps and the Hands switch reads "Paused" only after the owner's own pause.
+    /// ESP-340: the mark goes grey and the Hands switch reads "Paused" only after the owner's own pause.
     /// Standing by right after Turn On, or after the idle time, is not a pause: read from `runnerPaused`
     /// (what Pause and Resume go by), Synapse looked asleep the moment it was turned on.
     func testOnlyTheOwnersPauseCountsAsResting() {
@@ -681,7 +681,7 @@ final class FrontendSubtractionTests: XCTestCase {
 
     /// The owner (2026-11-13): standing by, after Turn On or after the owner's pause, takes the next
     /// task by itself, so Synapse's picture and word (home, chat, card) and the Live Activity say Ready.
-    /// Before, the owner's pause said Paused under a sleeping bear, and the island said it while
+    /// Before, the owner's pause said Paused under a sleeping picture, and the island said it while
     /// standing by.
     func testStandingByAndTheOwnersPauseSayReady() throws {
         UserDefaults.standard.removeObject(forKey: "wantsOn")
@@ -713,7 +713,7 @@ final class FrontendSubtractionTests: XCTestCase {
         XCTAssertTrue(model.ownerPaused && model.runnerPaused)
         let status = PokiStatus.current(model: model, chat: chat)
         XCTAssertEqual(status.word, "Ready", "the owner's pause")
-        XCTAssertEqual(status.mood, .ready, "the bear is awake")
+        XCTAssertEqual(status.mood, .ready, "the mark is awake")
 
         var island = PokiState(phase: .idle, headline: "Runner asleep", thumbnailVersion: 0)
         island.runnerPaused = true

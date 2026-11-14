@@ -2,9 +2,8 @@ import Foundation
 import Observation
 
 /// What the phone asks of the app to spare it: Low Power Mode, and heat. The home page's suggestion
-/// rows, its light and the three-dimensional bear all read it here, so they rest together and go on
-/// together when the phone is back to normal: the rows and the light stand still, and the bear is
-/// its flat picture.
+/// rows, its light and Synapse's mark all read it here, so they rest together and go on together
+/// when the phone is back to normal.
 ///
 /// `-pokiStrain lowPower`, `-pokiStrain hot` or both hold a state on, to see it in the simulator,
 /// which never has Low Power Mode and never runs hot. Debug builds only.

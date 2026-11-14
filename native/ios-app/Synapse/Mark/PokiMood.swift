@@ -1,12 +1,6 @@
 import SwiftUI
-import UIKit
 
-// The bear's faces are the ESP-326 prototype's own images (原型/assets/poki/states-1024, drawn for Synapse),
-// scaled to 768 px (PokiBear-<face>.png, the hero and the greeting) and 192 px (PokiBearSmall-<face>.png,
-// avatars). The names are ESP-338's `BearFace` cases, so the Live Activity's small faces and these can
-// become one set once that branch lands.
-
-/// The bear's face: one per state Synapse can be in.
+/// The states Synapse can be in. Each has a status word (`status`) and a look for the mark (`look`).
 enum PokiMood: String, CaseIterable {
     case ready, thinking
     case onYourPhone = "on-your-phone"
@@ -17,7 +11,7 @@ enum PokiMood: String, CaseIterable {
     case cantReach = "cant-reach"
     case listening, speaking, hello
 
-    /// The status word for this face, from the one table of them (`StatusWord`, Shared, which the
+    /// The status word for this state, from the one table of them (`StatusWord`, Shared, which the
     /// widget extension reads too). Standard product language with no subject: "Ready", "Paused".
     var word: String { status.text }
 
@@ -41,35 +35,31 @@ enum PokiMood: String, CaseIterable {
         }
     }
 
-    /// Blue while it is Synapse's own business; amber when it waits for you, green for done, red for a
-    /// problem, grey asleep.
-    var dot: Color {
+    /// How the mark is drawn in this state.
+    var look: CoreLook {
         switch self {
-        case .needsYou, .yourTurn: Tint.amber
-        case .done: Tint.green
-        case .tripped, .cantReach: Tint.red
-        case .paused: Color(.tertiaryLabel)
-        default: Tint.blue
+        case .ready: .ready
+        case .thinking: .thinking
+        case .onYourPhone: .working
+        case .checking: .checking
+        case .needsYou: .needsYou
+        case .yourTurn: .yourTurn
+        case .done: .done
+        case .tripped: .failed
+        case .paused: .paused
+        case .cantReach: .unreachable
+        case .listening: .listening
+        case .speaking: .speaking
+        case .hello: .greeting
         }
     }
 
-    /// The image's own background: the bear sleeps on the night blue.
-    var ground: Color { self == .paused ? Tint.night : Tint.blue }
-
-    static func image(_ mood: PokiMood, small: Bool) -> UIImage? {
-        UIImage(named: "\(small ? "PokiBearSmall" : "PokiBear")-\(mood.rawValue)")
-    }
-
-    /// The bear without its ground, for where it stands on the page itself: every face at 256 px, and
-    /// at 768 px the five the home page shows. A stand-in keyed from the pictures above until the
-    /// artwork comes with its own transparency (ESP-319).
-    static func cutout(_ mood: PokiMood, small: Bool) -> UIImage? {
-        if !small, let large = UIImage(named: "PokiBearCut-\(mood.rawValue)") { return large }
-        return UIImage(named: "PokiBearCutSmall-\(mood.rawValue)")
-    }
+    /// The mark's own colour: cyan while it is Synapse's business, amber when it waits for you, green
+    /// for done, red for a problem, grey while paused.
+    var dot: Color { look.tone }
 }
 
-/// What the bear shows and says now.
+/// What Synapse shows and says now.
 struct PokiStatus: Equatable {
     var mood: PokiMood
     var word: String
@@ -90,14 +80,14 @@ struct PokiStatus: Equatable {
         }
         if let sample = sample() { return sample }
         let voice = model.voice
-        // During a talk the picture stays the three-dimensional bear, with the talk's word beside it: the
-        // flat listening and speaking faces carry sound waves the model does not have.
         if voice.isOn, let talk = voice.talkState {
             switch talk {
             case .connecting, .failed: break
             case .thinking: return PokiStatus(.thinking)
             case .acting: return PokiStatus(.onYourPhone)
-            case .listening, .hearing, .speaking, .interrupted: return PokiStatus(.ready, word: talk.word)
+            case .speaking: return PokiStatus(.speaking, word: talk.word)
+            // Interrupted says so for a moment, and Synapse is listening again already.
+            case .listening, .hearing, .interrupted: return PokiStatus(.listening, word: talk.word)
             }
         }
         if !model.approvals.isEmpty { return PokiStatus(.needsYou) }
@@ -132,7 +122,7 @@ struct PokiStatus: Equatable {
         return acted ? .onYourPhone : .thinking
     }
 
-    /// The boards' sample conversations (`-pokiChat`), for screenshots: the face their scene shows.
+    /// The sample conversations (`-pokiChat`), for screenshots: the state their scene shows.
     private static func sample() -> PokiStatus? {
         guard let scene = UserDefaults.standard.string(forKey: "pokiChat") else { return nil }
         switch scene {
@@ -147,7 +137,7 @@ struct PokiStatus: Equatable {
     }
 }
 
-/// A task that ended well keeps the bear happy for a moment (the prototype's 4.5 s), then it is ready again.
+/// A task that ended well keeps the mark green for a moment (4.5 s), then Synapse is ready again.
 @MainActor
 @Observable
 final class DoneLinger {
@@ -165,39 +155,18 @@ final class DoneLinger {
     }
 }
 
-/// The bear's face, square, on its own blue. `small` takes the avatar set.
-struct PokiBear: View {
-    var mood: PokiMood
-    var small = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            mood.ground
-            if let image = PokiMood.image(mood, small: small) {
-                Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
-                    .id(mood)
-                    .transition(reduceMotion ? .opacity : .scale(scale: 0.86).combined(with: .opacity))
-            }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.3, bounce: 0.55), value: mood)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The bear as an avatar: its face on a rounded square with the app icon's corner (28 % of the side).
-/// In dark, a hairline keeps the blue block's edge where a shadow would glow.
+/// Synapse as an avatar: the mark for its state on the dark tile, with an app icon's corner and a
+/// hairline in the state's colour.
 struct PokiAvatar: View {
     var size: CGFloat
     var mood: PokiMood = .ready
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-        PokiBear(mood: mood, small: size <= 64)
+        let shape = RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+        SynapseBadge(look: mood.look)
             .frame(width: size, height: size)
             .clipShape(shape)
-            .overlay(shape.strokeBorder(Tint.ring, lineWidth: 1))
+            .overlay(shape.strokeBorder(mood.look.tone.opacity(0.4), lineWidth: 1))
     }
 }
 

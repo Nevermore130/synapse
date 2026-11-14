@@ -1,71 +1,79 @@
 #!/bin/bash
-# Makes the asset catalogs from docs/images/poki-app-icon.png (macOS, needs swift): the app icon (a finished
-# full-bleed 1024 image; iOS applies its own corner mask) and the round Bear image for the app and the Live Activity.
-# They are generated, not checked in, so the source images in docs/images stay the only copies. The icon is the
-# same picture in light and dark: it is listed again for the dark appearance, because iOS makes its own darker
-# version of an icon that has no dark entry. Run before xcodegen.
+# Makes the asset catalogs (macOS, needs swiftc). They are generated, not checked in. Run before xcodegen.
+# - The app icon and the launch screen's mark are drawn by scripts/draw-artwork.swift with the code that
+#   draws Synapse's mark in the app, so there is no picture of it to keep in step. The icon is a
+#   full-bleed 1024 image (iOS applies its own corner mask), listed again for the dark appearance,
+#   because iOS makes its own darker version of an icon that has no dark entry.
+# - The accent colour is Synapse's cyan and the launch screen's ground the page's near black
+#   (Palette.signal and Palette.ink, Shared/SynapsePalette.swift).
+# - The provider logos and the proxy apps' icons come from the folders beside the code.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-ROOT="$(cd "$HERE/../.." && pwd)"
-ICON="$ROOT/docs/images/poki-app-icon.png"
-COMPOSE="$ROOT/native/ios-runner/branding/compose.swift"
-meta='{"info":{"version":1,"author":"poki"}}'
+INFO='"info":{"version":1,"author":"synapse"}'
 
-catalog() { rm -rf "$1"; mkdir -p "$1"; echo "$meta" > "$1/Contents.json"; }
-bear() {
-  mkdir -p "$1/Bear.imageset"
-  swift "$COMPOSE" "$ICON" "$1/Bear.imageset/bear@3x.png" 360 1.0
-  echo '{"images":[{"filename":"bear@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$1/Bear.imageset/Contents.json"
+catalog() { rm -rf "$1"; mkdir -p "$1"; echo "{$INFO}" > "$1/Contents.json"; }
+
+colour() { # <catalog> <name> <red> <green> <blue>, each 0x00 to 0xFF
+  mkdir -p "$1/$2.colorset"
+  echo "{\"colors\":[{\"idiom\":\"universal\",\"color\":{\"color-space\":\"srgb\",\"components\":{\"red\":\"$3\",\"green\":\"$4\",\"blue\":\"$5\",\"alpha\":\"1.000\"}}}],$INFO}" > "$1/$2.colorset/Contents.json"
 }
 
-APP="$HERE/Synapse/Assets.xcassets"
-catalog "$APP"
-mkdir -p "$APP/AppIcon.appiconset"
-cp "$ICON" "$APP/AppIcon.appiconset/icon-1024.png"
-echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"},{"appearances":[{"appearance":"luminosity","value":"dark"}],"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"version":1,"author":"poki"}}' > "$APP/AppIcon.appiconset/Contents.json"
-mkdir -p "$APP/AccentColor.colorset"
-echo '{"colors":[{"idiom":"universal","color":{"color-space":"srgb","components":{"red":"0x20","green":"0x84","blue":"0xFD","alpha":"1.000"}}}],"info":{"version":1,"author":"poki"}}' > "$APP/AccentColor.colorset/Contents.json"
-bear "$APP"
-# The app icon as a picture for the app's own pages (the conversations' header), small: 64 points at 3x.
-mkdir -p "$APP/PokiIcon.imageset"
-sips -Z 192 "$ICON" --out "$APP/PokiIcon.imageset/icon@3x.png" >/dev/null
-echo '{"images":[{"filename":"icon@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$APP/PokiIcon.imageset/Contents.json"
+DRAW="$(mktemp -d)/draw-artwork"
+xcrun --sdk macosx swiftc -parse-as-library \
+  "$HERE/Shared/SynapsePalette.swift" "$HERE/Shared/CoreLook.swift" "$HERE/Shared/SynapseMark.swift" \
+  "$HERE/scripts/draw-artwork.swift" -o "$DRAW"
+
+app_icon() {
+  local set="$1/AppIcon.appiconset"
+  mkdir -p "$set"
+  "$DRAW" icon "$set/icon-1024.png" 1024
+  echo "{\"images\":[{\"filename\":\"icon-1024.png\",\"idiom\":\"universal\",\"platform\":\"ios\",\"size\":\"1024x1024\"},{\"appearances\":[{\"appearance\":\"luminosity\",\"value\":\"dark\"}],\"filename\":\"icon-1024.png\",\"idiom\":\"universal\",\"platform\":\"ios\",\"size\":\"1024x1024\"}],$INFO}" > "$set/Contents.json"
+}
+
+# The launch screen (Synapse/LaunchScreen.storyboard) shows before any of the app's code runs, so it
+# takes the mark as a picture, 136 points at 3x, and its ground as a named colour.
+launch_screen() {
+  mkdir -p "$1/LaunchMark.imageset"
+  "$DRAW" mark "$1/LaunchMark.imageset/mark@3x.png" 408
+  echo "{\"images\":[{\"filename\":\"mark@3x.png\",\"idiom\":\"universal\",\"scale\":\"3x\"}],$INFO}" > "$1/LaunchMark.imageset/Contents.json"
+  colour "$1" LaunchGround 0x04 0x07 0x0C
+}
+
 # Provider logos (Synapse/ProviderIcons, see its README) as vector template images.
-logos() {
+provider_logos() {
+  local svg name
   for svg in "$HERE"/Synapse/ProviderIcons/*.svg; do
     name="Provider-$(basename "$svg" .svg)"
     mkdir -p "$1/$name.imageset"
     cp "$svg" "$1/$name.imageset/logo.svg"
-    echo '{"images":[{"filename":"logo.svg","idiom":"universal"}],"info":{"version":1,"author":"poki"},"properties":{"preserves-vector-representation":true,"template-rendering-intent":"template"}}' > "$1/$name.imageset/Contents.json"
+    echo "{\"images\":[{\"filename\":\"logo.svg\",\"idiom\":\"universal\"}],$INFO,\"properties\":{\"preserves-vector-representation\":true,\"template-rendering-intent\":\"template\"}}" > "$1/$name.imageset/Contents.json"
   done
 }
-logos "$APP"
+
 # Proxy apps' own App Store icons (Synapse/ProxyIcons, see its README) beside their names in Setup.
-for png in "$HERE"/Synapse/ProxyIcons/*.png; do
-  name="Proxy-$(basename "$png" .png)"
-  mkdir -p "$APP/$name.imageset"
-  cp "$png" "$APP/$name.imageset/icon@3x.png"
-  echo '{"images":[{"filename":"icon@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$APP/$name.imageset/Contents.json"
-done
+proxy_icons() {
+  local png name
+  for png in "$HERE"/Synapse/ProxyIcons/*.png; do
+    name="Proxy-$(basename "$png" .png)"
+    mkdir -p "$1/$name.imageset"
+    cp "$png" "$1/$name.imageset/icon@3x.png"
+    echo "{\"images\":[{\"filename\":\"icon@3x.png\",\"idiom\":\"universal\",\"scale\":\"3x\"}],$INFO}" > "$1/$name.imageset/Contents.json"
+  done
+}
+
 # Apps' own App Store icons (Synapse/AppIcons) are not in the catalogue: the build copies the PNGs into
 # the app and AppIconStore reads them there, so a stale catalogue cannot drop one.
+APP="$HERE/Synapse/Assets.xcassets"
+catalog "$APP"
+app_icon "$APP"
+colour "$APP" AccentColor 0x19 0xE6 0xFF
+launch_screen "$APP"
+provider_logos "$APP"
+proxy_icons "$APP"
 
-# The Live Activity's bears (Synapse/ActivityBears, see its README), one per pose, for the app's preview
-# and the widget. In a catalogue, so the Live Activity's archive names them instead of carrying them.
-bears() {
-  for png in "$HERE"/Synapse/ActivityBears/*.png; do
-    name="$(basename "$png" .png)"
-    mkdir -p "$1/$name.imageset"
-    cp "$png" "$1/$name.imageset/bear@3x.png"
-    echo '{"images":[{"filename":"bear@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$1/$name.imageset/Contents.json"
-  done
-}
-bears "$APP"
-
+# The widget draws the calling agent's logo on the Live Activity.
 WIDGET="$HERE/SynapseWidgets/Assets.xcassets"
 catalog "$WIDGET"
-bear "$WIDGET"
-bears "$WIDGET"
-# The calling agent's logo on the Live Activity.
-logos "$WIDGET"
+provider_logos "$WIDGET"
+
 echo "assets in $APP and $WIDGET"

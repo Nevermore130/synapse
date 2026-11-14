@@ -21,7 +21,7 @@ import UIKit
 // 3. An icon fetched earlier from the App Store and kept in Caches/AppIcons.
 // 4. The App Store's public lookup by bundle ID (itunes.apple.com/lookup), on a view's `.task`. The
 //    request carries the bundle ID and the store's country only. A miss is remembered for a day.
-// Without any of these the view draws Synapse's carried bear icon.
+// Without any of these the view draws Synapse's own icon.
 
 /// Icons of apps, found once and kept for the app's run.
 @MainActor @Observable

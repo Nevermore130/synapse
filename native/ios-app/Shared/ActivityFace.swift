@@ -2,67 +2,9 @@ import Foundation
 
 typealias PokiState = PokiActivityAttributes.ContentState
 
-/// Which bear the Live Activity draws (ESP-344): no round avatar any more, the bear itself stands on
-/// the island's black or the card's blue and says the state by its pose. The pictures are square;
-/// where the head and hand sit in each is the design's own measurement (`MEC` in its source).
-enum ActivityBear: String, Hashable {
-    case phone, needs, turn, done, tripped, ready, paused, thinking, checking
-
-    var image: String { "ActivityBear-\(rawValue)" }
-
-    /// The middle of the smallest circle round the head and a raised hand, as shares of the side.
-    var middle: (x: CGFloat, y: CGFloat) {
-        switch self {
-        case .phone: (0.4805, 0.3922)
-        case .needs: (0.4828, 0.4945)
-        case .turn: (0.4656, 0.5225)
-        case .done: (0.4672, 0.4727)
-        case .tripped: (0.4467, 0.4841)
-        case .ready: (0.4919, 0.4572)
-        case .paused: (0.4906, 0.5556)
-        case .thinking: (0.489, 0.4526)
-        case .checking: (0.4669, 0.5192)
-        }
-    }
-
-    /// Where the picture's top-left corner stands in the compact island's left block, the picture
-    /// 27.2 points a side (`ActivityMetrics.compactBear`), so the whole bear, ears and outline, stays
-    /// inside the 4.33 points the system cuts off the island's edge. Measured per pose in ESP-503's
-    /// design (the island 36.67 tall, 393-point class): each pose's head sits elsewhere in its square.
-    /// The design has no thinking bear; it stands where the ready one does.
-    var compactOrigin: CGPoint {
-        switch self {
-        case .phone: CGPoint(x: 17.43, y: 3.84)
-        case .needs: CGPoint(x: 17.73, y: 2.44)
-        case .turn: CGPoint(x: 17.73, y: 2.23)
-        case .done: CGPoint(x: 17.73, y: 2.94)
-        case .tripped: CGPoint(x: 18.43, y: 2.54)
-        case .ready, .thinking: CGPoint(x: 17.03, y: 3.34)
-        case .paused: CGPoint(x: 16.83, y: 2.74)
-        case .checking: CGPoint(x: 17.13, y: 3.64)
-        }
-    }
-
-    /// The same in a circle 28 points across, the picture 22.6 a side (`ActivityMetrics.circleBear`):
-    /// the circle where the island is short of room, and the minimal circle's visible part.
-    var circleOrigin: CGPoint {
-        switch self {
-        case .phone: CGPoint(x: 3.29, y: 1.96)
-        case .needs: CGPoint(x: 3.54, y: 0.79)
-        case .turn: CGPoint(x: 3.54, y: 0.63)
-        case .done: CGPoint(x: 3.54, y: 1.21)
-        case .tripped: CGPoint(x: 4.12, y: 0.88)
-        case .ready, .thinking: CGPoint(x: 2.95, y: 1.54)
-        case .paused: CGPoint(x: 2.79, y: 1.04)
-        case .checking: CGPoint(x: 3.04, y: 1.79)
-        }
-    }
-}
-
 /// What the Live Activity shows for a state, worked out once per phase. The Lock Screen, the expanded
 /// island, the compact island and the minimal circle all draw this, so a phase's words and colours
-/// live in one table (`PokiState.face`) instead of a switch in every view. Layout, words and colours
-/// follow ESP-344's final design (定稿规格): black, white and grey, and Synapse's blue as the one accent.
+/// live in one table (`PokiState.face`) instead of a switch in every view.
 struct ActivityFace: Hashable {
     enum Meta: Hashable {
         case none
@@ -116,12 +58,13 @@ struct ActivityFace: Hashable {
     /// (`.time`). The design has both; until one is chosen, this line picks it.
     enum WorkingTrailing { case icon, time }
     static let workingTrailing = WorkingTrailing.icon
-    /// How tall the expanded island and the Lock Screen card are, and how large the bear in them.
+    /// How tall the expanded island and the Lock Screen card are, and how large the mark on them.
     enum Size: Hashable { case low, working, asking, tall }
 
     /// SF Symbol used for the in-app debug preview list icon.
     var symbol: String = "sparkles"
-    var bear: ActivityBear
+    /// How Synapse's mark is drawn for the state.
+    var look: CoreLook
     var size: Size
     /// The small line over the title, in the accent colour: the app a run is in, the setup checklist's step.
     var kicker: String? = nil
@@ -258,7 +201,7 @@ extension PokiState {
             // The app stopped updating (closed, or iOS suspended it): say so, and drop the action,
             // which needs the app.
             face.symbol = "clock.badge.exclamationmark"
-            face.bear = .paused
+            face.look = .paused
             face.kicker = nil
             face.event = String(activity: "Not updating")
             face.eventTone = .quiet
@@ -277,7 +220,7 @@ extension PokiState {
             let name = AppName.display(inApp) ?? (voice != nil ? String(activity: "Voice") : nil)
             return ActivityFace(
                 symbol: voice != nil ? "waveform" : "hand.tap.fill",
-                bear: .phone, size: .working,
+                look: .working, size: .working,
                 kicker: name,
                 meta: since.map { ActivityFace.Meta.elapsed($0) } ?? ActivityFace.Meta.none,
                 content: doing ?? StatusWord.running.text,
@@ -291,7 +234,7 @@ extension PokiState {
                 let allowed = decision == true
                 return ActivityFace(
                     symbol: allowed ? "checkmark.circle.fill" : "xmark.circle.fill",
-                    bear: allowed ? .phone : .needs, size: .asking,
+                    look: allowed ? .working : .needsYou, size: .asking,
                     meta: .none,
                     content: question,
                     bottom: .deciding(allowed ? String(activity: "Continuing") : String(activity: "Telling the agent")),
@@ -300,7 +243,7 @@ extension PokiState {
             }
             return ActivityFace(
                 symbol: "hand.raised.fill",
-                bear: .needs, size: .asking,
+                look: .needsYou, size: .asking,
                 meta: .countdown(approval.expires),
                 content: question,
                 bottom: .approval(id: approval.id),
@@ -309,18 +252,18 @@ extension PokiState {
         case .done:
             return ActivityFace(
                 symbol: "checkmark.circle.fill",
-                bear: .done, size: .low,
-                meta: .symbol("checkmark", .accent), lockMeta: ActivityFace.Meta.none,
+                look: .done, size: .low,
+                meta: .symbol("checkmark", .done), lockMeta: ActivityFace.Meta.none,
                 content: doneTitle,
                 subtitle: runSummary,
                 bottom: .none,
                 thumbnail: hasThumbnail ? .large : .none,
-                compact: .symbol("checkmark", .accent))
+                compact: .symbol("checkmark", .done))
         case .problem:
             let (problemTitle, problemSubtitle) = Self.problemPresentation(for: headline)
             return ActivityFace(
                 symbol: "exclamationmark.triangle.fill",
-                bear: .tripped, size: .tall,
+                look: .failed, size: .tall,
                 meta: .symbol("exclamationmark.circle.fill", .problem), lockMeta: ActivityFace.Meta.none,
                 content: problemTitle,
                 subtitle: problemSubtitle, subtitleLines: 2,
@@ -331,7 +274,7 @@ extension PokiState {
             if let pin {
                 return ActivityFace(
                     symbol: "link",
-                    bear: .checking, size: .asking,
+                    look: .checking, size: .asking,
                     meta: .text(String(activity: "Settings")),
                     content: pin.count == 6 ? "\(pin.prefix(3)) \(pin.suffix(3))" : pin, contentIsCode: true,
                     subtitle: String(activity: "Tap Pair with Synapse, then enter this code."), subtitleLines: 2,
@@ -341,7 +284,7 @@ extension PokiState {
             }
             return ActivityFace(
                 symbol: "link",
-                bear: .checking, size: .working,
+                look: .checking, size: .working,
                 meta: .text(String(activity: "Settings")),
                 content: String(activity: "Pair in Settings"),
                 subtitle: String(activity: "Open Pair with Synapse there. The code shows up here."), subtitleLines: 2,
@@ -353,7 +296,7 @@ extension PokiState {
             let (setupTitle, setupSubtitle) = Self.setupPresentation(for: guide.title)
             return ActivityFace(
                 symbol: "checklist",
-                bear: .checking, size: .asking,
+                look: .checking, size: .asking,
                 kicker: String(activity: "Step \(guide.number) of \(guide.count)"),
                 meta: .none,
                 content: setupTitle,
@@ -365,7 +308,7 @@ extension PokiState {
             guard let handoff else { return quietFace }
             return ActivityFace(
                 symbol: handoff.symbol,
-                bear: .turn, size: .tall,
+                look: .yourTurn, size: .tall,
                 meta: .elapsed(handoff.since),
                 content: handoff.line,
                 subtitle: handoff.detail, subtitleLines: 2,
@@ -373,14 +316,14 @@ extension PokiState {
                 compact: .symbol("hand.tap.fill", .accent))
         case .idle:
             if let voice {
-                let (line, hint, bear): (String, String, ActivityBear) = switch voice {
-                case .listening: (StatusWord.listening.text, String(activity: "Talk with Synapse"), .ready)
+                let (line, hint, look): (String, String, CoreLook) = switch voice {
+                case .listening: (StatusWord.listening.text, String(activity: "Talk with Synapse"), .listening)
                 case .thinking: (StatusWord.thinking.text, String(activity: "Working out the next step."), .thinking)
-                case .speaking: (StatusWord.speaking.text, String(activity: "Talk with Synapse"), .ready)
+                case .speaking: (StatusWord.speaking.text, String(activity: "Talk with Synapse"), .speaking)
                 }
                 return ActivityFace(
                     symbol: "waveform",
-                    bear: bear, size: .working,
+                    look: look, size: .working,
                     meta: .none,
                     content: line,
                     subtitle: hint,
@@ -410,7 +353,7 @@ extension PokiState {
         // Standing by looks ready: it takes the next request by itself (the owner, 2026-11-13).
         return ActivityFace(
             symbol: "checkmark",
-            bear: .ready, size: .low,
+            look: .ready, size: .low,
             meta: .none,
             content: title,
             subtitle: subtitle,

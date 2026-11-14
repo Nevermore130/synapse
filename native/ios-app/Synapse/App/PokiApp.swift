@@ -33,8 +33,6 @@ struct PokiApp: App {
         #endif
         // A memory backup Synapse Setup put back (Documents/AgentBackup) is merged in before any agent asks.
         _ = RoutineStore.shared.importRestoredBackup()
-        // The three-dimensional bear loads while the app starts, to be there when Synapse's picture first shows.
-        BearModel.shared.load()
         let model = AppModel()
         _model = State(initialValue: model)
         let chat = ChatModel(app: model)
@@ -59,7 +57,7 @@ struct PokiApp: App {
 /// The chat is the app (ESP-326): it opens on Synapse's conversation. The conversations slide in from the
 /// leading edge on iPhone and stand beside the chat on iPad; an outside agent's session, the voice
 /// page and a setup step push over the chat; every setting lives in Synapse's profile, which opens from
-/// the bear.
+/// Synapse's picture.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(ChatModel.self) private var chat
@@ -140,9 +138,9 @@ struct RootView: View {
             openAgents: { fix(.agents, split: split) },
             openUpdates: { fix(.updates, split: split) }
         )
-        // The bear stops drawing where it is out of sight: behind the open drawer or the profile over the
+        // The mark holds still where it is out of sight: behind the open drawer or the profile over the
         // chat. Synapse's card opens beside the picture and leaves it in sight.
-        .environment(\.bearCovered, threadsOpen || welcoming || (detailsOpen && width != .regular))
+        .environment(\.markCovered, threadsOpen || welcoming || (detailsOpen && width != .regular))
     }
 
     @ViewBuilder private func destination(_ route: HomeRoute, split: Bool) -> some View {

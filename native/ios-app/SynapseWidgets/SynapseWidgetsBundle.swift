@@ -24,10 +24,9 @@ struct PokiLiveActivity: Widget {
             LockScreenCard(face: face).dynamicTypeSize(...ActivityMetrics.largestType)
                 .environment(\.colorScheme, .dark)
                 .environment(\.locale, AppLocalization.locale)
-                // Outside the line above, where the system's own appearance can still be read: the flat
-                // colour that goes with the card's gradient, and light or dark handed down to the card.
-                .modifier(CardTint())
-                .activitySystemActionForegroundColor(.white)
+                // The colour the system uses for what it draws itself (StandBy, the strip it adds under the card).
+                .activityBackgroundTint(ActivityTheme.current.lockBackground)
+                .activitySystemActionForegroundColor(Palette.text)
                 .widgetURL(face.link)
         } dynamicIsland: { context in
             let face = context.face
@@ -43,9 +42,9 @@ struct PokiLiveActivity: Widget {
                 MinimalView(face: face).dynamicTypeSize(...ActivityMetrics.largestType).environment(\.locale, AppLocalization.locale)
             }
             .widgetURL(face.link)
-            // Always Synapse's blue; the system draws the outline only over a dark background, at its own width.
+            // Always Synapse's cyan; the system draws the outline only over a dark background, at its own width.
             .keylineTint(ActivityTheme.current.outline)
-            // No margins: the bear stands on the island's own edge, and the views keep their distances.
+            // No margins: the views keep their own distances from the island's edge.
             .contentMargins(.all, 0, for: .expanded)
             .contentMargins(.all, 0, for: .compactLeading)
             .contentMargins(.all, 0, for: .minimal)

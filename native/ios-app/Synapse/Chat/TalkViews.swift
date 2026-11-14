@@ -235,7 +235,7 @@ extension TalkState {
     }
 }
 
-/// The brand band in the app: the Live Activity card's blues (BrandBand.colours), corner to corner.
+/// The brand band in the app, corner to corner.
 extension BrandBand {
     static var diagonal: LinearGradient {
         LinearGradient(colors: colours, startPoint: .topLeading, endPoint: .bottomTrailing)

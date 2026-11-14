@@ -63,10 +63,7 @@ struct SessionsView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            // The app's icon, small, rounded in the system's proportion for app icons.
-            Image("PokiIcon").resizable().scaledToFit().frame(width: 32, height: 32)
-                .clipShape(RoundedRectangle(cornerRadius: 32 * 0.225, style: .continuous))
-                .accessibilityHidden(true)
+            PokiAvatar(size: 32)
             Text(verbatim: "Synapse").font(Prominent.font(size: 28, relativeTo: .title, .bold)).foregroundStyle(Color(.label))
                 .accessibilityAddTraits(.isHeader)
             Spacer()

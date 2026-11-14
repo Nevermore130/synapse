@@ -6,20 +6,19 @@
 // ios/AgentActivity/AgentActivityWidget.swift in onehumanbeing/esp32-iphone-agent (commit cc966294),
 // MIT License, Copyright (c) 2026 Henry Yuan. Interpolated text, the phase spring and margins kept
 // concentric with the island's corners are from leepokai/Codync (commit 848070d,
-// apps/ios/Widgets/CodyncWidgets.swift), Copyright 2026 Po Kai Lee, Apache License 2.0. The layout,
-// the bear that rises from the bottom edge, the two-line compact island and the colours are Synapse's
-// own: ESP-344's final design (定稿规格, drawn at 402 by 874 points). The design draws to the island's
-// edge; iOS does not (see `ActivityMetrics.islandClip`), so what stood on the edge stands on the
-// system's line instead. Run as a real Live Activity on the iOS 27 simulator; not yet on a phone.
-// See THIRD_PARTY_NOTICES.md.
+// apps/ios/Widgets/CodyncWidgets.swift), Copyright 2026 Po Kai Lee, Apache License 2.0. The layout
+// (Synapse's mark in a column on the left, the words beside it), the two-line compact island and the
+// colours are this app's own. iOS draws nothing near the island's edge (see
+// `ActivityMetrics.islandClip`), so everything keeps clear of the system's line. Run as a real Live
+// Activity on the iOS 27 simulator; not yet on a phone. See THIRD_PARTY_NOTICES.md.
 import ActivityKit
 import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// Sizes, in points, from ESP-344's final design. The Lock Screen card and the expanded island are
-/// 376 wide there and at most 160 tall (the system's limit for a Live Activity). Every view here
-/// draws one `ActivityFace`, so the four presentations always say the same thing.
+/// Sizes, in points. The Lock Screen card and the expanded island are about 376 wide and at most 160
+/// tall (the system's limit for a Live Activity). Every view here draws one `ActivityFace`, so the
+/// four presentations always say the same thing.
 enum ActivityMetrics {
     /// The largest text size the Live Activity draws: above it the one question and the two answers
     /// no longer fit the Lock Screen card or the island, so they stay at this size.
@@ -27,25 +26,25 @@ enum ActivityMetrics {
     /// The card's corner as iOS draws it, and the expanded island's.
     static let lockCorner: CGFloat = 24
     static let islandCorner: CGFloat = 46
-    /// The design's heights for the expanded island count the row beside the camera as 38 points.
-    /// iOS makes that row 36.67, so the island comes out 1.33 lower than the design's number.
+    /// The heights for the expanded island count the row beside the camera as 38 points. iOS makes
+    /// that row 36.67, so the island comes out 1.33 lower than the number here.
     static let cameraRow: CGFloat = 38
     static let systemCameraRow: CGFloat = 36.67
     /// iOS draws nothing of ours nearer than this to the expanded island's outline, also with the
     /// content margins at zero: it clips the content to the outline drawn in by 12.33 points, with
     /// a corner of about 36. Measured on a real Live Activity on the iOS 27 simulator (a 402-point
-    /// iPhone, island 374 wide); not yet on a phone. So the bear stands on that line and not on the
-    /// edge, and a control near a corner keeps clear of the corner's curve.
+    /// iPhone, island 374 wide); not yet on a phone. So the mark stands inside that line, and a
+    /// control near a corner keeps clear of the corner's curve.
     static let islandClip: CGFloat = 12.33
     static let islandClipCorner: CGFloat = 36
     static let compactHeight: CGFloat = 36.67
-    /// What the system cuts off the compact island's and the minimal circle's edge: the bear stays
+    /// What the system cuts off the compact island's and the minimal circle's edge: the mark stays
     /// whole inside it. Measured at the bottom edge on the iOS 27 simulator; the other sides are taken
     /// to be the same. Not yet measured on a phone.
     static let compactClip: CGFloat = 4.33
-    /// The compact island's left block, and the side of the bear's whole picture in it.
+    /// The compact island's left block, and the side of the mark in it.
     static let compactBlock: CGFloat = 51
-    static let compactBear: CGFloat = 27.2
+    static let compactMark: CGFloat = 24
     /// The compact island's right block during a run: one width from step to step, so the island
     /// keeps its size while the words change.
     static let compactWords: CGFloat = 52
@@ -54,34 +53,36 @@ enum ActivityMetrics {
     static let narrowIcon: CGFloat = 18
     /// Short of room, every block fits a circle this wide.
     static let narrowCircle: CGFloat = 28
-    /// The bear's whole picture in that circle and in the minimal circle: one side for every pose, so
-    /// the bear does not grow or shrink when the state changes.
-    static let circleBear: CGFloat = 22.6
+    /// The mark in that circle and in the minimal circle.
+    static let circleMark: CGFloat = 22
     static let button: CGFloat = 38
     static let stopCircle: CGFloat = 46
     static let stopCapsule: CGFloat = 34
     static let smallThumbnail = CGSize(width: 34, height: 72)
     static let smallThumbnailCorner: CGFloat = 7
 
+    /// The mark's column: how far the mark stands from the card's left edge and from the island's (clear
+    /// of the system's line there), and how far the words stand from the mark.
+    static let lockMarkInset: CGFloat = 18
+    static let islandMarkInset: CGFloat = islandClip + 8
+    static let markGap: CGFloat = 16
+
+    /// How tall the expanded island and the Lock Screen card are for a face, and the side of the mark on them.
     struct Sizes {
-        var island: CGFloat, islandBear: CGFloat, islandLeft: CGFloat
-        var lock: CGFloat, lockBear: CGFloat, lockLeft: CGFloat
-        /// The short cards keep the bear 4 points off the left edge; the tall ones let it touch.
-        var lockBearInset: CGFloat
+        var island: CGFloat, lock: CGFloat, mark: CGFloat
     }
 
     static func sizes(_ face: ActivityFace) -> Sizes {
         switch face.size {
         case .low:
-            Sizes(island: 106, islandBear: 96, islandLeft: 104, lock: 112, lockBear: 104, lockLeft: 122, lockBearInset: 4)
+            Sizes(island: 106, lock: 112, mark: 48)
         case .working:
             // Before the run is in an app it has no line yet (the runner waking): the lower island.
-            Sizes(island: (face.bottom.hasLine ? 118 : 106) + 18, islandBear: 96, islandLeft: 104,
-                  lock: face.bottom.hasLine ? 134 : 124, lockBear: 116, lockLeft: 122, lockBearInset: 4)
+            Sizes(island: (face.bottom.hasLine ? 118 : 106) + 18, lock: face.bottom.hasLine ? 134 : 124, mark: 56)
         case .asking:
-            Sizes(island: 150, islandBear: 128, islandLeft: 130, lock: 154, lockBear: 134, lockLeft: 138, lockBearInset: 0)
+            Sizes(island: 150, lock: 154, mark: 68)
         case .tall:
-            Sizes(island: 160, islandBear: 134, islandLeft: 134, lock: 160, lockBear: 136, lockLeft: 138, lockBearInset: 0)
+            Sizes(island: 160, lock: 160, mark: 72)
         }
     }
 
@@ -119,26 +120,21 @@ extension ActivityFace {
 
 // MARK: Lock Screen & Non-Dynamic Island Top Banner
 
-/// The Lock Screen card (and the banner on a phone without the island): the website's blue with
-/// only white on it, the bear rising from its bottom-left corner. The widget adds the blue itself.
+/// The Lock Screen card (and the banner on a phone without the island): the console's panel, Synapse's
+/// mark for the state on the left and the words beside it. The widget tells the system the panel's colour.
 struct LockScreenCard: View {
     var face: ActivityFace
     @Environment(\.isLuminanceReduced) private var dimmed
-    /// The system's appearance. The card sets its own content to dark below and the widget sets the
-    /// whole card to dark, so where the widget draws it the real one comes in from outside (`cardDark`).
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.cardDark) private var outside
     private let theme = ActivityTheme.current
 
     var body: some View {
         let sizes = ActivityMetrics.sizes(face)
-        let skin = CardSkin.skin(dark: outside ?? (scheme == .dark || dimmed))
-        let palette = theme.lock(on: skin)
-        ZStack(alignment: .bottomLeading) {
-            RisingBear(bear: face.bear, side: sizes.lockBear, rim: 26, colour: palette.rim)
-                .padding(.leading, sizes.lockBearInset)
+        let palette = theme.lock
+        let inset = ActivityMetrics.lockMarkInset
+        ZStack(alignment: .leading) {
+            StateMark(look: face.look, side: sizes.mark).padding(.leading, inset)
             words(palette)
-                .padding(.leading, sizes.lockLeft).padding(.trailing, 18)
+                .padding(.leading, inset + sizes.mark + ActivityMetrics.markGap).padding(.trailing, 18)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(height: sizes.lock)
@@ -146,10 +142,9 @@ struct LockScreenCard: View {
         .foregroundStyle(palette.text)
         .environment(\.colorScheme, .dark)
         .background {
-            CardArt(skin: skin, bearSide: sizes.lockBear, bearInset: sizes.lockBearInset,
-                    bearMiddle: CGPoint(x: face.bear.middle.x, y: face.bear.middle.y))
+            CardGround(tone: face.look.tone, markMiddle: CGPoint(x: inset + sizes.mark / 2, y: sizes.lock / 2), markSide: sizes.mark)
         }
-        .animation(dimmed ? nil : ActivityMotion.phase, value: face.bear)
+        .animation(dimmed ? nil : ActivityMotion.phase, value: face.look)
         .animation(dimmed ? nil : ActivityMotion.step, value: face.content)
         .accessibilityElement(children: .contain)
     }
@@ -223,7 +218,7 @@ struct LockScreenCard: View {
 
 // MARK: Dynamic Island, expanded
 
-/// Beside the camera, left: nothing. The bear stands in the bottom-left corner and says the state.
+/// Beside the camera, left: nothing. The mark stands under it, on the left, and says the state.
 struct IslandLeading: View {
     var face: ActivityFace
     var body: some View { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
@@ -243,7 +238,7 @@ struct IslandTrailing: View {
     }
 }
 
-/// Under the camera: the bear from the bottom edge, and the words and the control beside it.
+/// Under the camera: the mark on the left, and the words and the control beside it.
 struct IslandBottom: View {
     var face: ActivityFace
     @Environment(\.isLuminanceReduced) private var dimmed
@@ -254,14 +249,12 @@ struct IslandBottom: View {
         let palette = theme.island
         let height = sizes.island - ActivityMetrics.cameraRow
         ZStack(alignment: .bottomLeading) {
-            // Taller than this region in the two low states: the ears reach up beside the camera.
-            // The bear stands on the system's line: moved in from the left edge by as much as iOS
-            // cuts away, so its cheek is whole, and shaded where the line cuts it below.
-            RisingBear(bear: face.bear, side: sizes.islandBear, rim: 22, lift: ActivityMetrics.islandClip, colour: palette.rim)
-                .frame(width: sizes.islandBear, height: height, alignment: .bottom)
-                .padding(.leading, ActivityMetrics.islandClip)
+            // The mark keeps clear of what iOS cuts away along the island's left and bottom edge.
+            StateMark(look: face.look, side: sizes.mark)
+                .padding(.leading, ActivityMetrics.islandMarkInset)
+                .padding(.bottom, ActivityMetrics.islandClip + 4)
             words(palette)
-                .padding(.leading, sizes.islandLeft)
+                .padding(.leading, ActivityMetrics.islandMarkInset + sizes.mark + ActivityMetrics.markGap)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         // The one small value (time, countdown, a tick) with the outside agent's badge to its left,
@@ -282,7 +275,7 @@ struct IslandBottom: View {
         .foregroundStyle(palette.text)
         .environment(\.colorScheme, .dark)
         .animation(dimmed ? nil : ActivityMotion.phase, value: face.talkGlow)
-        .animation(dimmed ? nil : ActivityMotion.phase, value: face.bear)
+        .animation(dimmed ? nil : ActivityMotion.phase, value: face.look)
         .animation(dimmed ? nil : ActivityMotion.step, value: face.content)
     }
 
@@ -330,33 +323,22 @@ struct IslandBottom: View {
 
 // MARK: Dynamic Island, compact and minimal
 
-/// The whole small bear (ESP-503): ears, head and outline inside the 4.33 points the system cuts off,
-/// a soft shade over its lower edge. A new state changes the pose where the bear stands. Short of
-/// room, the bear in a circle 28 points across.
+/// The left of the compact island: Synapse's mark for the state, whole inside the 4.33 points the
+/// system cuts off. Short of room, the mark in a circle 28 points across.
 struct CompactLeading: View {
     var face: ActivityFace
     @Environment(\.isLuminanceReduced) private var dimmed
     var body: some View {
-        let side = ActivityMetrics.compactBear
-        let origin = face.bear.compactOrigin
         LimitedWidth { narrow in
             if narrow {
-                NarrowBear(bear: face.bear)
+                StateMark(look: face.look, side: ActivityMetrics.circleMark)
+                    .frame(width: ActivityMetrics.narrowCircle, height: ActivityMetrics.narrowCircle)
             } else {
-                ZStack {
-                    Image(face.bear.image).resizable().interpolation(.high)
-                        .frame(width: side, height: side)
-                        .overlay(alignment: .bottom) { Rim(colour: .black.opacity(0.45), height: 6) }
-                        .offset(x: origin.x, y: origin.y)
-                        .frame(width: ActivityMetrics.compactBlock, height: ActivityMetrics.compactHeight, alignment: .topLeading)
-                        .id(face.bear)
-                        .transition(.opacity)
-                }
-                .frame(width: ActivityMetrics.compactBlock, height: ActivityMetrics.compactHeight)
-                .clipped()
+                StateMark(look: face.look, side: ActivityMetrics.compactMark)
+                    .frame(width: ActivityMetrics.compactBlock, height: ActivityMetrics.compactHeight)
             }
         }
-        .animation(dimmed ? nil : ActivityMotion.pose, value: face.bear)
+        .animation(dimmed ? nil : ActivityMotion.pose, value: face.look)
         .accessibilityHidden(true)
     }
 }
@@ -446,93 +428,32 @@ struct CompactTrailing: View {
     }
 }
 
-/// The bear where the island is short of room: the whole bear in a circle 28 points across, placed
-/// per pose (`ActivityBear.circleOrigin`).
-private struct NarrowBear: View {
-    var bear: ActivityBear
-    var body: some View {
-        let side = ActivityMetrics.circleBear
-        let origin = bear.circleOrigin
-        let circle = ActivityMetrics.narrowCircle
-        ZStack {
-            Image(bear.image).resizable().interpolation(.high)
-                .frame(width: side, height: side)
-                .offset(x: origin.x, y: origin.y)
-                .frame(width: circle, height: circle, alignment: .topLeading)
-                .id(bear)
-                .transition(.opacity)
-        }
-        .frame(width: circle, height: circle)
-        .clipShape(.circle)
-    }
-}
-
-/// Another app's activity shares the island: only the bear, no ring, the whole bear inside the
-/// circle's visible part (the circle less the 4.33 points the system cuts off), placed per pose.
+/// Another app's activity shares the island: only the mark, whole inside the circle's visible part
+/// (the circle less the 4.33 points the system cuts off).
 struct MinimalView: View {
     var face: ActivityFace
     @Environment(\.isLuminanceReduced) private var dimmed
     var body: some View {
-        let side = ActivityMetrics.circleBear
-        let inset = ActivityMetrics.compactClip
-        let origin = face.bear.circleOrigin
-        let circle = ActivityMetrics.compactHeight
         LimitedWidth { narrow in
-            if narrow {
-                NarrowBear(bear: face.bear)
-            } else {
-                ZStack {
-                    Image(face.bear.image).resizable().interpolation(.high)
-                        .frame(width: side, height: side)
-                        .offset(x: inset + origin.x, y: inset + origin.y)
-                        .frame(width: circle, height: circle, alignment: .topLeading)
-                        .id(face.bear)
-                        .transition(.opacity)
-                }
-                .frame(width: circle, height: circle)
-                .clipShape(.circle)
-            }
+            let circle = narrow ? ActivityMetrics.narrowCircle : ActivityMetrics.compactHeight
+            StateMark(look: face.look, side: ActivityMetrics.circleMark).frame(width: circle, height: circle)
         }
-        .animation(dimmed ? nil : ActivityMotion.pose, value: face.bear)
+        .animation(dimmed ? nil : ActivityMotion.pose, value: face.look)
         .accessibilityHidden(true)
     }
 }
 
 // MARK: Pieces
 
-/// The bear in a corner: the whole square picture, its lower edge on the surface's, darkening
-/// towards that edge as if it came up from inside. A new state changes the pose where the bear stands.
-private struct RisingBear: View {
-    var bear: ActivityBear
+/// Synapse's mark for the state. A new state's mark fades in over the old one where it stands.
+private struct StateMark: View {
+    var look: CoreLook
     var side: CGFloat
-    var rim: CGFloat
-    /// How far above the bottom edge the shade ends: where the surface's clip cuts the bear.
-    var lift: CGFloat = 0
-    var colour: Color
     var body: some View {
         ZStack {
-            Image(bear.image).resizable().interpolation(.high)
-                .frame(width: side, height: side)
-                .id(bear)
-                .transition(.opacity)
+            SynapseMark(look: look).id(look).transition(.opacity)
         }
-        // The shade covers the bear alone: over a gradient a whole strip would show as a rectangle
-        // beside it. While one pose fades into the next, it follows the next one's outline.
-        .overlay(alignment: .bottom) {
-            Rim(colour: colour, height: rim).padding(.bottom, lift)
-                .mask(alignment: .bottom) { Image(bear.image).resizable().interpolation(.high).frame(width: side, height: side) }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-private struct Rim: View {
-    var colour: Color
-    var height: CGFloat
-    var body: some View {
-        LinearGradient(colors: [colour.opacity(0), colour], startPoint: .top, endPoint: .bottom)
-            .frame(height: height)
-            .allowsHitTesting(false)
+        .frame(width: side, height: side)
     }
 }
 
@@ -873,7 +794,7 @@ struct HandoffDoneButton: View {
 
 /// Stop: stops the runner, and with it iOS's automation banner, until the agent's next request. On
 /// the island it is drawn as the system draws Screen Recording's: a white ring round a red square.
-/// On the blue card it is a white capsule with the red square and the word.
+/// On the card it is a capsule with the red square and the word.
 struct StopButton: View {
     var surface: ActivitySurface
     private let theme = ActivityTheme.current
@@ -891,11 +812,11 @@ struct StopButton: View {
             } else {
                 HStack(spacing: 7) {
                     RoundedRectangle(cornerRadius: 3, style: .continuous).fill(ActivityTheme.red).frame(width: 11, height: 11)
-                    Text(String(activity: "Stop")).font(theme.button).foregroundStyle(Color(hex: 0x111111))
+                    Text(String(activity: "Stop")).font(theme.button).foregroundStyle(theme.lock.text)
                 }
                 .padding(.horizontal, 14)
                 .frame(height: ActivityMetrics.stopCapsule)
-                .background(.white, in: .capsule)
+                .background(theme.lock.buttonFill, in: .capsule)
             }
         }
         .buttonStyle(.plain)
@@ -904,7 +825,7 @@ struct StopButton: View {
 }
 
 /// End during a talk with Synapse: ends the talk and closes the microphone; a task Synapse is on goes on.
-/// Beside the island's Stop, a circle with the microphone struck through; elsewhere a white capsule
+/// Beside the island's Stop, a circle with the microphone struck through; elsewhere a capsule
 /// that says End, drawn as Stop is. Ending a talk here is pull request #250's interaction.
 struct EndTalkButton: View {
     var circle: Bool
@@ -920,11 +841,11 @@ struct EndTalkButton: View {
             } else {
                 HStack(spacing: 6) {
                     Image(systemName: "mic.slash.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(ActivityTheme.red)
-                    Text(String(activity: "End")).font(theme.button).foregroundStyle(Color(hex: 0x111111))
+                    Text(String(activity: "End")).font(theme.button).foregroundStyle(theme.lock.text)
                 }
                 .padding(.horizontal, 14)
                 .frame(height: ActivityMetrics.stopCapsule)
-                .background(.white, in: .capsule)
+                .background(theme.lock.buttonFill, in: .capsule)
             }
         }
         .buttonStyle(.plain)

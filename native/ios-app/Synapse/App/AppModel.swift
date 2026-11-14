@@ -55,7 +55,7 @@ final class AppModel {
     /// The runner is stopped until the next agent request (idle, or the owner tapped Stop runner).
     private(set) var runnerPaused = false
     /// The owner paused Synapse (Pause, the Hands switch, Stop on the Live Activity), as opposed to the
-    /// runner standing by on its own after the idle time. The bear sleeps and Hands reads off only for
+    /// runner standing by on its own after the idle time. The mark goes grey and Hands reads off only for
     /// this one: standing by after a quiet minute is still ready. Cleared when the runner starts again.
     private(set) var ownerPaused = false
     /// Stop the runner after this long without agent activity; 0 never stops it.

@@ -8,7 +8,7 @@ import SwiftUI
 // message field's Stop does, and the next task woke Synapse again.
 
 /// The one place the settings card and the status card take Synapse's status words from. They are the
-/// bear's own (PokiMood.word, from `StatusWord`), the same words the Live Activity says ("Ready",
+/// states' own (PokiMood.word, from `StatusWord`), the same words the Live Activity says ("Ready",
 /// "Paused"), never a second set.
 enum PokiStatusCopy {
     @MainActor static func current(model: AppModel, chat: ChatModel) -> PokiStatus {

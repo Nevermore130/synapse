@@ -28,14 +28,14 @@ struct ChatView: View {
     var openUpdates: () -> Void = {}
 
     private var voice: VoiceModel { model.voice }
-    /// The taps on Synapse's picture, for the bear to answer.
+    /// The taps on Synapse's picture, for the mark to answer.
     @State private var pokes = 0
     /// Where Synapse's picture over the greeting ends, for the card to open under it.
     @State private var homeBottom: CGFloat?
     /// How far Synapse's picture rises from the home page into the top bar.
     @State private var flightRise: CGFloat = 0
 
-    /// A tap on Synapse, on the home page or in the chat: the bear says hi and Synapse's card opens.
+    /// A tap on Synapse, on the home page or in the chat: the mark answers and Synapse's card opens.
     private func tapPoki() {
         pokes += 1
         openDetails(isGreeting ? homeBottom : nil)
@@ -53,7 +53,7 @@ struct ChatView: View {
 
     private var sampleScene: String? { UserDefaults.standard.string(forKey: "pokiChat") }
 
-    /// No message of yours yet: the page is the bear and what you could ask, not a transcript.
+    /// No message of yours yet: the page is Synapse's picture and what you could ask, not a transcript.
     private var isGreeting: Bool {
         guard !chat.running, !voice.isOn, voice.lines.isEmpty else { return false }
         return !chat.entries.contains(where: Self.isContent)
@@ -166,7 +166,7 @@ struct ChatView: View {
             }
             .animation(TalkMotion.glow, value: voice.talkState)
         }
-        // The bear says hi as a talk begins.
+        // The mark answers as a talk begins.
         .onChange(of: voice.isOn) { _, on in if on { pokes += 1 } }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { pageHeight = $0 }
         .animation(.snappy, value: voice.isOn)
@@ -289,7 +289,7 @@ extension View {
         if #available(iOS 26.0, *) { scrollEdgeEffectStyle(.soft, for: .top) } else { self }
     }
 
-    /// Marks the bear Synapse's profile zooms out of.
+    /// Marks the picture Synapse's profile zooms out of.
     @ViewBuilder func profileSource(_ namespace: Namespace.ID?, id: String = "poki") -> some View {
         if let namespace { matchedTransitionSource(id: id, in: namespace) } else { self }
     }

@@ -1,8 +1,8 @@
 import PokiCore
 import SwiftUI
 
-// The home page and the way from it into the conversation (ESP-376, and the owner's home of
-// 2026-11-12: no large bear, Synapse's picture at the top as in the conversation). The chat page
+// The home page and the way from it into the conversation: Synapse's picture stands over the greeting
+// and rises to the top as the conversation begins. The chat page
 // (`ChatView`) owns the state and puts these pieces together: `HomePage` under the top bar and
 // `ChatTopBar` in it, the same on both pages.
 
@@ -50,11 +50,8 @@ enum HomeMotion {
 
 // MARK: Synapse's picture
 
-/// Synapse's round picture: the bear for its state, on a pale blue ground. Every state is played by the
-/// three-dimensional bear (`PokiMood.act`), which takes up each state's stance from where it is, reacts
-/// when a task is done or goes wrong, and says hi to a tap (`ModelBear`). The flat faces, which blink and
-/// hop when the state changes (`BlinkingFace`), stand in only until the model is drawn, or where it
-/// cannot be.
+/// Synapse's round picture: the mark for its state, alive (`SynapseCore`), on a dark disc with a
+/// hairline in the state's colour. A tap sends a ring out from the core.
 struct PokiPortrait: View {
     var mood: PokiMood
     var side: CGFloat = HomeMotion.avatar
@@ -64,7 +61,7 @@ struct PokiPortrait: View {
     var body: some View {
         #if DEBUG
         // `-pokiMoodCycle ready,done,ready,tripped` shows those states in turn, four seconds each, to
-        // watch the bear change between them.
+        // watch the mark change between them.
         if let cycle = Self.cycle {
             TimelineView(.periodic(from: .now, by: 4)) { context in
                 portrait(cycle[Int(context.date.timeIntervalSinceReferenceDate / 4) % cycle.count])
@@ -83,39 +80,29 @@ struct PokiPortrait: View {
     #endif
 
     private func portrait(_ mood: PokiMood) -> some View {
-        ZStack {
-            Circle().fill(Tint.portrait)
-            // The board's bear is 50 points in the 56-point circle, 6 points down, so the circle
-            // cuts it at the chest.
-            ModelBear(act: mood.act, side: side * 50 / 56, pokes: pokes) {
-                BlinkingFace(mood: mood, side: side * 50 / 56)
-            }
-            .frame(width: side * 50 / 56, height: side * 50 / 56)
-            .offset(y: side * 3 / 56)
-        }
-        .frame(width: side, height: side)
-        .clipShape(.circle)
-        .accessibilityHidden(true)
+        SynapseCore(look: mood.look, pokes: pokes)
+            .padding(side * 0.1)
+            .frame(width: side, height: side)
+            .background(Palette.panel, in: .circle)
+            .overlay(Circle().strokeBorder(mood.look.tone.opacity(0.3), lineWidth: 1))
+            .accessibilityHidden(true)
     }
 }
 
-/// Synapse's picture as it shows on a page: its round pale blue ground with a soft blue shadow, and no
-/// white ring around it (boards 定稿 07 and 头像位置 丙 drew one; the owner had it taken off). It is
-/// drawn at the home page's 80 points and scaled, so one picture, and one three-dimensional bear, goes
-/// from the home page to the top of the chat without being made again.
+/// Synapse's picture as it shows on a page: the disc with a glow in the state's colour round it. It is
+/// drawn at the home page's 80 points and scaled, so one picture goes from the home page to the top of
+/// the chat without being made again, and its rings keep turning on the way.
 struct PokiPicture: View {
     var mood: PokiMood
     var side: CGFloat
-    /// Counts the taps on Synapse, for the bear to answer.
+    /// Counts the taps on Synapse, for the mark to answer.
     var pokes = 0
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let dark = scheme == .dark
         PokiPortrait(mood: mood, side: HomeMotion.homeAvatar, pokes: pokes)
             .scaleEffect(side / HomeMotion.homeAvatar)
             .frame(width: side, height: side)
-            .shadow(color: dark ? Color(hex: 0x3C8DFF).opacity(0.35) : Color(hex: 0x0177FD).opacity(0.18), radius: dark ? 8 : 7, y: 4)
+            .shadow(color: mood.look.tone.opacity(0.3), radius: 8)
     }
 }
 
@@ -140,8 +127,8 @@ extension View {
 /// chat at 56. Sending the first message moves it up and makes it smaller, with the greeting rising
 /// under it on the same animation (`HomeMotion.flight`), and a new conversation brings both back;
 /// with Reduce Motion it is just there. While the message field takes the home page up, the picture
-/// moves with the greeting on the page's own animation. It is one view all the way, and the bear in it
-/// is drawn at one size, so nothing is made again on the way. A tap says hi and opens Synapse's
+/// moves with the greeting on the page's own animation. It is one view all the way, and the mark in it
+/// is drawn at one size, so nothing is made again on the way. A tap sends a ring out and opens Synapse's
 /// card. In the chat VoiceOver reads the top bar's Synapse instead, which is the same button.
 struct PokiFlight: View {
     var status: PokiStatus
@@ -186,7 +173,7 @@ struct PokiFlight: View {
 
 /// The middle of the chat's top bar (board 定稿 07): the place for Synapse's picture, which the chat
 /// draws there (`PokiFlight`), and under it Synapse's name on a capsule of glass. Where Synapse stands shows
-/// in the picture's face; the word for it is at the top of Synapse's card and in what VoiceOver reads.
+/// in the mark's look; the word for it is at the top of Synapse's card and in what VoiceOver reads.
 /// On the home page the picture is over the greeting and the bar's middle is empty.
 struct PokiHead: View {
     var home: Bool
@@ -234,7 +221,7 @@ struct ChatTopBar: View {
     /// Opens the conversations (the drawer on iPhone); nil where the list is always beside the chat.
     var openThreads: (() -> Void)?
     var newConversation: () -> Void
-    /// A tap on Synapse: the bear says hi while its card opens.
+    /// A tap on Synapse: the mark answers while its card opens.
     var openDetails: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Taps on New Conversation on the home page, for a light tap in the hand.

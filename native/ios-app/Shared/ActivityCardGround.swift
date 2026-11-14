@@ -1,58 +1,11 @@
-// The Lock Screen card's fog-blue ground (ESP-344 定稿规格, sections 6 and 12): a mesh in the home
-// page's blues, a soft light behind the bear, light and dark.
-// Source: this repository's local branch proto/esp-344-island-glow (31df16b7), Shared/ActivityTrial.swift
-// and Shared/ActivityTrialViews.swift, the prototype pane's trial code, with its switches taken out.
+// The Lock Screen card's ground, the talk's light, and the island's word on how much room it has.
 import SwiftUI
 import WidgetKit
 
-/// The falloff of the home page's soft lights: a Gaussian read off at these distances from the
-/// centre (in radii), as shares of the centre's strength, gone at 1.2 radii.
-enum GlowFalloff {
-    static let table: [(at: Double, share: Double)] = [(0, 1), (0.25, 0.85), (0.5, 0.52), (0.75, 0.23), (1, 0.07), (1.2, 0)]
-    static let reach = 1.2
-
-    static func stops(_ colour: Color, strength: Double) -> [Gradient.Stop] {
-        table.map { Gradient.Stop(color: colour.opacity(strength * $0.share), location: $0.at / reach) }
-    }
-}
-
-/// The card's ground in one appearance: a mesh of four points across and three down, the light
-/// behind the bear, the colour of the fade the bear rises out of, and the flat colour the system is
-/// given for what it draws itself (StandBy, its dismiss button).
-struct CardSkin {
-    var rows: [(y: Float, colours: [UInt32])]
-    var halo: (colour: UInt32, strength: Double)
-    var rim: UInt32
-    var tint: UInt32
-
-    /// Where the points stand across the card. The words start at 0.32, so the deep column comes early.
-    static let across: [Float] = [0, 0.30, 0.66, 1]
-    /// The halo's radius, in sides of the bear's picture.
-    static let haloRadius = 0.64
-
-    static let light = CardSkin(
-        rows: [(0, [0x3E96FC, 0x0A70F2, 0x0A64E6, 0x2757DC]),
-               (0.52, [0x429FFA, 0x086EF0, 0x0C62E2, 0x2B56DA]),
-               (1, [0x4AB2F7, 0x0F76F4, 0x1266E6, 0x345CDE])],
-        halo: (0xE2EEFF, 0.42), rim: 0x0854CE, tint: 0x0A6CEE)
-    static let dark = CardSkin(
-        rows: [(0, [0x0B3C8A, 0x0C4FC0, 0x173FB0, 0x14286E]),
-               (0.55, [0x0E4DB0, 0x1260D8, 0x1B4BC8, 0x1C3493]),
-               (1, [0x1260D8, 0x1A6FF0, 0x2056E0, 0x2440B8])],
-        halo: (0x3C8DFF, 0.46), rim: 0x062468, tint: 0x0E4FBE)
-
-    static func skin(dark: Bool) -> CardSkin { dark ? .dark : .light }
-
-    var points: [SIMD2<Float>] { rows.flatMap { row in Self.across.map { SIMD2($0, row.y) } } }
-    var colours: [Color] { rows.flatMap { $0.colours.map { Color(hex: $0) } } }
-    /// The mesh's middle row from left to right: what shows where the mesh is not drawn.
-    var across: [Gradient.Stop] { zip(Self.across, rows[1].colours).map { Gradient.Stop(color: Color(hex: $1), location: Double($0)) } }
-}
-
-/// Synapse's brand band: the card's lowest row of blues, left to right, where its light is brightest. The
-/// island's glow while you talk with Synapse and the talk's marks in the app draw it.
+/// Synapse's brand band: its cyans from deep to pale, left to right. The island's glow while you talk
+/// with Synapse and the talk's marks in the app draw it.
 enum BrandBand {
-    static var colours: [Color] { CardSkin.light.rows[CardSkin.light.rows.count - 1].colours.map { Color(hex: $0) } }
+    static let colours = [Palette.signalDeep, Color(hex: 0x12B8D6), Palette.signal, Color(hex: 0x8CF5FF)]
 }
 
 /// While you talk with Synapse: the brand band low in the expanded island, rising out of its bottom edge
@@ -71,63 +24,26 @@ struct TalkGlow: View {
     }
 }
 
-/// The card's ground: the mesh and the halo behind the bear. It stands still: a Live Activity may
-/// not run an animation of its own. Whether a Live Activity draws a `MeshGradient` on a phone is not
-/// known (it does on the iOS 27 simulator), so the mesh's middle row lies under it as a plain
-/// left-to-right gradient: if the mesh draws nothing, the card is still the same blues.
-struct CardArt: View {
-    var skin: CardSkin
-    /// The bear's picture: its side, how far it stands from the left edge, and the middle of its head
-    /// and hand as shares of the side. Its lower edge is the card's.
-    var bearSide: Double
-    var bearInset: Double
-    var bearMiddle: CGPoint
+/// The Lock Screen card's ground: the console's panel, ruled like the app's pages, with a soft light in
+/// the state's colour behind the mark. It stands still: a Live Activity may not run an animation of
+/// its own.
+struct CardGround: View {
+    var tone: Color
+    /// The mark's middle, from the card's top-left corner, and its side.
+    var markMiddle: CGPoint
+    var markSide: CGFloat
 
     var body: some View {
-        GeometryReader { proxy in
-            let radius = CardSkin.haloRadius * bearSide * GlowFalloff.reach
-            ZStack {
-                LinearGradient(stops: skin.across, startPoint: .leading, endPoint: .trailing)
-                MeshGradient(width: CardSkin.across.count, height: skin.rows.count, points: skin.points, colors: skin.colours,
-                             smoothsColors: true, colorSpace: .perceptual)
-                EllipticalGradient(stops: GlowFalloff.stops(Color(hex: skin.halo.colour), strength: skin.halo.strength),
-                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                    .frame(width: radius * 2, height: radius * 2)
-                    .position(x: bearInset + bearMiddle.x * bearSide, y: proxy.size.height - bearSide + bearMiddle.y * bearSide)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
+        let reach = markSide * 1.3
+        ZStack {
+            Palette.panel
+            BlueprintGrid(spacing: 16).stroke(Palette.gridLine, lineWidth: 1)
+            RadialGradient(colors: [tone.opacity(0.28), .clear], center: .center, startRadius: 0, endRadius: reach)
+                .frame(width: reach * 2, height: reach * 2)
+                .position(markMiddle)
         }
+        .clipped()
         .accessibilityHidden(true)
-    }
-}
-
-/// The system's appearance as `CardTint` read it outside the card. The widget sets the whole card to
-/// dark, so inside it the colour scheme always says dark; this carries the real one in. Nil where
-/// nothing outside has said (the app's own previews), and there the card's own environment is read.
-private struct CardDarkKey: EnvironmentKey { static let defaultValue: Bool? = nil }
-extension EnvironmentValues {
-    var cardDark: Bool? {
-        get { self[CardDarkKey.self] }
-        set { self[CardDarkKey.self] = newValue }
-    }
-}
-
-/// The Lock Screen card's tint, which the system uses for what it draws itself (StandBy, the strip
-/// it adds under the card): the flat colour that goes with the card's gradient. The widget puts it
-/// outside the line that sets the card to dark, so it reads the system's own appearance here and
-/// hands it to the card. The Always-On display is drawn as in dark. On the iOS 27 simulator the Lock
-/// Screen gives a Live Activity the dark appearance also while the system is in light, so the light
-/// ground shows only where the system says light (not yet seen on a phone).
-struct CardTint: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.isLuminanceReduced) private var dimmed
-
-    func body(content: Content) -> some View {
-        let dark = scheme == .dark || dimmed
-        content
-            .environment(\.cardDark, dark)
-            .activityBackgroundTint(Color(hex: CardSkin.skin(dark: dark).tint))
     }
 }
 

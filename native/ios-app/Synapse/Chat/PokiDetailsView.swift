@@ -9,7 +9,7 @@ import SwiftUI
 // approval method is changed on Synapse's card in the chat only. The rows are PokiSettingsKit's.
 
 /// Settings: Synapse on top, as a group of rows like the groups under it (the owner, 2026-11-13: not a
-/// card of its own): the bear and its name, where Synapse stands, and the Activity Log. Then any problem
+/// card of its own): the mark and its name, where Synapse stands, and the Activity Log. Then any problem
 /// that keeps Synapse from working, and the parts of Synapse in three groups of rows.
 struct PokiDetailsView: View {
     @Environment(AppModel.self) private var model
@@ -304,25 +304,16 @@ private struct ConversationsSettingsView: View {
     }
 }
 
-/// The first row of Settings: the bear's face where the rows under it have their icon, and Synapse's name.
+/// The first row of Settings: Synapse's mark where the rows under it have their icon, and Synapse's name.
 private struct PokiNameRow: View {
     var mood: PokiMood
-    @ScaledMetric(relativeTo: .body) private var face = 34.0
+    @ScaledMetric(relativeTo: .body) private var side = 34.0
 
     var body: some View {
         HStack(spacing: 14) {
-            Group {
-                if let image = PokiMood.cutout(mood, small: true) {
-                    Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
-                }
-            }
-            .frame(width: face, height: face)
-            .background(mood == .paused ? Tint.night : Tint.portrait, in: .circle)
-            .clipShape(.circle)
-            .overlay(Circle().strokeBorder(Tint.ring, lineWidth: 1))
-            // As the rows' icons: the face does not make the row taller.
-            .padding(.vertical, -4)
-            .accessibilityHidden(true)
+            PokiAvatar(size: side, mood: mood)
+                // As the rows' icons: the mark does not make the row taller.
+                .padding(.vertical, -4)
             Text(verbatim: "Synapse").font(.body.weight(.semibold)).foregroundStyle(Color(.label))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)

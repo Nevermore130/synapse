@@ -12,17 +12,12 @@ enum Brand {
 /// The website's colours (poki-site, ESP-139's token table and its final boards 01 to 05): the one
 /// table the app's screens and the Live Activity both draw with.
 enum Site {
-    /// Exact design board tokens for the Live Activity (ESP-139 board 02 and ESP-171).
-    static let boardBlue = Color(hex: 0x0077FD)
-    static let boardInk = Color(hex: 0x0060D8)
-
     #if POKI_APP
     /// The system's blue in the app's screens.
     static let blue = Color(.systemBlue)
     #else
     static let blue = Color(hex: 0x0077FD)
     #endif
-    static let sky = Color(hex: 0x5AA7FF)
     /// The page in dark mode (the docs site's blue); the boards draw light mode only.
     static let night = Color(hex: 0x0A2F6B)
     #if POKI_APP
@@ -71,7 +66,7 @@ enum Site {
 }
 
 /// What a piece of the Live Activity is coloured by. Each face picks one; the surface's palette says
-/// what it is, so the blue card and the black island can colour the same word differently.
+/// which colour that is.
 enum ActivityTone: Hashable {
     /// Secondary: the app's name while working, the meta values, most subtitles.
     case quiet
@@ -82,11 +77,11 @@ enum ActivityTone: Hashable {
     case reason
 }
 
-/// The Lock Screen card is the website's blue with glass on it; the Dynamic Island is always black.
+/// The Lock Screen card stands on the console's panel; the Dynamic Island is always black.
 enum ActivitySurface { case lockScreen, island }
 
 struct ActivityPalette {
-    var text = Color.white
+    var text = Palette.text
     var quiet: Color
     var accent: Color
     var approval: Color
@@ -100,12 +95,9 @@ struct ActivityPalette {
     /// A step with a failed action.
     var segmentFailed: Color
     var track: Color
-    /// The one main button (Allow, Done): Synapse's blue with white words on the black island, a white
-    /// capsule with blue words on the blue card.
+    /// The one main button (Allow, Continue): Synapse's cyan with dark words.
     var primaryFill: Color
     var primaryText: Color
-    /// The fade along the bottom edge that the bear rises out of.
-    var rim: Color
 
     func color(_ tone: ActivityTone) -> Color {
         switch tone {
@@ -120,37 +112,24 @@ struct ActivityPalette {
     }
 }
 
-/// Every colour, font and size the Live Activity draws with: the website's design language (ESP-139
-/// final board 02 and ESP-171 final Dynamic Island / Lock Screen boards).
+/// Every colour, font and size the Live Activity draws with.
 struct ActivityTheme {
-    /// ESP-344's one rule: black, white and the system's grey, and one accent, Synapse's blue. Red is
-    /// only the square in Stop, a failed step's segment and the mark of a problem. Green and yellow are gone.
-    /// On the blue card everything is white.
-    var lock = ActivityPalette(
-        quiet: .white.opacity(0.72), accent: .white, approval: .white, done: .white,
-        problem: .white, reason: .white.opacity(0.72), buttonFill: .white.opacity(0.20),
-        segmentDone: .white, segmentFailed: Self.red, track: .white.opacity(0.28),
-        primaryFill: .white, primaryText: Site.boardInk, rim: Site.boardInk.opacity(0.55))
-    var island = ActivityPalette(
-        quiet: Self.secondary, accent: Site.sky, approval: Site.sky, done: Site.sky,
-        problem: Self.red, reason: Self.secondary, buttonFill: .white.opacity(0.22),
-        segmentDone: Site.sky, segmentFailed: Self.red, track: .white.opacity(0.20),
-        primaryFill: Site.boardBlue, primaryText: .white, rim: .black.opacity(0.70))
-    /// The system's secondary label on black, and its red in dark.
-    static let secondary = Color(red: 235 / 255, green: 235 / 255, blue: 245 / 255).opacity(0.6)
-    static let red = Color(hex: 0xFF453A)
-    /// The flat blue the card had before its gradient: what the app's previews lay under the card.
-    var lockBackground: Color? = Site.boardBlue
-    /// The card's palette on its gradient: the fade the bear rises out of takes the gradient's colour.
-    func lock(on skin: CardSkin) -> ActivityPalette {
-        var palette = lock
-        palette.rim = Color(hex: skin.rim).opacity(0.55)
-        return palette
-    }
-    /// The edge of the screenshot on the blue card.
-    var glassEdge = Color.white.opacity(0.28)
+    /// One palette for the card and the island, both dark: cyan is Synapse's own business, amber waits
+    /// for your answer, green is done, red is a problem and the square in Stop.
+    static let console = ActivityPalette(
+        quiet: Palette.textDim, accent: Palette.signal, approval: Palette.amber, done: Palette.green,
+        problem: Palette.red, reason: Palette.textDim, buttonFill: .white.opacity(0.14),
+        segmentDone: Palette.signal, segmentFailed: Palette.red, track: .white.opacity(0.16),
+        primaryFill: Palette.signal, primaryText: Palette.ink)
+    var lock = console
+    var island = console
+    static let red = Palette.red
+    /// What lies under the card: the system is told this colour, and the app's previews lay it there themselves.
+    var lockBackground = Palette.panel
+    /// The edge of the screenshot on the card.
+    var glassEdge = Palette.hairline
     /// The island's outline, always: the system draws it only over a dark background.
-    var outline = Site.boardBlue
+    var outline = Palette.signal
 
     /// Geist for English, as on the board; the system font for Chinese. Geist has no Chinese
     /// characters, and with it the Lock Screen and the island laid Chinese lines out narrower than
@@ -195,20 +174,13 @@ struct ActivityTheme {
     static var current: ActivityTheme { ActivityTheme() }
 }
 
-extension Color {
-    init(hex: UInt32) {
-        self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
-    }
-}
-
 enum ActivityMotion {
     /// A phase change (working, needs you, done): a soft spring that finishes well inside the 2 s iOS
     /// gives Live Activity updates.
     static let phase = Animation.spring(duration: 0.6, bounce: 0.3)
     /// A new step within the same phase: its words blend into the old ones where they stand. No bounce.
     static let step = Animation.easeOut(duration: 0.35)
-    /// A new pose: the bear stays where it stands and the new pose fades in over the old one (ESP-467).
-    /// No movement and no bounce, which on the phone read as the bear dropping and pressing.
+    /// A new state's mark fades in over the old one where it stands: no movement and no bounce.
     static let pose = Animation.easeInOut(duration: 0.35)
 }
 

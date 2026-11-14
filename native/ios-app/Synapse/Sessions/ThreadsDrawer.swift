@@ -281,8 +281,8 @@ enum ThreadsDrawerMotion {
 }
 
 extension EnvironmentValues {
-    /// True while the drawer is open over this page: its own motion (the light's breathing, the bear's
-    /// blinking, the suggestion rows) stands still until it closes.
+    /// True while the drawer is open over this page: its own motion (the light's breathing, the
+    /// mark's turning, the suggestion rows) stands still until it closes.
     @Entry var coveredByDrawer = false
     /// True inside the drawer, where a sideways drag over the list closes it rather than swiping a row.
     @Entry var inThreadsDrawer = false
