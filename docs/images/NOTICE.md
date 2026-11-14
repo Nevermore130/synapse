@@ -1,7 +1,5 @@
 # Images in this folder
 
-`poki-app-icon.png`, `poki-icon.png`, `poki-home.gif`, `roadmap.png` and `roadmap.zh-CN.png` are Poki brand assets. They are not covered by the AGPL-3.0-only license that applies to Poki's code. You can use them unchanged to write about or link to Poki; any other use needs written permission. See [BRAND.md](../../BRAND.md).
+The `synapse-*.png` files are screenshots of Synapse on the iOS Simulator, taken by `native/ios-app/scripts/dev-shots.sh`. They are under the repository's [AGPL-3.0-only license](../../LICENSE). The app icons of other apps that appear in them are their makers' trademarks, shown only to name each app.
 
-`acknowledgments.png` shows contributors' profile pictures, which belong to them.
-
-Copyright (c) 2026 Joseph Zhou (周瑟夫). All rights reserved, to the extent the law protects these works.
+Poki's images that were here (its icons, home page animation, roadmap and acknowledgments picture) are Poki brand assets and are not part of this fork. See [BRAND.md](../../BRAND.md).
