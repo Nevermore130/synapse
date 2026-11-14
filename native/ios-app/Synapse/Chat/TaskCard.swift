@@ -7,7 +7,7 @@ import UIKit
 // plain values, so the chat, an outside agent's session and the screenshots' sample scenes draw the
 // same thing.
 
-/// How a task's card reads: Synapse has the phone (blue), it waits for you (amber), or it is over.
+/// How a task's card reads: Synapse has the phone (cyan), it waits for you (amber), or it is over.
 enum TaskCardState: Equatable {
     case running, needsYou, yourTurn, done, failed, stopped
 
@@ -23,12 +23,24 @@ enum TaskCardState: Equatable {
     }
 }
 
-/// How the card's marks read: on the blue card, amber while the task waits for you, plain once it is over.
-private enum TaskTone { case blue, amber, plain }
+/// How the card's marks read: cyan while Synapse has the phone, amber while the task waits for you,
+/// plain once it is over.
+private enum TaskTone {
+    case running, waiting, over
 
-/// One task's steps. While Synapse has the phone it is the blue card: the only large blue block in the
-/// chat, with what Synapse sees of the screen beside the steps. The moment it stops to wait for you the
-/// card goes back to plain and its marks turn amber; over, it folds to one row that opens on a tap.
+    /// The step under way, the bar's fill.
+    var mark: Color {
+        switch self {
+        case .running: Tint.accent
+        case .waiting: Tint.amber
+        case .over: Color(.label)
+        }
+    }
+}
+
+/// One task's steps. While Synapse has the phone the card is lit: the only cyan block in the chat, with
+/// what Synapse sees of the screen beside the steps. The moment it stops to wait for you the card goes
+/// back to plain and its marks turn amber; over, it folds to one row that opens on a tap.
 struct TaskCard: View {
     var title: String
     var steps: [PlanStep]
@@ -56,19 +68,17 @@ struct TaskCard: View {
 
     private var total: Int { steps.count + upcoming.count }
     private var finished: Int { steps.filter { $0.state == .done }.count }
-    private var blue: Bool { state == .running }
+    private var running: Bool { state == .running }
     private var waits: Bool { state == .needsYou || state == .yourTurn }
-    private var tone: TaskTone { blue ? .blue : waits ? .amber : .plain }
+    private var tone: TaskTone { running ? .running : waits ? .waiting : .over }
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var isOpen: Bool { blue || (open ?? (state == .failed || state == .yourTurn)) }
-    private var ink: Color { blue ? .white : Color(.label) }
-    private var soft: Color { blue ? .white.opacity(0.74) : Color(.secondaryLabel) }
+    private var isOpen: Bool { running || (open ?? (state == .failed || state == .yourTurn)) }
     /// Over: the result card (board 定稿 07), the app's icon, what was done, where and how long, and a
     /// mark for how it ended.
     private var over: Bool { state == .done || state == .failed || state == .stopped }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: over ? 20 : 26, style: .continuous)
+        let shape = CutCorner.card
         Group {
             if over {
                 VStack(alignment: .leading, spacing: 0) {
@@ -85,7 +95,7 @@ struct TaskCard: View {
                     }
                 }
                 .padding(.vertical, 12).padding(.horizontal, 14)
-            } else if blue {
+            } else if running {
                 VStack(alignment: .leading, spacing: 14) {
                     header
                     details
@@ -105,10 +115,10 @@ struct TaskCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(blue ? Tint.blue : Color(.secondarySystemGroupedBackground), in: shape)
-        // Under the blue: a soft shadow in light; in dark it would read as a glow, so a hairline instead.
-        .overlay(shape.strokeBorder(blue ? Tint.ring : waits ? Tint.amberLine : Tint.line, lineWidth: 1))
-        .shadow(color: blue ? Tint.blueShadow : .clear, radius: 9, y: 6)
+        .background(running ? Tint.accentSoft : Tint.surface, in: shape)
+        // Lit while Synapse has the phone: a cyan edge, and its light on the page around the card.
+        .overlay(shape.strokeBorder(running ? Tint.accentLine : waits ? Tint.amberLine : Tint.line, lineWidth: 1))
+        .shadow(color: running ? Tint.accentGlow : .clear, radius: 12)
     }
 
     // MARK: The row every state has
@@ -117,8 +127,8 @@ struct TaskCard: View {
         HStack(spacing: over ? 12 : 10) {
             mark
             VStack(alignment: .leading, spacing: over ? 2 : 1) {
-                Text(verbatim: title).font(.subheadline.weight(.semibold)).foregroundStyle(ink).lineLimit(big ? 3 : 1)
-                subline.font(over ? .footnote : .caption).foregroundStyle(soft).lineLimit(big ? 2 : 1)
+                Text(verbatim: title).font(.subheadline.weight(.semibold)).foregroundStyle(Color(.label)).lineLimit(big ? 3 : 1)
+                subline.font(over ? .footnote : .caption).foregroundStyle(Color(.secondaryLabel)).lineLimit(big ? 2 : 1)
                 // At the accessibility text sizes the title wraps and the label goes under it.
                 if big, !over || asker != nil { pill }
             }
@@ -139,7 +149,7 @@ struct TaskCard: View {
     }
 
     private func endMark(_ name: String, _ color: Color, size: CGFloat = 9) -> some View {
-        Image(systemName: name).font(.system(size: size, weight: .heavy)).foregroundStyle(.white)
+        Image(systemName: name).font(.system(size: size, weight: .heavy)).foregroundStyle(Tint.onBright)
             .frame(width: 20, height: 20).background(color, in: .circle)
     }
 
@@ -199,7 +209,7 @@ struct TaskCard: View {
             TaskPill(text: Text(state == .yourTurn ? "Your turn" : "Needs you"), ink: Tint.amberInk, ground: Tint.amberSoft)
         } else {
             TaskPill(text: asker.map { Text(verbatim: $0) } ?? Text("You"),
-                     ink: blue ? .white : Color(.secondaryLabel), ground: blue ? .white.opacity(0.18) : Color(.tertiarySystemFill))
+                     ink: running ? Tint.accent : Color(.secondaryLabel), ground: running ? Tint.accent.opacity(0.14) : Color(.tertiarySystemFill))
         }
     }
 
@@ -221,17 +231,17 @@ struct TaskCard: View {
             if !big {
                 if state == .yourTurn {
                     ShotWithheld()
-                } else if blue || state == .needsYou, let shot {
-                    TaskShot(image: shot, onBlue: blue)
+                } else if running || state == .needsYou, let shot {
+                    TaskShot(image: shot)
                 }
             }
         }
-        if blue || waits, planned, total > 1 {
+        if running || waits, planned, total > 1 {
             HStack(spacing: 10) {
                 ProgressView(value: Double(finished), total: Double(total))
-                    .progressViewStyle(TaskBarStyle(track: blue ? .white.opacity(0.28) : Color(.tertiarySystemFill), fill: blue ? .white : Tint.amber))
+                    .progressViewStyle(TaskBarStyle(fill: tone.mark))
                     .animation(.easeInOut(duration: 0.4), value: finished)
-                Text("Step \(min(finished + 1, total)) of \(total)").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(soft)
+                Text("Step \(min(finished + 1, total)) of \(total)").font(.caption.weight(.medium).monospaced()).foregroundStyle(Color(.secondaryLabel))
             }
         }
         if state == .yourTurn {
@@ -252,7 +262,7 @@ private struct TaskPill: View {
     var body: some View {
         text.font(.caption.weight(.medium)).foregroundStyle(ink).lineLimit(1)
             .padding(.horizontal, 10).frame(minHeight: 24)
-            .background(ground, in: .capsule)
+            .background(ground, in: .chip)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
@@ -261,13 +271,12 @@ private struct TaskPill: View {
 /// latest look (96 pixels wide, the Live Activity's), so it is soft, and enough to tell which screen it is.
 private struct TaskShot: View {
     var image: Image
-    var onBlue: Bool
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         image.resizable().interpolation(.high).scaledToFit()
             .frame(width: 52).frame(maxHeight: 124)
             .clipShape(shape)
-            .overlay(shape.strokeBorder(onBlue ? Color.white.opacity(0.55) : Tint.line, lineWidth: onBlue ? 2 : 1))
+            .overlay(shape.strokeBorder(Tint.line, lineWidth: 1))
             .accessibilityLabel(Text("Latest screenshot"))
     }
 }
@@ -276,7 +285,7 @@ private struct TaskShot: View {
 /// card does not show it.
 private struct ShotWithheld: View {
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         VStack(spacing: 6) {
             Image(systemName: "lock").font(.system(size: 16, weight: .medium))
             Text("Not shown").font(.caption2.weight(.medium)).multilineTextAlignment(.center)
@@ -289,18 +298,17 @@ private struct ShotWithheld: View {
     }
 }
 
-/// The task's bar: 4 points high, the board's colours (white on the blue card, amber while it waits).
+/// The task's bar: a thin line that fills in the card's tone (cyan while Synapse works, amber while it waits).
 private struct TaskBarStyle: ProgressViewStyle {
-    var track: Color
     var fill: Color
     func makeBody(configuration: Configuration) -> some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                Capsule().fill(track)
-                Capsule().fill(fill).frame(width: geometry.size.width * (configuration.fractionCompleted ?? 0))
+                Rectangle().fill(Color(.tertiarySystemFill))
+                Rectangle().fill(fill).frame(width: geometry.size.width * (configuration.fractionCompleted ?? 0))
             }
         }
-        .frame(height: 4)
+        .frame(height: 3)
     }
 }
 
@@ -313,8 +321,6 @@ private struct TaskStepRow: View {
     @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 18
 
     private var now: Bool { state == .current || state == .waiting }
-    private var ink: Color { tone == .blue ? .white : Color(.label) }
-    private var soft: Color { tone == .blue ? .white.opacity(0.74) : Color(.secondaryLabel) }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 9) {
@@ -325,7 +331,7 @@ private struct TaskStepRow: View {
                 .animation(PlanMotion.swap, value: state)
             Text(Self.words(ActivityWords.label(text)))
                 .font(now ? .subheadline.weight(.medium) : .subheadline)
-                .foregroundStyle(state == .failed ? Tint.red : now ? ink : soft)
+                .foregroundStyle(state == .failed ? Tint.red : now ? Color(.label) : Color(.secondaryLabel))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
@@ -336,9 +342,9 @@ private struct TaskStepRow: View {
     @ViewBuilder private var mark: some View {
         switch state {
         case .done?:
-            Circle().fill(tone == .blue ? Color.white.opacity(0.22) : Tint.greenSoft)
+            Circle().fill(tone == .running ? Tint.accent.opacity(0.16) : Tint.greenSoft)
                 .overlay {
-                    DrawingCheck(color: tone == .blue ? .white : Tint.green, lineWidth: side / 12)
+                    DrawingCheck(color: tone == .running ? Tint.accent : Tint.green, lineWidth: side / 12)
                         .frame(width: side * 0.6, height: side * 0.6)
                 }
                 .transition(PlanMotion.swapTransition)
@@ -346,12 +352,11 @@ private struct TaskStepRow: View {
             Circle().fill(Tint.redSoft)
                 .overlay { Image(systemName: "xmark").font(.system(size: side * 0.5, weight: .bold)).foregroundStyle(Tint.red) }
         case .current?, .waiting?:
-            let color = tone == .blue ? Color.white : tone == .amber ? Tint.amber : Color(.label)
-            Circle().strokeBorder(color, lineWidth: side / 9)
-                .overlay { Circle().fill(color).frame(width: side * 4 / 9, height: side * 4 / 9) }
+            Circle().strokeBorder(tone.mark, lineWidth: side / 9)
+                .overlay { Circle().fill(tone.mark).frame(width: side * 4 / 9, height: side * 4 / 9) }
                 .transition(PlanMotion.swapTransition)
         case nil:
-            Circle().strokeBorder(tone == .blue ? Color.white.opacity(0.4) : Color(.systemGray4), lineWidth: side / 9)
+            Circle().strokeBorder(Color(.systemGray4), lineWidth: side / 9)
         }
     }
 
@@ -414,13 +419,13 @@ struct ApprovalAskCard: View {
                 Button { answer(false) } label: {
                     Text("Don’t Allow").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(QuietCapsuleButtonStyle())
+                .buttonStyle(QuietButtonStyle())
                 HoldToAllowButton { answer(true) }
             }
         }
         .padding(18)
-        // It floats over the conversation and asks for an answer: the control layer, so glass.
-        .glassSurface(in: RoundedRectangle(cornerRadius: 30, style: .continuous), fallback: .card)
+        // It floats over the conversation and asks for an answer: amber, as everything that waits for you.
+        .consoleSurface(in: .card, tone: Tint.amber)
     }
 
     private var question: some View {
@@ -432,11 +437,11 @@ struct ApprovalAskCard: View {
     @ViewBuilder private var countdown: some View {
         if let expires, expires > Date() {
             Text(timerInterval: Date()...expires, countsDown: true)
-                .font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tint.amberInk)
+                .font(.caption.weight(.medium).monospaced()).foregroundStyle(Tint.amberInk)
                 .multilineTextAlignment(.trailing)
                 .fixedSize()
                 .padding(.horizontal, 10).frame(minHeight: 24)
-                .background(Tint.amberSoft, in: .capsule)
+                .background(Tint.amberSoft, in: .chip)
                 .accessibilityLabel(Text("Time left"))
         }
     }
@@ -493,9 +498,9 @@ struct HoldToAllowButton: View {
                         Tint.onSolid.opacity(0.32).frame(width: geometry.size.width * filled)
                     }
                 }
-                .clipShape(.capsule)
+                .clipShape(.button)
             }
-            .contentShape(.capsule)
+            .contentShape(.rect)
             .scaleEffect(pressing && !reduceMotion ? 0.97 : 1)
             .animation(.snappy(duration: 0.2), value: pressing)
             .onLongPressGesture(minimumDuration: Self.hold, maximumDistance: 44) {
@@ -550,55 +555,58 @@ struct TurnCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             Button(action: done) { Text("Continue") }
-                .buttonStyle(SolidCapsuleButtonStyle())
+                .buttonStyle(SolidButtonStyle())
                 .accessibilityIdentifier("handoff.done")
         }
         .padding(18)
-        // A card over the conversation, like the approval: glass, tinted amber so it reads as yours.
-        .glassSurface(in: RoundedRectangle(cornerRadius: 26, style: .continuous), tint: Tint.amberSoft, fallback: .card)
+        // A card over the conversation, like the approval: amber, so it reads as yours.
+        .consoleSurface(in: .card, tone: Tint.amber)
     }
 }
 
 // MARK: Buttons and surfaces
 
-/// Your own solid button: ink in light, white in dark. Blue stays Synapse's.
-struct SolidCapsuleButtonStyle: ButtonStyle {
+/// The button a card is there for: a solid block with the page's ink on it. Pale is your own answer
+/// (Continue); `synapse` is cyan, for what is Synapse's to do (Save, a setup step's main button).
+struct SolidButtonStyle: ButtonStyle {
+    var fill = Tint.solid
+    var ink = Tint.onSolid
+
+    static let synapse = SolidButtonStyle(fill: Tint.accent, ink: Tint.onBright)
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold)).foregroundStyle(Tint.onSolid)
+            .font(.subheadline.weight(.semibold)).foregroundStyle(ink)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Tint.solid, in: .capsule)
+            .background(fill, in: .button)
             .opacity(configuration.isPressed ? 0.75 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// The quiet answer beside a solid one: a grey capsule.
-struct QuietCapsuleButtonStyle: ButtonStyle {
+/// The quiet answer beside a solid one: grey, inside a hairline.
+struct QuietButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Color(.label))
-            .background(Color(.tertiarySystemFill), in: .capsule)
+            .background(Color(.tertiarySystemFill), in: .button)
+            .overlay(CutCorner.button.strokeBorder(Color(.separator), lineWidth: 1))
             .opacity(configuration.isPressed ? 0.6 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
 /// A drawn stand-in for the phone's screen in the sample scenes and the demo, which have no phone
-/// behind them: a chat with a few bubbles, in the board's own colours for its thumbnails.
+/// behind them: a chat with a few bubbles, as a small dark picture.
 enum SampleShot {
-    private static let light = draw(dark: false)
-    private static let dark = draw(dark: true)
+    static let image = Image(uiImage: draw())
 
-    static func image(dark: Bool) -> Image { Image(uiImage: dark ? Self.dark : light) }
-
-    private static func draw(dark: Bool) -> UIImage {
+    private static func draw() -> UIImage {
         let size = CGSize(width: 180, height: 390)
-        let line = UIColor(hex: dark ? 0x25282D : 0xEEF0F2), strong = UIColor(hex: dark ? 0x34383E : 0xDDE1E5)
-        let mine = UIColor(hex: dark ? 0x1F5A3A : 0xCFEFD9)
+        let line = UIColor(hex: 0x25282D), strong = UIColor(hex: 0x34383E), mine = UIColor(hex: 0x1F5A3A)
         return UIGraphicsImageRenderer(size: size).image { _ in
-            UIColor(hex: dark ? 0x111315 : 0xFFFFFF).setFill()
+            UIColor(hex: 0x111315).setFill()
             UIRectFill(CGRect(origin: .zero, size: size))
             func pill(_ rect: CGRect, _ colour: UIColor) {
                 colour.setFill()

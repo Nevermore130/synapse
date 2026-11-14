@@ -10,17 +10,17 @@ struct DiagnosticsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 if let loop = loopbackInterface(addresses) {
                     Text(verbatim: "\(loop.interface)  \(loop.address)").font(.body.monospaced().weight(.semibold))
                     Text(loop.ipv6.isEmpty ? "No IPv6 on this interface" : "IPv6 present, \(loop.ipv6.joined(separator: ", "))")
-                        .font(.footnote.monospaced()).foregroundStyle(loop.ipv6.isEmpty ? Color.secondary : Color.red)
+                        .font(.footnote.monospaced()).foregroundStyle(loop.ipv6.isEmpty ? Color.secondary : Tint.red)
                 } else {
                     Text("No interface has a 10.7.0.x address. Check that your proxy app is on and its loopback module is enabled.")
                 }
             } header: {
-                Text("Proxy Loopback Interface")
+                SettingsHeader("Proxy Loopback Interface")
             } footer: {
                 Text(verbatim: "Network path: \(model.loopback.pathSummary). Wi-Fi \(model.loopback.wifiUp ? "up" : "down"), cellular \(model.loopback.cellularUp ? "up" : "down")\(model.loopback.cellularOnly ? " (cellular only)" : "")")
                     .textSelection(.enabled)
@@ -71,7 +71,7 @@ struct LogView: View {
     @State private var log = AppLog.shared
     var back: () -> Void
     var body: some View {
-        List {
+        ConsoleList {
             ForEach(Array(log.lines.reversed().enumerated()), id: \.offset) { _, line in
                 Text(verbatim: line).font(.caption.monospaced()).textSelection(.enabled)
             }
@@ -102,11 +102,11 @@ struct TestingOptionsView: View {
     @StateObject private var hold = Hold()
     var body: some View {
         @Bindable var model = model
-        Form {
+        ConsoleForm {
             Section {
                 Toggle("ask_synapse Tool", isOn: $model.askPokiTool)
             } header: {
-                Text("Agents")
+                SettingsHeader("Agents")
             } footer: {
                 Text("Off by default. ask_synapse lets outside agents hand a repetitive task to Synapse's own agent. Changes take effect the next time Synapse opens. The Auto-Classifier is in Settings › Approvals.")
             }
@@ -130,7 +130,7 @@ struct TestingOptionsView: View {
                     .textSelection(.enabled)
                 }
             } header: {
-                Text("Background Hold")
+                SettingsHeader("Background Hold")
             } footer: {
                 Text("Tap Start, leave the app for a while, then return. The log records suspension gaps and connection closures.")
             }

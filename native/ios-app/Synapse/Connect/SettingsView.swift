@@ -3,11 +3,10 @@ import PokiCore
 import SwiftUI
 
 /// Settings, the sheet behind Home's gear (ESP-139 board 04): this iPhone and its relay, the agents
-/// (one MCP address each, revocable), the runner, and setup and diagnostics. White cards on the blue.
+/// (one MCP address each, revocable), the runner, and setup and diagnostics.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @State private var path: [SettingsRoute]
     var openSetup: () -> Void
 
@@ -60,7 +59,7 @@ struct SettingsHome: View {
 
     var body: some View {
         @Bindable var model = model
-        Form {
+        ConsoleForm {
             Section {
                 HStack(spacing: 12) {
                     PokiAvatar(size: 44)
@@ -73,7 +72,7 @@ struct SettingsHome: View {
                     let relay = Health.relay(model)
                     Label(relay.word, systemImage: "circle.fill")
                         .labelStyle(.titleAndIcon).font(.subheadline)
-                        .foregroundStyle(relay.color == Site.ok ? Color.green : relay.color == Site.bad ? Color.red : Color.secondary)
+                        .foregroundStyle(relay.color == Tint.green ? Tint.green : relay.color == Tint.red ? Tint.red : Color.secondary)
                 }
                 .padding(.vertical, 4)
             } footer: {
@@ -90,14 +89,14 @@ struct SettingsHome: View {
                     .contextMenu { Button("Revoke Access", systemImage: "xmark.circle", role: .destructive) { model.revoke(secret) } }
                 }
                 Button(action: add) {
-                    Label { Text("Add Agent") } icon: { Image(systemName: "plus.circle.fill").foregroundStyle(.blue) }
+                    Label { Text("Add Agent") } icon: { Image(systemName: "plus.circle.fill").foregroundStyle(Tint.accent) }
                 }
                 .disabled(model.relayAddress == nil)
                 if let error = model.identity.error {
-                    Label(Self.friendly(error), systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                    Label(Self.friendly(error), systemImage: "exclamationmark.triangle").foregroundStyle(Tint.red)
                 }
             } header: {
-                Text("Agents")
+                SettingsHeader("Agents")
             } footer: {
                 if model.relayAddress == nil { Text("Set your relay address first: each agent’s address is on your relay.") }
             }
@@ -106,7 +105,7 @@ struct SettingsHome: View {
                 Section {
                     Toggle("Hide Banner When Idle", isOn: $model.closeSessionWhenIdle)
                 } header: {
-                    Text("Automation")
+                    SettingsHeader("Automation")
                 } footer: {
                     Text("Ends the automation session, and iOS’s banner with it, when the agent stops. Being tested: if the agent can’t see the screen after this, turn it off and open Synapse again.")
                 }
@@ -124,7 +123,7 @@ struct SettingsHome: View {
                         Button("Stop Runner", role: .destructive) { model.pauseRunner() }.disabled(!model.approvals.isEmpty)
                     }
                 } header: {
-                    Text("Runner")
+                    SettingsHeader("Runner")
                 } footer: {
                     Text("iOS shows the automation banner only while the runner is active. Synapse starts it when needed and stops it when idle. Don’t close Synapse Runner while an agent is working.")
                 }
@@ -136,17 +135,17 @@ struct SettingsHome: View {
                 NavigationLink(value: SettingsRoute.relay) {
                     LabeledContent("Relay") {
                         Text(model.relayAddress.map { $0.origin.host() ?? $0.origin.absoluteString } ?? AppLocalization.text(LocalizedStringResource("Not Set")))
-                            .foregroundStyle(model.relayAddress == nil ? Color.red : Color.secondary)
+                            .foregroundStyle(model.relayAddress == nil ? Tint.red : Color.secondary)
                     }
                 }
                 Button(action: openSetup) {
                     LabeledContent("Setup") {
-                        Text("\(done) of \(total)").foregroundStyle(done == total ? Color.green : Color.secondary)
+                        Text("\(done) of \(total)").foregroundStyle(done == total ? Tint.green : Color.secondary)
                     }
                 }
                 .foregroundStyle(Color(.label))
             } header: {
-                Text("This iPhone")
+                SettingsHeader("This iPhone")
             } footer: {
                 Text(model.automationPath == .inProcess
                      ? "iOS shows the automation banner only while Synapse’s automation session is open. Synapse opens it when an agent asks and closes it when idle. Memory holds the routines and notes every agent shares."
@@ -189,7 +188,7 @@ struct RelayView: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 TextField("https://poki-relay.you.workers.dev", text: $text)
                     .font(.body.monospaced())
@@ -197,10 +196,10 @@ struct RelayView: View {
                     .focused($focused)
                     .submitLabel(.done).onSubmit(save)
             } header: {
-                Text("Relay Address")
+                SettingsHeader("Relay Address")
             } footer: {
                 if rejected {
-                    Text("That is not a relay address. Enter the address deploy.sh printed, such as https://poki-relay.you.workers.dev.").foregroundStyle(.red)
+                    Text("That is not a relay address. Enter the address deploy.sh printed, such as https://poki-relay.you.workers.dev.").foregroundStyle(Tint.red)
                 } else {
                     Text("Synapse has no default relay. Deploy your own to your Cloudflare account with deploy/cf-relay/deploy.sh from the Synapse repository, then enter the address it prints. Screenshots and taps pass only through that relay.")
                 }
@@ -247,7 +246,7 @@ struct ConnectorDetail: View {
     var body: some View {
         // Rows and Add open this only once a relay is set, so the address is there.
         let url = model.connectorURL(for: secret)?.absoluteString ?? ""
-        Form {
+        ConsoleForm {
             if url.isEmpty {
                 Section {
                     Text("Set your relay in Agents to get this connector’s address.").foregroundStyle(Color(.secondaryLabel))
@@ -291,7 +290,7 @@ struct ConnectorDetail: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                Text("Recent Use")
+                SettingsHeader("Recent Use")
             }
             Section {
                 LabeledContent("Added", value: secret.created.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLocalization.locale)))

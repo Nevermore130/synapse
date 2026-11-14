@@ -50,7 +50,6 @@ struct ThreadsDrawer<Drawer: View>: ViewModifier {
     @State private var screen = CGSize(width: 402, height: 874)
     @State private var insets = EdgeInsets()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
 
     /// Where the content scrolls sideways by itself (`scrollsSideways`), in screen coordinates.
     @State private var sideways: [CGRect] = []
@@ -102,17 +101,16 @@ struct ThreadsDrawer<Drawer: View>: ViewModifier {
     /// and shadow show against the drawer, and it dims. Open, it takes every touch for itself: a tap closes.
     private func card(_ content: Content) -> some View {
         let radius = layout.corner(settled)
-        let dark = scheme == .dark
         return content
             .environment(\.coveredByDrawer, isOpen)
             .accessibilityHidden(isOpen)
             .onPreferenceChange(SidewaysScrollAreas.self) { sideways = $0 }
-            .overlay { cover(dark: dark) }
+            .overlay { cover }
             .overlay {
                 if !hidden, !reduceMotion {
                     ZStack {
                         CardCorners(radius: radius).fill(Tint.sidebar)
-                        RoundedRectangle(cornerRadius: radius).strokeBorder(Color.primary.opacity((dark ? 0.16 : 0.08) * settled), lineWidth: 0.5)
+                        RoundedRectangle(cornerRadius: radius).strokeBorder(Tint.accent.opacity(0.3 * settled), lineWidth: 1)
                     }
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
@@ -121,7 +119,7 @@ struct ThreadsDrawer<Drawer: View>: ViewModifier {
             .background {
                 if !hidden, !reduceMotion {
                     RoundedRectangle(cornerRadius: radius).fill(Tint.page)
-                        .shadow(color: .black.opacity((dark ? 0.5 : 0.07) * settled), radius: 20, x: -2)
+                        .shadow(color: .black.opacity(0.5 * settled), radius: 20, x: -2)
                         .ignoresSafeArea()
                 }
             }
@@ -130,8 +128,8 @@ struct ThreadsDrawer<Drawer: View>: ViewModifier {
 
     /// Over the uncovered chat: a dim, so its own buttons do not look like they can be tapped, and the
     /// touch that closes the drawer.
-    private func cover(dark: Bool) -> some View {
-        Color.black.opacity((dark ? ThreadsDrawerMotion.dimDark : ThreadsDrawerMotion.dim) * settled)
+    private var cover: some View {
+        Color.black.opacity(ThreadsDrawerMotion.dim * settled)
             .ignoresSafeArea()
             .contentShape(.rect)
             .onTapGesture { settle(false, speed: 0) }
@@ -264,9 +262,8 @@ enum ThreadsDrawerMotion {
     static let settle = Animation.interpolatingSpring(duration: 0.42, bounce: 0.12)
     /// With Reduce Motion: a plain fade.
     static let fade = Animation.easeInOut(duration: 0.22)
-    /// The uncovered chat's dim at fully open, in light and in dark.
-    static let dim: CGFloat = 0.06
-    static let dimDark: CGFloat = 0.3
+    /// The uncovered chat's dim at fully open.
+    static let dim: CGFloat = 0.3
     /// How far to the leading side the list starts as the card begins to move.
     static let menuShift: CGFloat = 24
 

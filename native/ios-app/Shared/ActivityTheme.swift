@@ -4,67 +4,6 @@
 // THIRD_PARTY_NOTICES.md.
 import SwiftUI
 
-/// Synapse's brand colours, used by the app's screens.
-enum Brand {
-    static let blue = Color(red: 0x20 / 255, green: 0x84 / 255, blue: 0xFD / 255)
-}
-
-/// The website's colours (poki-site, ESP-139's token table and its final boards 01 to 05): the one
-/// table the app's screens and the Live Activity both draw with.
-enum Site {
-    #if POKI_APP
-    /// The system's blue in the app's screens.
-    static let blue = Color(.systemBlue)
-    #else
-    static let blue = Color(hex: 0x0077FD)
-    #endif
-    /// The page in dark mode (the docs site's blue); the boards draw light mode only.
-    static let night = Color(hex: 0x0A2F6B)
-    #if POKI_APP
-    // The app's screens use the system's own colours, light and dark (grouped backgrounds, labels,
-    // separators); only the Live Activity keeps the website's palette below.
-    static let ink = Color.accentColor
-    static let ok = Color(.systemGreen)
-    static let bad = Color(.systemRed)
-    static let c3 = Color(.secondaryLabel)
-    static let c4 = Color(.secondaryLabel)
-    static let glass = Color(.secondarySystemGroupedBackground)
-    static let glass2 = Color(.tertiarySystemGroupedBackground)
-    static let edge = Color(.separator)
-    static let edgeTop = Color(.separator)
-    static let text = Color(.label)
-    static let text2 = Color(.secondaryLabel)
-    static let text3 = Color(.tertiaryLabel)
-    static let hair = Color(.separator)
-    static let tint = Color(.systemFill)
-    static let okInk = Color(.systemGreen)
-    static let danger = Color(.systemRed)
-    #else
-    /// Blue text on white: the text of a white capsule button.
-    static let ink = Color(hex: 0x0060D8)
-    static let ok = Color(hex: 0x5BE37A)
-    static let bad = Color(hex: 0xFF5F57)
-    /// White text on blue, second and third level (--site-c3, --site-c4).
-    static let c3 = Color.white.opacity(0.84)
-    static let c4 = Color.white.opacity(0.72)
-    /// Glass on blue: the card, the capsule and badge fill, the edge (with a brighter top line).
-    static let glass = Color.white.opacity(0.08)
-    static let glass2 = Color.white.opacity(0.16)
-    static let edge = Color.white.opacity(0.28)
-    static let edgeTop = Color.white.opacity(0.55)
-    /// Inside the white cards: text, secondary text, placeholder and values, dividers.
-    static let text = Color(hex: 0x111111)
-    static let text2 = Color(hex: 0x6B6B70)
-    static let text3 = Color(hex: 0x8A8A8E)
-    static let hair = Color(hex: 0xE0E1E9)
-    /// Light blue: tags, secondary buttons and the countdown on white.
-    static let tint = Color(hex: 0xE5F1FF)
-    /// Green and red text on white.
-    static let okInk = Color(hex: 0x12A150)
-    static let danger = Color(hex: 0xD93A32)
-    #endif
-}
-
 /// What a piece of the Live Activity is coloured by. Each face picks one; the surface's palette says
 /// which colour that is.
 enum ActivityTone: Hashable {
@@ -127,47 +66,41 @@ struct ActivityTheme {
     /// What lies under the card: the system is told this colour, and the app's previews lay it there themselves.
     var lockBackground = Palette.panel
     /// The edge of the screenshot on the card.
-    var glassEdge = Palette.hairline
+    var shotEdge = Palette.hairline
     /// The island's outline, always: the system draws it only over a dark background.
     var outline = Palette.signal
 
-    /// Geist for English, as on the board; the system font for Chinese. Geist has no Chinese
-    /// characters, and with it the Lock Screen and the island laid Chinese lines out narrower than
-    /// they drew them, cutting off their ends (seen on the iPhone 17 Pro simulator).
-    static var usesGeist: Bool {
-        let lang = AppLocalization.language
-        return lang.hasPrefix("en")
-    }
-    private static func font(_ name: String, _ weight: Font.Weight, _ size: CGFloat) -> Font {
-        usesGeist ? .custom(name, size: size) : .system(size: size, weight: weight)
-    }
+    /// Words are in the system's text face, which every language the app speaks has. What is read as a
+    /// reading off an instrument (which step, which app, a count, a time, a code) is in the console's
+    /// monospaced face.
+    private static func words(_ size: CGFloat, _ weight: Font.Weight) -> Font { .system(size: size, weight: weight) }
+    private static func reading(_ size: CGFloat, _ weight: Font.Weight) -> Font { .system(size: size, weight: weight, design: .monospaced) }
+
     /// Which step this is, over the title ("Step 2 of 5"), and the app beside it.
-    var kicker: Font { Self.font("Geist-SemiBold", .semibold, 13) }
-    var place: Font { Self.font("Geist-Medium", .medium, 13) }
+    var kicker: Font { Self.reading(12, .semibold) }
+    var place: Font { Self.reading(12, .medium) }
     /// A question or a thing to do: 20 points, bold.
-    var title: Font { Self.font("Geist-Bold", .bold, 20) }
+    var title: Font { Self.words(20, .bold) }
     /// What the step under way does, and a finished run's title: 19 points, semibold.
-    var step: Font { Self.font("Geist-SemiBold", .semibold, 19) }
+    var step: Font { Self.words(19, .semibold) }
     /// What Synapse is up to on a short Lock Screen card ("Synapse's asleep", "Synapse's done"): the card's main
     /// line, large enough to read at a glance on the Lock Screen (ESP-467).
-    var status: Font { Self.font("Geist-Bold", .bold, 24) }
-    var titleTracking: CGFloat { Self.usesGeist ? -0.2 : 0 }
-    var subtitle: Font { Self.font("Geist-Medium", .medium, 13) }
-    var button: Font { Self.font("Geist-SemiBold", .semibold, 15) }
+    var status: Font { Self.words(24, .bold) }
+    var subtitle: Font { Self.words(13, .medium) }
+    var button: Font { Self.words(15, .semibold) }
     /// The compact island's top line (what the task is doing), or its count when nothing is said.
-    var compact: Font { Self.font("Geist-SemiBold", .semibold, 13) }
+    var compact: Font { Self.words(13, .semibold) }
     /// Under it: the count ("2/5", "Step 7").
-    var compactCount: Font { Self.font("Geist-Medium", .medium, 11).monospacedDigit() }
-    /// The pairing code in the compact island, with tabular digits.
+    var compactCount: Font { Self.reading(11, .medium) }
     /// Short of room: the count and the countdown inside the 28-point circle.
-    var narrowCount: Font { Self.font("Geist-SemiBold", .semibold, 12).monospacedDigit() }
-    var narrowTimer: Font { Self.font("Geist-SemiBold", .semibold, 11).monospacedDigit() }
-    var compactCode: Font { Self.font("Geist-Bold", .bold, 13).monospacedDigit() }
-    /// Times and countdowns: the text face with tabular digits, as the system writes its timers.
-    var value: Font { Self.font("Geist-SemiBold", .semibold, 15).monospacedDigit() }
+    var narrowCount: Font { Self.reading(11, .semibold) }
+    var narrowTimer: Font { Self.reading(10, .semibold) }
+    /// The pairing code in the compact island.
+    var compactCode: Font { Self.reading(13, .bold) }
+    /// Times and countdowns.
+    var value: Font { Self.reading(14, .semibold) }
     /// The pairing code, large.
-    var code: Font { Self.font("Geist-Black", .black, 46).monospacedDigit() }
-    var codeTracking: CGFloat = -0.92
+    var code: Font { Self.reading(40, .bold) }
 
     func palette(_ surface: ActivitySurface) -> ActivityPalette { surface == .lockScreen ? lock : island }
 

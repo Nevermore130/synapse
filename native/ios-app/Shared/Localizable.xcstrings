@@ -2041,22 +2041,6 @@
         }
       }
     },
-    "Appearance" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外观"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外觀"
-          }
-        }
-      }
-    },
     "Apple Account" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2228,22 +2212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先問我"
-          }
-        }
-      }
-    },
-    "Automatic follows the iPhone’s appearance setting." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动跟随 iPhone 的外观设置。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動跟隨 iPhone 的外觀設定。"
           }
         }
       }
@@ -3303,22 +3271,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定義地址"
-          }
-        }
-      }
-    },
-    "Dark" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深色"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深色"
           }
         }
       }
@@ -5570,22 +5522,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lets the agent perform the pending step."
-          }
-        }
-      }
-    },
-    "Light" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "浅色"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淺色"
           }
         }
       }
@@ -24854,22 +24790,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting for agent"
-          }
-        }
-      }
-    },
-    "Automatic" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動"
           }
         }
       }

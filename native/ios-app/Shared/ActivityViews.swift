@@ -492,7 +492,7 @@ private struct Title: View {
     var body: some View {
         if face.contentIsCode {
             Text(face.content)
-                .font(theme.code).tracking(theme.codeTracking)
+                .font(theme.code)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(height: 46)
                 .contentTransition(.numericText())
@@ -501,7 +501,7 @@ private struct Title: View {
             // 24 bold for Synapse's state on a short Lock Screen card.
             let stepLike = face.size == .working || face.size == .low
             Text(face.content)
-                .font(large ? theme.status : stepLike ? theme.step : theme.title).tracking(theme.titleTracking)
+                .font(large ? theme.status : stepLike ? theme.step : theme.title)
                 .foregroundStyle(palette.text.opacity(face.stale ? 0.72 : 1))
                 .lineLimit(1).minimumScaleFactor(large ? 0.65 : 0.8)
                 .contentTransition(.interpolate)
@@ -890,6 +890,6 @@ struct Thumbnail: View {
         Image(uiImage: image).resizable().scaledToFill()
             .frame(width: size.width, height: size.height)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(theme.glassEdge, lineWidth: 1))
+        .overlay(shape.strokeBorder(theme.shotEdge, lineWidth: 1))
     }
 }

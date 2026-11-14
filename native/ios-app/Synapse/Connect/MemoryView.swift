@@ -19,7 +19,7 @@ struct MemoryView: View {
     private let store = RoutineStore.shared
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 if routines.isEmpty { Text("None yet").foregroundStyle(Color(.secondaryLabel)) }
                 ForEach(routines, id: \.name) { r in
@@ -115,7 +115,7 @@ private struct RoutineRow: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: routine.name).fontWeight(.semibold)
-                Text(detail).font(.footnote).foregroundStyle(routine.stale ? Color.red : Color.secondary)
+                Text(detail).font(.footnote).foregroundStyle(routine.stale ? Tint.red : Color.secondary)
             }
             Spacer()
             if let ms = routine.lastMs {

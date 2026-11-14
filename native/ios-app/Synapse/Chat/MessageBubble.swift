@@ -1,8 +1,8 @@
 // MessageBubble is from Mackarous/ConversationUI (commit e77c69e,
 // Sources/ConversationUI/MessageBubble.swift), Copyright (c) 2024 Andrew Mackarous, MIT License. See
 // THIRD_PARTY_NOTICES.md. Changed: Synapse's message kinds, the tail corner on the last bubble of a run,
-// 60 pt kept free on the far side, and the colours: an outside agent's request in ink, and for
-// ESP-376 your bubble in Synapse's blue and Synapse's words in a white bubble with a soft shadow; in your
+// 60 pt kept free on the far side, tighter corners, and the colours: your bubble on a dark cyan ground
+// inside a cyan line, an outside agent's request and Synapse's words on the panel's colours; in your
 // bubble the apps you named show as capsules, as in the message field.
 import SwiftUI
 import UIKit
@@ -25,7 +25,7 @@ struct MessageBubble: View {
             if direction == .incoming {
                 answer
                     .font(.body)
-                    .tint(Tint.blueText)
+                    .tint(Tint.accent)
                     .foregroundStyle(Color(.label))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, .messageVerticalPadding)
@@ -41,10 +41,11 @@ struct MessageBubble: View {
                     .font(.body)
                     .accessibilityLabel(Text(verbatim: text))
                     .fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(direction == .guest ? Tint.onSolid : Color.white)
+                    .foregroundStyle(Color(.label))
                     .padding(.vertical, .messageVerticalPadding)
                     .padding(.horizontal, .messageHorizontalPadding)
-                    .background(direction == .guest ? Tint.solid : Tint.blue, in: shape)
+                    .background(direction == .guest ? Tint.surfaceRaised : Tint.accentSoft, in: shape)
+                    .overlay(shape.strokeBorder(direction == .guest ? Tint.line : Tint.accentLine, lineWidth: 1))
                     // The bubble is one flat layer with its own outline, so the lifted copy of it (the
                     // long press) is cut to the same outline and the small corner stays where it is.
                     .clipShape(shape)
@@ -92,7 +93,7 @@ struct MessageBubble: View {
             case .text(let words):
                 return line + Text(verbatim: words)
             case .app(let app, let words):
-                let data = PillTextAttachmentData(app: app, text: words, font: font, onAccent: true)
+                let data = PillTextAttachmentData(app: app, text: words, font: font, inBubble: true)
                 guard let image = PillView.image(data, scale: displayScale, dark: scheme == .dark) else { return line + Text(verbatim: words) }
                 return line + Text(Image(uiImage: image)).baselineOffset(data.baselineOffset)
             }
@@ -176,7 +177,7 @@ private enum AnswerMarkdown {
             if run.inlinePresentationIntent?.contains(.code) == true { piece.font = .body.monospaced() }
             if run.link == pendingLink {
                 piece.link = nil
-                piece.foregroundColor = Tint.blueText
+                piece.foregroundColor = Tint.accent
             }
             result.append(piece)
         }
@@ -318,7 +319,7 @@ private enum AnswerMarkdown {
             if run.inlinePresentationIntent?.contains(.code) == true { piece.font = .subheadline.monospaced() }
             if run.link == pendingLink {
                 piece.link = nil
-                piece.foregroundColor = Tint.blueText
+                piece.foregroundColor = Tint.accent
             }
             result.append(piece)
         }
@@ -519,45 +520,23 @@ private struct AnswerTable: View {
 }
 
 extension CGFloat {
-    static let cornerRadius: CGFloat = 22
-    static let tailRadius: CGFloat = 7
+    static let cornerRadius: CGFloat = 14
+    static let tailRadius: CGFloat = 3
     static let messageInsetPadding: CGFloat = 60
     static let messageVerticalPadding: CGFloat = 13
     static let messageHorizontalPadding: CGFloat = 18
 }
 
 extension View {
-    /// Synapse's bubble (ESP-376): the card's white with a soft shadow in light; in dark the card's grey
-    /// with a hairline, where a shadow does not show. The small corner sits on Synapse's side.
+    /// Synapse's bubble: the panel's colour inside a cyan hairline. The small corner sits on Synapse's side.
     func pokiBubble(tail: Bool) -> some View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: .cornerRadius, bottomLeadingRadius: tail ? .tailRadius : .cornerRadius,
                                            bottomTrailingRadius: .cornerRadius, topTrailingRadius: .cornerRadius, style: .continuous)
-        return background(Color(.secondarySystemGroupedBackground), in: shape)
-            .overlay(shape.strokeBorder(Tint.ring.opacity(0.5), lineWidth: 0.5))
-            // One flat layer cut to its outline (as your bubble), under the shadow.
+        return background(Tint.surface, in: shape)
+            .overlay(shape.strokeBorder(Tint.line, lineWidth: 1))
+            // One flat layer cut to its outline, as your bubble.
             .clipShape(shape)
-            .compositingGroup()
-            .shadow(color: Tint.bubbleShadow, radius: 6, y: 2)
             .contentShape(.contextMenuPreview, shape)
             .contentShape(.interaction, shape)
     }
-}
-
-/// The chat's greys. The boards draw iMessage's light colours, which are iOS's own system colours, so
-/// these follow them (and dark mode) instead of fixed values.
-enum ChatColor {
-    /// #E9E9EB on the board (iMessage's incoming bubble): systemGray5, #E5E5EA.
-    static let incoming = Color(.systemGray5)
-    /// #8E8E93: times, "Delivered", the grey notes, values.
-    static let secondary = Color(.systemGray)
-    /// #6B6B70: a step not done yet (Site.text2 on the board).
-    static let pending = Color(.secondaryLabel)
-    /// #34C759.
-    static let green = Color(.systemGreen)
-    /// #D1D1D6: the message field's edge.
-    static let fieldEdge = Color(.systemGray4)
-    /// #A1A1A6: the placeholder.
-    static let placeholder = Color(.placeholderText)
-    /// #C6C6C8: the header's bottom line and the rows' separators.
-    static let separator = Color(.opaqueSeparator)
 }

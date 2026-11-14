@@ -56,7 +56,6 @@ extension PowerTile {
 struct PokiStatusCard: View {
     @Environment(AppModel.self) private var model
     @Environment(ChatModel.self) private var chat
-    @Environment(\.colorScheme) private var scheme
     /// Settings › Models, for Add Model.
     var openModel: () -> Void
     @State private var open: Row?
@@ -64,13 +63,11 @@ struct PokiStatusCard: View {
     /// Bumped when the chosen model changes (ModelKeys is not observable).
     @State private var modelVersion = 0
 
-    private var dark: Bool { scheme == .dark }
     private var soft: Color { Color(.secondaryLabel) }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
-            // Where Synapse stands, which the top bar no longer says in words: its face shows it there.
+            // Where Synapse stands, which the top bar no longer says in words: its mark shows it there.
             Text(verbatim: PokiStatusCopy.word(PokiStatus.current(model: model, chat: chat)))
                 .font(.footnote).foregroundStyle(soft)
                 .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 2)
@@ -83,11 +80,8 @@ struct PokiStatusCard: View {
         }
         .padding(.vertical, 6)
         .frame(maxWidth: 330, alignment: .leading)
-        .background(.regularMaterial, in: shape)
-        .background(Color(dark ? .secondarySystemBackground : .systemBackground).opacity(0.6), in: shape)
-        .overlay(shape.strokeBorder(Color.white.opacity(dark ? 0.12 : 0.95), lineWidth: 1))
-        .shadow(color: .black.opacity(dark ? 0.4 : 0.16), radius: 24, y: 16)
-        .shadow(color: .black.opacity(0.05), radius: 1.5, y: 1)
+        .consoleSurface(in: .card)
+        .shadow(color: .black.opacity(0.4), radius: 24, y: 16)
         .onReceive(NotificationCenter.default.publisher(for: ModelKeys.changed)) { _ in modelVersion += 1 }
         .animation(.snappy(duration: 0.28), value: open)
         // A container, so each row keeps its own identifier.
@@ -117,7 +111,7 @@ struct PokiStatusCard: View {
         } else {
             Button(action: openModel) {
                 HStack(spacing: 8) {
-                    Text("Add Model").foregroundStyle(Tint.blue).frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Add Model").foregroundStyle(Tint.accent).frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Color(.tertiaryLabel))
                 }
                 .padding(.horizontal, 20).frame(minHeight: 52).contentShape(.rect)
@@ -205,7 +199,7 @@ struct PokiStatusCard: View {
     private func tickRow(_ title: String, ticked: Bool, inset: CGFloat, height: CGFloat = 44) -> some View {
         HStack(spacing: 8) {
             Text(verbatim: title).foregroundStyle(Color(.label)).frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.blue)
+            Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.accent)
                 .opacity(ticked ? 1 : 0).frame(width: 20)
         }
         .padding(.leading, inset).padding(.trailing, 20).frame(minHeight: height).contentShape(.rect)

@@ -116,14 +116,14 @@ struct ChatGPTSignIn: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ConsoleForm {
                 Section {
                     Button("Continue with ChatGPT") { login.inApp = true; run { try await login.signIn() } }.disabled(working)
                     Button("Continue in Safari") { login.inApp = false; run { try await login.signIn() } }.disabled(working)
                 } footer: {
                     Text("Synapse uses your ChatGPT Plus or Pro plan through OpenAI’s Sign in with ChatGPT. The sign-in stays in this iPhone’s Keychain. An OpenAI API key works too, as a backup: add it under OpenAI.")
                 }
-                if let problem { Text(verbatim: problem).foregroundStyle(Color(.systemRed)) }
+                if let problem { Text(verbatim: problem).foregroundStyle(Tint.red) }
                 if ChatGPTAccount.signedIn {
                     Section { Button("Sign Out", role: .destructive) { ModelKeys.remove(.chatgpt); dismiss() } }
                 }

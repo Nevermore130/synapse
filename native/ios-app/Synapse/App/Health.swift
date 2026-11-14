@@ -8,9 +8,9 @@ struct Health {
 
     @MainActor static func relay(_ model: AppModel) -> Health {
         switch model.relayStatus {
-        case .ready: Health(word: AppLocalization.text(LocalizedStringResource("Online")), color: Site.ok)
+        case .ready: Health(word: AppLocalization.text(LocalizedStringResource("Online")), color: Tint.green)
         case .connecting: Health(word: AppLocalization.text(LocalizedStringResource("Connecting")), color: .white)
-        case .offline: Health(word: AppLocalization.text(LocalizedStringResource("Offline")), color: Site.bad)
+        case .offline: Health(word: AppLocalization.text(LocalizedStringResource("Offline")), color: Tint.red)
         case .off: Health(word: AppLocalization.text(LocalizedStringResource("Off")), color: off)
         }
     }
@@ -19,8 +19,8 @@ struct Health {
         guard model.sessionOn else { return Health(word: AppLocalization.text(LocalizedStringResource("Off")), color: off) }
         let runner = model.runner
         let word = AppLocalization.bundle.localizedString(forKey: runner.title, value: runner.title, table: nil)
-        if runner.isRunning { return Health(word: word, color: Site.ok) }
-        if runner.state == "failed" { return Health(word: word, color: Site.bad) }
+        if runner.isRunning { return Health(word: word, color: Tint.green) }
+        if runner.state == "failed" { return Health(word: word, color: Tint.red) }
         return Health(word: word, color: model.runnerPaused ? off : .white)
     }
 
@@ -30,10 +30,10 @@ struct Health {
             return Health(word: AppLocalization.text(LocalizedStringResource("Local automation ready")), color: off)
         }
         switch monitor.state {
-        case .working: return Health(word: AppLocalization.text(LocalizedStringResource("On")), color: Site.ok)
+        case .working: return Health(word: AppLocalization.text(LocalizedStringResource("On")), color: Tint.green)
         case .checking: return Health(word: AppLocalization.text(LocalizedStringResource("Checking…")), color: .white)
-        case .noAnswer: return Health(word: AppLocalization.text(LocalizedStringResource("No Answer")), color: Site.bad)
-        case .off: return Health(word: AppLocalization.text(LocalizedStringResource("Off")), color: Site.bad)
+        case .noAnswer: return Health(word: AppLocalization.text(LocalizedStringResource("No Answer")), color: Tint.red)
+        case .off: return Health(word: AppLocalization.text(LocalizedStringResource("Off")), color: Tint.red)
         }
     }
 }

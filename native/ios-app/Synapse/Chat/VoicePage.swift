@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The voice page (ESP-171 boards "V Voice ready", "V Voice listening", "V Voice working with Island"):
-/// one big line in the middle and the hold button at the bottom, on Synapse's blue. It runs on VoiceModel
+/// one big line in the middle and the hold button at the bottom, on the console's ground. It runs on VoiceModel
 /// and VoiceDirect (the Realtime voice conversation or on-device dictation): holding the button starts the
 /// conversation and Synapse hears you; letting go leaves the turn to the model, which knows when you stopped;
 /// sliding up ends it.
@@ -22,16 +22,28 @@ struct VoicePage: View {
     var body: some View {
         let face = Self.sample ?? currentFace
         VStack(spacing: 0) {
-            MessageListHeader(dark: true, back: back, openDetails: openDetails)
+            MessageListHeader(back: back, openDetails: openDetails)
             stage(face).frame(maxHeight: .infinity)
             HoldButton(listening: face == .listening, hint: hint(face))
                 .gesture(hold)
                 .padding(.bottom, 22)
-            ModeLabels(page: .voice, dark: true, select: select)
+            ModeLabels(page: .voice, select: select)
         }
-        .background((face == .listening ? Color(hex: 0x123A9C) : Site.blue).ignoresSafeArea())
+        .background { ConsoleBackdrop(light: Self.light(face)) }
         .animation(.snappy, value: face)
     }
+
+    /// The page lights up while Synapse listens.
+    private static func light(_ face: Face) -> ConsoleBackdrop.Light {
+        switch face {
+        case .ready: .conversation
+        case .listening: .home
+        case .working: .working
+        }
+    }
+
+    private static let title = Font.system(size: 30, weight: .bold, design: .monospaced)
+    private static let detail = Font.system(size: 17)
 
     private var currentFace: Face {
         if holding || voice.phase == .hearing { return .listening }
@@ -45,26 +57,26 @@ struct VoicePage: View {
         VStack(spacing: 14) {
             switch face {
             case .ready:
-                Text("Hold and say it.").font(.system(size: 34, weight: .bold)).foregroundStyle(.white)
-                Text(readyLine).font(.system(size: 17)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center)
+                Text("Hold and say it.").font(Self.title).foregroundStyle(Color(.label))
+                Text(readyLine).font(Self.detail).foregroundStyle(Color(.secondaryLabel)).multilineTextAlignment(.center)
                     .onTapGesture { if !voice.canTalk { openModel() } }
             case .listening:
-                heard.font(.system(size: 40, weight: .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
+                heard.font(Self.title).foregroundStyle(Color(.label)).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 VoiceWaveform().padding(.top, 24).frame(height: 48)
             case .working:
-                Text(workingTitle).font(.system(size: 34, weight: .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-                Text(workingDetail).font(.system(size: 17)).foregroundStyle(.white.opacity(0.72))
+                Text(workingTitle).font(Self.title).foregroundStyle(Color(.label)).multilineTextAlignment(.center)
+                Text(workingDetail).font(Self.detail).foregroundStyle(Color(.secondaryLabel))
                 VStack(spacing: 8) {
                     HStack(spacing: 6) {
                         ForEach(0..<segments.total, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 2).fill(.white.opacity(i < segments.done ? 1 : 0.28)).frame(width: 44, height: 4)
+                            Rectangle().fill(i < segments.done ? Tint.accent : Color(.tertiarySystemFill)).frame(width: 44, height: 3)
                         }
                     }
                     if Self.sample == .working || !model.approvals.isEmpty {
                         HStack(spacing: 6) {
-                            Capsule().fill(Color(hex: 0x0A2F6B)).frame(width: 22, height: 8)
-                            Text("Waiting for you to approve in the Dynamic Island").font(.system(size: 13)).foregroundStyle(.white.opacity(0.72))
+                            Capsule().fill(Tint.amber).frame(width: 22, height: 8)
+                            Text("Waiting for you to approve in the Dynamic Island").font(.system(size: 13)).foregroundStyle(Tint.amberInk)
                         }
                         .padding(.top, 18)
                     }
@@ -86,7 +98,7 @@ struct VoicePage: View {
     private var heard: Text {
         let said = Self.sample == .listening ? AppLocalization.text(LocalizedStringResource("Text Mom\nI’m on my way…")) : (voice.lines.last { $0.role == .you }?.text ?? AppLocalization.text(LocalizedStringResource("Listening…")))
         guard let space = said.lastIndex(where: { $0 == " " || $0 == "\n" }) else { return Text(verbatim: said) }
-        let last = Text(verbatim: String(said[said.index(after: space)...])).foregroundStyle(.white.opacity(0.5))
+        let last = Text(verbatim: String(said[said.index(after: space)...])).foregroundStyle(Color(.tertiaryLabel))
         return Text("\(String(said[...space]))\(last)")
     }
 
@@ -146,7 +158,7 @@ struct VoicePage: View {
     }
 }
 
-/// The rings around the microphone: open on blue, filled while listening (the boards' 172, 124, 88 and
+/// The rings around the microphone: open at rest, lit and wider while listening (172, 124, 88 and
 /// 200, 150, 104 pt circles).
 private struct HoldButton: View {
     var listening: Bool
@@ -155,23 +167,23 @@ private struct HoldButton: View {
     var body: some View {
         VStack(spacing: 12) {
             ZStack {
-                Circle().fill(listening ? Site.blue.opacity(0.35) : .clear)
-                    .overlay(Circle().strokeBorder(.white.opacity(0.3), lineWidth: 1.5))
+                Circle().fill(Tint.accent.opacity(listening ? 0.1 : 0))
+                    .overlay(Circle().strokeBorder(Tint.accent.opacity(0.3), lineWidth: 1))
                     .frame(width: listening ? 200 : 172, height: listening ? 200 : 172)
-                Circle().fill(listening ? Site.blue : .clear)
-                    .overlay(Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1.5))
+                Circle().fill(Tint.accent.opacity(listening ? 0.22 : 0))
+                    .overlay(Circle().strokeBorder(Tint.accent.opacity(0.55), lineWidth: 1))
                     .frame(width: listening ? 150 : 124, height: listening ? 150 : 124)
-                Circle().fill(.white)
-                    .shadow(color: Color(hex: 0x002878).opacity(0.4), radius: 15, y: 14)
+                Circle().fill(Tint.accent)
+                    .shadow(color: Tint.accentGlow, radius: listening ? 24 : 12)
                     .frame(width: listening ? 104 : 88, height: listening ? 104 : 88)
-                Image(systemName: "mic.fill").font(.system(size: 30, weight: .medium)).foregroundStyle(Site.blue)
+                Image(systemName: "mic.fill").font(.system(size: 30, weight: .medium)).foregroundStyle(Tint.onBright)
             }
             .frame(width: 200, height: 200)
             .contentShape(.circle)
             .accessibilityElement()
             .accessibilityLabel(Text("Hold to Talk"))
             .accessibilityAddTraits(.isButton)
-            Text(hint).font(.system(size: 13)).foregroundStyle(.white.opacity(0.84))
+            Text(hint).font(.system(size: 13)).foregroundStyle(Color(.secondaryLabel))
         }
         .animation(.spring(duration: 0.35, bounce: 0.25), value: listening)
     }
@@ -198,7 +210,7 @@ struct VoiceWaveform: View {
                 ForEach(Array(Self.samples.enumerated()), id: \.offset) { i, s in
                     let wave = 0.75 + 0.25 * sin(t * 6 + Double(i) * 0.9)
                     Capsule()
-                        .fill(.white.opacity(s.opacity))
+                        .fill(Tint.accent.opacity(s.opacity))
                         .frame(width: Self.width, height: max(Self.width, s.height * wave))
                 }
             }

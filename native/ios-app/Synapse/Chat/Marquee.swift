@@ -54,7 +54,7 @@ struct Marquee<Content: View>: UIViewRepresentable {
         view.configure(spacing: spacing, loops: loops) { copies in
             AnyView(HStack(spacing: spacing) {
                 ForEach(0..<copies, id: \.self) { _ in
-                    HStack(spacing: spacing) { content }.glassGroupIf(PillLook.live, spacing: spacing)
+                    HStack(spacing: spacing) { content }
                 }
             }
             .padding(.horizontal, loops ? 0 : 20)
@@ -84,7 +84,7 @@ final class MarqueeScrollView: UIScrollView {
     var edgeFade: CGFloat = 0 { didSet { if edgeFade != oldValue { setNeedsLayout() } } }
     private(set) var stripHeight: CGFloat = 48
     /// The ends' fade (ESP-474). A mask SwiftUI puts around the row fades the pills' words but not
-    /// their glass, which stood cut off at the screen's edges; on this view's own layer it fades both.
+    /// their surface, which stood cut off at the screen's edges; on this view's own layer it fades both.
     /// It is laid over the visible part, so it stays where it is while the row goes by under it.
     private let fade: CAGradientLayer = {
         let fade = CAGradientLayer()
@@ -121,7 +121,7 @@ final class MarqueeScrollView: UIScrollView {
         showsHorizontalScrollIndicator = false
         showsVerticalScrollIndicator = false
         scrollsToTop = false
-        // The pills' glass and its shadow reach past the row, as `scrollClipDisabled` allowed before.
+        // The pills' edges reach past the row, as `scrollClipDisabled` allowed before.
         clipsToBounds = false
         contentInsetAdjustmentBehavior = .never
         backgroundColor = .clear
@@ -195,7 +195,7 @@ final class MarqueeScrollView: UIScrollView {
         if x != bounds.origin.x { bounds.origin.x = x }
     }
 
-    /// Over the visible part, and past it above and below for the glass's shadow.
+    /// Over the visible part, and past it above and below for the pills' edges.
     private func placeFade() {
         guard edgeFade > 0, bounds.width > 2 * edgeFade else { layer.mask = nil; return }
         CATransaction.begin()

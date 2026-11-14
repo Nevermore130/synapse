@@ -9,7 +9,7 @@ struct UpdateFinishView: View {
             if needsReopen {
                 Image(systemName: "arrow.clockwise.circle")
                     .font(.system(size: 48))
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Tint.accent)
             } else {
                 ProgressView()
                     .controlSize(.large)

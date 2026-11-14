@@ -126,7 +126,7 @@ struct FirstRunGuide: View {
                                 .accessibilityAddTraits(.isHeader)
                             Text(verbatim: words)
                                 .font(.body)
-                                .foregroundStyle(Tint.homeSecondary)
+                                .foregroundStyle(Color(.secondaryLabel))
                                 .fixedSize(horizontal: false, vertical: true)
                             detail.padding(.top, 14)
                         }
@@ -143,7 +143,7 @@ struct FirstRunGuide: View {
                 .scrollBounceBehavior(.basedOnSize)
                 buttons
             }
-            .background { HomeBackdrop(home: true, working: false) }
+            .background { ConsoleBackdrop(light: .home) }
             .toolbar {
                 if page != .hello {
                     ToolbarItem(placement: .topBarLeading) {
@@ -176,7 +176,7 @@ struct FirstRunGuide: View {
         HStack(spacing: 6) {
             ForEach(Page.allCases, id: \.self) { each in
                 Capsule()
-                    .fill(each == page ? Tint.blueText : Tint.blueLine)
+                    .fill(each == page ? Tint.accent : Tint.accentLine)
                     .frame(width: each == page ? 20 : 6, height: 6)
             }
         }
@@ -342,7 +342,7 @@ struct FirstRunGuide: View {
     }
 }
 
-/// Settings' way back into the first run: a blue text button that opens the pages over everything.
+/// Settings' way back into the first run: a cyan text button that opens the pages over everything.
 /// It carries its own cover, so whichever settings page lists the setup items places it with one line.
 /// `wide` stretches it to the page width with a 44-point row, for pages that are not a List; `row`
 /// draws it as a settings row, with the icon the rows beside it have.
@@ -357,7 +357,7 @@ struct FirstRunAgain: View {
                 SettingsRow(title: "Show Welcome Pages Again", symbol: "hand.wave").contentShape(.rect)
             } else {
                 Text("Show Welcome Pages Again")
-                    .foregroundStyle(Tint.blueText)
+                    .foregroundStyle(Tint.accent)
                     .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 44 : nil)
                     .contentShape(.rect)
             }
@@ -368,18 +368,15 @@ struct FirstRunAgain: View {
     }
 }
 
-/// Synapse's round picture at the top of each page, in the white ring the home page gives it.
+/// Synapse's round picture at the top of each page, in the light the home page gives it.
 private struct FirstRunPortrait: View {
     var mood: PokiMood
-    @Environment(\.colorScheme) private var scheme
     @ScaledMetric(relativeTo: .title) private var side: CGFloat = 104
 
     var body: some View {
-        let dark = scheme == .dark
         // Grows with the text, up to half as large again: at the accessibility sizes the words need the room.
         PokiPortrait(mood: mood, side: min(side, 156))
-            .overlay(Circle().strokeBorder(Color.white.opacity(dark ? 0.85 : 1), lineWidth: 2.5))
-            .shadow(color: dark ? Color(hex: 0x3C8DFF).opacity(0.35) : Color(hex: 0x0177FD).opacity(0.18), radius: dark ? 10 : 9, y: 5)
+            .shadow(color: mood.look.tone.opacity(0.3), radius: 10)
     }
 }
 
@@ -390,7 +387,6 @@ private struct FirstRunCard<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .multilineTextAlignment(.leading)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Tint.line, lineWidth: 1))
+            .panelCard()
     }
 }

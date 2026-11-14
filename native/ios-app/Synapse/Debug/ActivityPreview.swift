@@ -35,12 +35,12 @@ struct ActivityPreview: View {
             } else {
                 // A list of the Live Activity's states; each row starts the real one on this iPhone, which iOS
                 // draws on the Lock Screen and in the Dynamic Island.
-                List {
+                ConsoleList {
                     Section {
                         ForEach(samples, id: \.0) { name, state in
                             Button { Task.detached { await DemoActivity.run(state) } } label: {
                                 LabeledContent {
-                                    Image(systemName: "play.circle.fill").foregroundStyle(.blue).imageScale(.large)
+                                    Image(systemName: "play.circle.fill").foregroundStyle(Tint.accent).imageScale(.large)
                                 } label: {
                                     Label { Text(verbatim: Self.title(name)) } icon: { Image(systemName: state.face.symbol) }
                                 }
@@ -55,7 +55,7 @@ struct ActivityPreview: View {
                             Task.detached { for old in Activity<PokiActivityAttributes>.activities { await old.end(nil, dismissalPolicy: .immediate) } }
                         } label: {
                             // The symbol in red with its title, not the list's tint (main #143).
-                            Label("End Live Activity", systemImage: "stop.circle").foregroundStyle(.red)
+                            Label("End Live Activity", systemImage: "stop.circle").foregroundStyle(Tint.red)
                         }
                     }
                 }

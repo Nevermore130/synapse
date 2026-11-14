@@ -6,9 +6,9 @@ struct BrowserIcon: View {
     var body: some View {
         Image(systemName: "globe")
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Tint.onBright)
             .frame(width: 30, height: 30)
-            .background(Color.accentColor, in: Circle())
+            .background(Tint.accent, in: Circle())
             .accessibilityHidden(true)
     }
 }
@@ -39,7 +39,7 @@ struct BrowserCard: View {
                 Spacer(minLength: 0)
             }
             .padding(12)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Tint.surfaceRaised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .accessibilityElement(children: .combine)
         }
     }
@@ -63,7 +63,7 @@ struct BrowserPanel: View {
                 BrowserStepList(steps: Array(browser.steps.suffix(3)))
             }
             .padding(12)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Tint.surfaceRaised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .sheet(isPresented: $browser.sheetShown, onDismiss: browser.handBack) {
                 BrowserTakeOverSheet(running: chat.running, stop: stopTask)
@@ -115,7 +115,7 @@ struct BrowserPanel: View {
                 Text("Synapse waits until you hand it back.").font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.tertiarySystemBackground))
+            .background(Tint.surfaceRaised)
         } else {
             // The owner watches; taps go to Take Over, so a stray tap cannot change the page under Synapse.
             BrowserWebView(interactive: false)
@@ -166,8 +166,8 @@ struct BrowserStepList: View {
     @ViewBuilder private func icon(_ state: BrowserStep.State) -> some View {
         switch state {
         case .working: ProgressView().controlSize(.mini)
-        case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.footnote)
-        case .failed: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).font(.footnote)
+        case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Tint.green).font(.footnote)
+        case .failed: Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Tint.amber).font(.footnote)
         case .waiting: Image(systemName: "hand.raised.circle.fill").foregroundStyle(Color.accentColor).font(.footnote)
         }
     }

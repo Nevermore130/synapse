@@ -28,15 +28,15 @@ struct PillTextAttachmentData: Equatable {
     }
     /// The font of the text around the pill, which the pill is centred on and scaled to.
     let fontData: Font
-    /// In your blue bubble rather than the message field.
-    var onAccent = false
+    /// In your bubble rather than the message field.
+    var inBubble = false
 }
 
 extension PillTextAttachmentData {
-    init(app: AppCapsule, text: String, font: UIFont, onAccent: Bool = false) {
+    init(app: AppCapsule, text: String, font: UIFont, inBubble: Bool = false) {
         self.app = app
         self.text = text
         fontData = Font(descender: font.descender, lineHeight: font.lineHeight, pointSize: font.pointSize)
-        self.onAccent = onAccent
+        self.inBubble = inBubble
     }
 }

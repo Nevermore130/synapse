@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 struct SetupView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @State private var index: Int
     private let steps = SetupStep.shown
 
@@ -22,14 +21,14 @@ struct SetupView: View {
     private var step: SetupStep { steps[index] }
 
     var body: some View {
-        SitePage {
+        ConsolePage {
             VStack(spacing: 0) {
                 header
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(step.pageTitle).site(30, .heavy, line: 36, tracking: -0.02).fixedSize(horizontal: false, vertical: true)
-                            Text(step.pageSummary).site(15, line: 21).foregroundStyle(Site.c3).fixedSize(horizontal: false, vertical: true)
+                            Text(step.pageTitle).systemText(30, .heavy).fixedSize(horizontal: false, vertical: true)
+                            Text(step.pageSummary).systemText(15).foregroundStyle(Color(.secondaryLabel)).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.horizontal, 24).padding(.top, 28)
                         VStack(alignment: .leading, spacing: 0) { content }.padding(.bottom, 24)
@@ -46,7 +45,7 @@ struct SetupView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             mainButton.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
                 .frame(maxWidth: .infinity)
-                .background(Site.page(scheme).ignoresSafeArea(edges: .bottom))
+                .background(Tint.page.ignoresSafeArea(edges: .bottom))
         }
         .onChange(of: checkedByPhone) { was, now in
             if !was, now, step != .loopback { advanceSoon() }
@@ -71,17 +70,17 @@ struct SetupView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Button { index == 0 ? dismiss() : withAnimation(.snappy) { index -= 1 } } label: {
-                Text(verbatim: "‹").site(17, line: 22).frame(minWidth: 20, minHeight: 32, alignment: .leading).contentShape(.rect)
+                Text(verbatim: "‹").systemText(17).frame(minWidth: 20, minHeight: 32, alignment: .leading).contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(index == 0 ? Text("Close") : Text("Back"))
             HStack(spacing: 4) {
                 ForEach(steps.indices, id: \.self) { i in
-                    Capsule().fill(i <= index ? Color.white : Color.white.opacity(0.28)).frame(height: 4)
+                    Rectangle().fill(i <= index ? Tint.accent : Color(.tertiarySystemFill)).frame(height: 3)
                 }
             }
             .accessibilityHidden(true)
-            Text("\(index + 1) of \(steps.count)").site(13, line: 16).foregroundStyle(Site.c4).monospacedDigit()
+            Text("\(index + 1) of \(steps.count)").systemText(13).foregroundStyle(Color(.secondaryLabel)).monospacedDigit()
         }
         .padding(.horizontal, 20).padding(.top, 8)
     }
@@ -121,11 +120,11 @@ struct SetupView: View {
 
     @ViewBuilder private var mainButton: some View {
         if step == .pairing, let action = PairingPage.mainAction(model) {
-            CapsuleButton(title: action.title, height: 54) { action.run(model) }
+            MainButton(title: action.title) { action.run(model) }
         } else if index == steps.count - 1 {
-            CapsuleButton(title: "Done", height: 54) { dismiss() }
+            MainButton(title: "Done") { dismiss() }
         } else {
-            CapsuleButton(title: "Continue", height: 54, enabled: model.isDone(step)) { advance() }
+            MainButton(title: "Continue", enabled: model.isDone(step)) { advance() }
         }
     }
 
@@ -193,7 +192,7 @@ func settingsURL(for step: SetupStep?) -> URL? {
 private struct InstructionsCard: View {
     var lines: [String]
     var body: some View {
-        NumberedLines(lines: lines).padding(16).glassCard()
+        NumberedLines(lines: lines).padding(16).panelCard()
             .padding(.horizontal, 20).padding(.top, 24)
     }
 }
@@ -201,7 +200,7 @@ private struct InstructionsCard: View {
 private struct SetupFootnote: View {
     var text: LocalizedStringKey
     var body: some View {
-        Text(text).site(13, line: 18).foregroundStyle(Site.c4).fixedSize(horizontal: false, vertical: true)
+        Text(text).systemText(13).foregroundStyle(Color(.secondaryLabel)).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 36).padding(.top, 10)
     }
 }
@@ -215,11 +214,10 @@ private struct ConfirmCard: View {
     var body: some View {
         VStack(spacing: 0) {
             OpenSettingsRow(step: step)
-            Toggle(isOn: $isOn) { Text(title).site(17, line: 22).frame(maxWidth: .infinity, alignment: .leading) }
-                .toggleStyle(SiteToggleStyle())
+            Toggle(isOn: $isOn) { Text(title).systemText(17).frame(maxWidth: .infinity, alignment: .leading) }
                 .padding(.vertical, 10).padding(.horizontal, 16)
         }
-        .glassCard()
+        .panelCard()
         .padding(.horizontal, 20).padding(.top, 20)
     }
 }
@@ -232,53 +230,53 @@ private struct OpenSettingsRow: View {
         Button { openSettings(model, for: step) } label: {
             HStack(spacing: 10) {
                 Image(systemName: "gear").font(.system(size: 17)).frame(width: 18)
-                Text("Open Settings").site(17, line: 22).frame(maxWidth: .infinity, alignment: .leading)
+                Text("Open Settings").systemText(17).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 13).padding(.horizontal, 16).contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .bottom) { if divider { Site.edge.frame(height: 1) } }
+        .overlay(alignment: .bottom) { if divider { Color(.separator).frame(height: 1) } }
     }
 }
 
-/// A row of plain text actions inside a glass card: "Import Pairing File ›", "Cancel Pairing".
-private struct GlassActionRow: View {
+/// A row of plain text actions inside a card: "Import Pairing File ›", "Cancel Pairing".
+private struct CardActionRow: View {
     var title: LocalizedStringKey
-    var color: Color = Site.text
+    var color: Color = Color(.label)
     var chevron = false
     var divider = true
     var action: () -> Void
     var body: some View {
         Button(action: action) {
             HStack {
-                Text(title).site(17, line: 22).foregroundStyle(color)
+                Text(title).systemText(17).foregroundStyle(color)
                 Spacer()
-                if chevron { Text(verbatim: "›").site(17, line: 22).foregroundStyle(Site.c4) }
+                if chevron { Text(verbatim: "›").systemText(17).foregroundStyle(Color(.secondaryLabel)) }
             }
             .padding(.vertical, 13).padding(.horizontal, 16).contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .bottom) { if divider { Site.edge.frame(height: 1) } }
+        .overlay(alignment: .bottom) { if divider { Color(.separator).frame(height: 1) } }
     }
 }
 
 private struct SectionCaption: View {
     var text: LocalizedStringKey
     var body: some View {
-        Text(text).site(13, line: 16).foregroundStyle(Site.c4)
+        Text(text).systemText(13).foregroundStyle(Color(.secondaryLabel))
             .padding(.leading, 36).padding(.trailing, 20).padding(.top, 24).padding(.bottom, 8)
     }
 }
 
-/// An icon and a sentence on the blue: a problem, a state.
+/// An icon and a sentence: a problem, a state.
 private struct NoteLine: View {
     var symbol: String
-    var color: Color = Site.text
+    var color: Color = Color(.label)
     var text: String
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(color)
-            Text(text).site(15, line: 20).fixedSize(horizontal: false, vertical: true)
+            Text(text).systemText(15).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -309,12 +307,12 @@ private struct LoopbackPage: View {
                         Image(systemName: "iphone").foregroundStyle(.secondary)
                     } else {
                         Image(systemName: monitor.isWorking ? "checkmark.circle.fill" : monitor.state == .noAnswer ? "exclamationmark.triangle.fill" : "circle.dashed")
-                            .foregroundStyle(monitor.isWorking ? Color.green : monitor.state == .noAnswer ? Color.orange : Color.secondary)
+                            .foregroundStyle(monitor.isWorking ? Tint.green : monitor.state == .noAnswer ? Tint.amber : Color.secondary)
                     }
                 }
             }
         } header: {
-            Text("Status")
+            SettingsHeader("Status")
         } footer: {
             if model.servicesSilent, monitor.isWorking {
                 Text("10.7.0.1 takes the connection, but the phone's remote pairing service does not answer through it, so this page can show Working while Synapse cannot connect. Reconnect your proxy app or LocalDevVPN, then pair again in Setup › Pairing.")
@@ -329,7 +327,7 @@ private struct LoopbackPage: View {
                 NavigationLink { ProxyAppPage(app: app) } label: { proxyLabel(app.name, id: app.id, installed: app.isInstalled) }
             }
         } header: {
-            Text("Use Your Proxy App")
+            SettingsHeader("Use Your Proxy App")
         } footer: {
             if let chosen = model.setup.proxyApp, !monitor.isWorking, !localReady, model.setup.loopback == .proxy {
                 let name = ProxyApps.all.first { $0.id == chosen }?.name ?? "LocalDevVPN"
@@ -350,7 +348,7 @@ private struct LoopbackPage: View {
                 case .disconnecting:
                     LabeledContent("Built-in Connection") { ProgressView() }
                 case .failed(let message):
-                    Label(AppLocalization.bundle.localizedString(forKey: message, value: message, table: nil), systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                    Label(AppLocalization.bundle.localizedString(forKey: message, value: message, table: nil), systemImage: "exclamationmark.triangle").foregroundStyle(Tint.red)
                     enableButton
                 case .off, .unavailable:
                     enableButton
@@ -359,7 +357,7 @@ private struct LoopbackPage: View {
                     Button("Use the Current VPN") { model.chooseConnection(.proxy) }.disabled(connectionLocked)
                 }
             } header: {
-                Text("Other Ways")
+                SettingsHeader("Other Ways")
             } footer: {
                 Text(model.connectionInUse ? "Stop Synapse and finish pairing before changing the local connection." : "No extra app needed. Synapse connects only to this iPhone; your normal traffic and DNS stay on their usual routes. iOS shows it as a VPN, so it may disconnect another VPN app.")
             }
@@ -370,8 +368,8 @@ private struct LoopbackPage: View {
         let chosen = model.setup.proxyApp == id
         let working = chosen && model.loopback.isWorking
         return LabeledContent {
-            if working { Text("Working").foregroundStyle(.green) }
-            else if chosen { Text("Not Answering").foregroundStyle(.orange) }
+            if working { Text("Working").foregroundStyle(Tint.green) }
+            else if chosen { Text("Not Answering").foregroundStyle(Tint.amber) }
             else if installed { Text("Installed") }
         } label: {
             // The app's own icon, the size and corners of Settings' app rows.
@@ -418,13 +416,13 @@ private struct ProxyAppPage: View {
     @State private var copied = false
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 ForEach(Array(app.steps.enumerated()), id: \.offset) { i, line in
                     Label { Text(LocalizedStringKey(line)) } icon: { Image(systemName: "\(i + 1).circle") }
                 }
             } header: {
-                Text("How To")
+                SettingsHeader("How To")
             } footer: {
                 if !app.documented {
                     Text("As reported by users of \(app.name); not checked against its documentation. The status on the Loopback page tells whether it works.")
@@ -464,7 +462,7 @@ private struct ProxyAppPage: View {
 private struct LocalDevVPNPage: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        Form {
+        ConsoleForm {
             Section("How To") {
                 Label("No proxy app? Install LocalDevVPN, a free loopback app built for this.", systemImage: "1.circle")
                 Label("Open it and tap Connect, then return to Synapse. It may disconnect another VPN app.", systemImage: "2.circle")
@@ -489,7 +487,7 @@ private struct LoopbackStatusRow: View {
         let working = model.loopback.isWorking
         LabeledContent("Loopback") {
             Text(model.loopback.text)
-                .foregroundStyle(working ? Color.green : Color.secondary)
+                .foregroundStyle(working ? Tint.green : Color.secondary)
         }
         .onAppear { model.loopback.resume() }
     }
@@ -536,7 +534,7 @@ private struct PairingPage: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                     .accessibilityLabel(Text(verbatim: pin.map(String.init).joined(separator: " ")))
             } header: {
-                Text("Pairing Code")
+                SettingsHeader("Pairing Code")
             } footer: {
                 Text("Enter this code in Settings. It also appears on the Lock Screen.")
             }
@@ -553,7 +551,7 @@ private struct PairingPage: View {
                 Button("Cancel Pairing", role: .destructive) { model.cancelPairing() }
             }
         case .failed(let why)?:
-            Section { Label(why, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            Section { Label(why, systemImage: "exclamationmark.triangle").foregroundStyle(Tint.red) }
         default:
             if let trouble = model.pairingTrouble {
                 Section {
@@ -578,7 +576,7 @@ private struct PairingPage: View {
                     Label("Open **Synapse Setup** on your Mac or PC, connect this iPhone by cable, and tap **Pair**. Tap **Trust** on the iPhone when asked.", systemImage: "2.circle")
                     Label("Send the pairing file here: tap **Scan Pairing Code** below (or scan Synapse Setup's code with the Camera), AirDrop the file to this iPhone and open it with Synapse, or tap **Import Pairing File** below.", systemImage: "3.circle")
                 } header: {
-                    Text("How To")
+                    SettingsHeader("How To")
                 } footer: {
                     Text("No Synapse Setup yet? Any lockdown pairing file works: pymobiledevice3, jitterbugpair or StikPair make one.")
                 }
@@ -593,7 +591,7 @@ private struct PairingPage: View {
         Section {
             diskImage
         } header: {
-            Text("Developer Disk Image")
+            SettingsHeader("Developer Disk Image")
         }
         Section {
             if PairingScanner.available {
@@ -604,9 +602,9 @@ private struct PairingPage: View {
                 Button("Pair Again", systemImage: "arrow.triangle.2.circlepath") { Self.pair(model) }
             }
         } header: {
-            Text("Other Ways")
+            SettingsHeader("Other Ways")
         } footer: {
-            if let importError { Text(importError).foregroundStyle(.red) }
+            if let importError { Text(importError).foregroundStyle(Tint.red) }
         }
         .sheet(isPresented: $scanning) { PairingScannerSheet() }
         // Synapse Setup on a computer may be writing the file into Synapse right now.
@@ -626,7 +624,7 @@ private struct PairingPage: View {
         case .missing:
             Button("Download Developer Disk Image") { Task { await model.diskImage.download() } }
         case .failed(let why):
-            Label(why, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+            Label(why, systemImage: "exclamationmark.triangle").foregroundStyle(Tint.amber)
             Button("Download Again") { Task { await model.diskImage.download() } }
         }
     }
@@ -640,7 +638,7 @@ private struct BackgroundPage: View {
     var body: some View {
         Section {
             LabeledContent {
-                if model.background.allowed { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+                if model.background.allowed { Image(systemName: "checkmark.circle.fill").foregroundStyle(Tint.green) }
             } label: {
                 Label("Location", systemImage: "location")
             }
@@ -660,8 +658,8 @@ private struct BackgroundPage: View {
         }
         Section {
             LabeledContent {
-                if model.activitiesEnabled { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
-                else { Text("Off").foregroundStyle(.orange) }
+                if model.activitiesEnabled { Image(systemName: "checkmark.circle.fill").foregroundStyle(Tint.green) }
+                else { Text("Off").foregroundStyle(Tint.amber) }
             } label: {
                 Label("Live Activities", systemImage: "platter.filled.bottom.iphone")
             }
@@ -686,7 +684,7 @@ struct SetupChecklist: View {
     @State private var guiding = false
 
     var body: some View {
-        List {
+        ConsoleList {
             Section {
                 ForEach(SetupStep.shown) { step in
                     NavigationLink(value: step) { SetupStepRow(step: step) }
@@ -719,9 +717,9 @@ struct SetupStepRow: View {
             if step == .loopback && !model.loopback.isWorking && model.hasOpenInProcessSession {
                 Text("Local automation ready").foregroundStyle(.secondary)
             } else if done {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel(Text("Done"))
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Tint.green).accessibilityLabel(Text("Done"))
             } else {
-                Text(problem).foregroundStyle(.orange)
+                Text(problem).foregroundStyle(Tint.amber)
             }
         } label: {
             Label(step.pageTitle, systemImage: step.symbol)
@@ -756,10 +754,10 @@ struct SetupStepPage: View {
 
     /// The steps the phone can't check: a native form with the steps, Open Settings and the switch.
     private var formPage: some View {
-        Form {
+        ConsoleForm {
             Section {
                 LabeledContent {
-                    Text(model.isDone(step) ? "Done" : "Needed").foregroundStyle(model.isDone(step) ? Color.green : Color.orange)
+                    Text(model.isDone(step) ? "Done" : "Needed").foregroundStyle(model.isDone(step) ? Tint.green : Tint.amber)
                 } label: {
                     Label(step.pageTitle, systemImage: step.symbol)
                 }
@@ -820,10 +818,10 @@ struct SetupStepPage: View {
 
     /// Loopback, pairing and background: the same native form, with their live sections.
     private var cardPage: some View {
-        Form {
+        ConsoleForm {
             Section {
                 LabeledContent {
-                    Text(model.isDone(step) ? "Done" : "Needed").foregroundStyle(model.isDone(step) ? Color.green : Color.orange)
+                    Text(model.isDone(step) ? "Done" : "Needed").foregroundStyle(model.isDone(step) ? Tint.green : Tint.amber)
                 } label: {
                     Label(step.pageTitle, systemImage: step.symbol)
                 }

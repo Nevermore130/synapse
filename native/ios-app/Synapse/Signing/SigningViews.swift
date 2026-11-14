@@ -74,10 +74,10 @@ struct SignerActivityRows: View {
             }
         }
         if let error = signer.lastError {
-            Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Tint.red) }
         }
         if let error = signer.updateCheckError {
-            Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Tint.red) }
         } else if let notice = signer.latest?.source_notice {
             Section { Label(notice, systemImage: "info.circle") }
         }
@@ -129,7 +129,7 @@ struct SigningSection: View {
                         .disabled(signer.working != nil)
                 } else {
                     NavigationLink {
-                        Form { AccountPage() }
+                        ConsoleForm { AccountPage() }
                             .navigationTitle(AppLocalization.text("Apple Account"))
                             .navigationBarTitleDisplayMode(.inline)
                     } label: {
@@ -149,7 +149,7 @@ struct SigningSection: View {
                     .disabled(signer.working != nil)
             }
         } header: {
-            Text("Signing")
+            SettingsHeader("Signing")
         } footer: {
             Text(footer)
         }
@@ -200,7 +200,7 @@ struct ExpiryWarningSection: View {
                     Text(warning.message).font(.subheadline).foregroundStyle(Color(.secondaryLabel))
                 }
             } icon: {
-                Image(systemName: "clock.badge.exclamationmark.fill").foregroundStyle(.orange)
+                Image(systemName: "clock.badge.exclamationmark.fill").foregroundStyle(Tint.amber)
             }
         }
     }
@@ -215,7 +215,7 @@ struct SigningOptionsPage: View {
     private var signer: SelfSigner { model.signer }
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 LabeledContent("Updates") { Text(verbatim: "Beta") }
             }
@@ -232,7 +232,7 @@ struct SigningOptionsPage: View {
                     LabeledContent("Status") { signer.isNewer(latest) ? Text("Update Available") : Text("Up to Date") }
                 }
             } header: {
-                Text("Version")
+                SettingsHeader("Version")
             } footer: {
                 Text("Synapse checks R2 for Beta updates and uses GitHub if R2 is unavailable.")
             }
@@ -249,13 +249,13 @@ struct SigningOptionsPage: View {
                     .onSubmit { Task { await signer.setAnisette(anisette) } }
                 Button("Use Default Server") { anisette = ""; Task { await signer.setAnisette("") } }
             } header: {
-                Text("Anisette Server")
+                SettingsHeader("Anisette Server")
             } footer: {
                 Text("Apple’s sign-in needs device headers that only Apple hardware makes. Synapse gets them from this anisette server. It never sees your Apple ID or password.")
             }
             Section {
                 NavigationLink {
-                    Form { AccountPage() }
+                    ConsoleForm { AccountPage() }
                         .navigationTitle(AppLocalization.text("Apple Account"))
                         .navigationBarTitleDisplayMode(.inline)
                 } label: {

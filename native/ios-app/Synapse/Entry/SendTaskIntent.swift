@@ -64,5 +64,5 @@ struct PokiShortcuts: AppShortcutsProvider {
                     shortTitle: LocalizedStringResource("Send Task", table: "Entry"), systemImageName: "paperplane")
     }
 
-    static let shortcutTileColor: ShortcutTileColor = .blue
+    static let shortcutTileColor: ShortcutTileColor = .teal
 }

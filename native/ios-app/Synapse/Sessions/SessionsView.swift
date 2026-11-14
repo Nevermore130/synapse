@@ -83,29 +83,29 @@ struct SessionsView: View {
             } label: {
                 Label("New Conversation", systemImage: "square.and.pencil")
                     .labelStyle(PillLabelStyle())
-                    .font(.body.weight(.semibold)).foregroundStyle(.white)
+                    .font(.body.weight(.semibold)).foregroundStyle(Tint.onBright)
                     // One line: "New Conversation" in English is the longest, and in a narrow drawer it
                     // shrinks a little rather than wrapping.
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .padding(.horizontal, 18).frame(minHeight: 48)
-                    .contentShape(.capsule)
+                    // Synapse's cyan, the send button's own.
+                    .background(Tint.accent, in: .button)
+                    .shadow(color: Tint.accentGlow, radius: 10)
+                    .contentShape(.rect)
             }
-            .buttonStyle(.plain)
-            // Synapse's blue, the send button's own.
-            .glassSurface(in: Capsule(), tint: Tint.blue, interactive: true)
+            .buttonStyle(PressedDimStyle())
             .opacity(chat.running ? 0.5 : 1)
             .disabled(chat.running)
             .accessibilityIdentifier("threads.newChat")
             Spacer(minLength: 12)
             SettingsEntryButton()
         }
-        .glassGroup(spacing: 8)
         .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 4)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func heading(_ day: Day) -> some View {
-        Text(day.title).font(.footnote.weight(.medium)).foregroundStyle(Tint.sidebarHeading)
+        Text(day.title).font(.caption.weight(.semibold).monospaced()).textCase(.uppercase).tracking(1).foregroundStyle(Tint.sidebarHeading)
             .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 6)
             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             .listRowSeparator(.hidden)
@@ -118,11 +118,15 @@ struct SessionsView: View {
         session.kind == .poki && session.id == chat.sessionID && sampleHome == nil
     }
 
-    /// The row's own ground, the drawer's colour (the selected row's soft blue over it): a long press
-    /// lifts a clean card, not the row's words over a grey shadow.
+    /// The row's own ground, the drawer's colour (the selected row's soft cyan over it, inside a cyan
+    /// line): a long press lifts a clean card, not the row's words over a grey shadow.
     private func ground(_ session: SavedSession) -> some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Tint.sidebar)
-            .overlay { if current(session) { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Tint.sidebarSelected) } }
+        CutCorner.key.fill(Tint.sidebar)
+            .overlay {
+                if current(session) {
+                    CutCorner.key.fill(Tint.sidebarSelected).overlay(CutCorner.key.strokeBorder(Tint.accentLine, lineWidth: 1))
+                }
+            }
     }
 
     /// The app it worked in: for the chat's own task under way, the app it is in now.
@@ -177,7 +181,7 @@ struct SessionsView: View {
                     Button("Delete", systemImage: "trash", role: .destructive) { store.delete(session.id) }
                 }
                 if !session.live, sampleHome == nil {
-                    Button("Archive", systemImage: "archivebox") { store.archive(session.id) }.tint(Tint.blue)
+                    Button("Archive", systemImage: "archivebox") { store.archive(session.id) }.tint(Tint.accent)
                 }
                 Button("Rename", systemImage: "pencil") { startRename(session) }
             }
@@ -435,7 +439,7 @@ struct AgentBadge: View {
 
     var body: some View {
         CallerBadge(name: name, size: size, lifted: scheme == .dark)
-            .overlay(Circle().strokeBorder(edge ? Color(.systemBackground) : Tint.ring, lineWidth: edge ? 1.5 : 1))
+            .overlay(Circle().strokeBorder(edge ? Color(.systemBackground) : Tint.accentLine, lineWidth: edge ? 1.5 : 1))
             .accessibilityHidden(true)
     }
 }
@@ -462,7 +466,6 @@ struct SessionView: View {
 
     @State private var renaming = false
     @State private var newName = ""
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let session = SessionStore.shared.session(id)
@@ -470,7 +473,7 @@ struct SessionView: View {
         let sample = GuestSample.isOn && id == "sample-1"
         let live = sample || (running?.running ?? (session?.live ?? false))
         // The live task's card shows what Synapse last saw of the screen, as in the chat.
-        let shot: Image? = sample ? SampleShot.image(dark: scheme == .dark) : live ? model.lastShot.map { Image(uiImage: $0) } : nil
+        let shot: Image? = sample ? SampleShot.image : live ? model.lastShot.map { Image(uiImage: $0) } : nil
         ChatTranscript(entries: sample ? GuestSample.entries : (running?.entries ?? session?.entries) ?? [],
                        typing: running?.awaitingModel ?? false, canRetry: false, retry: {}, session: id,
                        live: live, waiting: live && !model.approvals.isEmpty, handedOver: live && model.handoffText != nil,
@@ -499,8 +502,8 @@ struct SessionView: View {
                 .frame(maxWidth: 720)
             }
         }
-        // The chat's own page colour, so Synapse's white bubbles stand on it as they do there.
-        .background(Tint.page.ignoresSafeArea())
+        // The chat's own ground, so the bubbles stand on it as they do there.
+        .background { ConsoleBackdrop(light: .conversation) }
         // The session's name is the title; its menu renames it (the system title menu).
         .navigationTitle(Text(verbatim: session?.name ?? (sample ? "Claude Code" : "")))
         .navigationBarTitleDisplayMode(.inline)

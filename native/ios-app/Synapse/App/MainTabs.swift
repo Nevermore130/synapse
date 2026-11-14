@@ -15,7 +15,7 @@ enum AgentsRoute: Hashable { case accounts, voice, activityLog, approvals }
 /// Agents › Safety › Approvals: how Synapse asks before a sensitive step, and how much it decides itself.
 struct ApprovalsView: View {
     var body: some View {
-        Form { ApprovalsSections() }
+        ConsoleForm { ApprovalsSections() }
             .navigationTitle(AppLocalization.text("Approvals"))
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -102,11 +102,11 @@ struct AgentsView: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack(path: $path) {
-            List {
+            ConsoleList {
                 Section {
                     NavigationLink(value: AgentsRoute.accounts) {
                         LabeledContent {
-                            Text(ModelKeys.hasUsableKey ? ModelKeys.selectedModelName : AppLocalization.text(LocalizedStringResource("Add an Account"))).foregroundStyle(ModelKeys.hasUsableKey ? Color.secondary : Color.orange)
+                            Text(ModelKeys.hasUsableKey ? ModelKeys.selectedModelName : AppLocalization.text(LocalizedStringResource("Add an Account"))).foregroundStyle(ModelKeys.hasUsableKey ? Color.secondary : Tint.amber)
                         } label: { Label("Accounts and Models", systemImage: "person.crop.circle") }
                     }
                     NavigationLink(value: AgentsRoute.voice) {
@@ -120,7 +120,7 @@ struct AgentsView: View {
                         } label: { Label("Memory", systemImage: "brain") }
                     }
                 } header: {
-                    Text("Synapse Agent")
+                    SettingsHeader("Synapse Agent")
                 } footer: {
                     Text("The model Synapse’s chat and voice use on this iPhone. Memory holds the routines and notes every agent shares.")
                 }
@@ -152,12 +152,12 @@ struct AgentsView: View {
                         Label {
                             Text("Add Agent")
                         } icon: {
-                            Image(systemName: "plus.circle.fill").foregroundStyle(.blue)
+                            Image(systemName: "plus.circle.fill").foregroundStyle(Tint.accent)
                         }
                     }
                     .disabled(model.relayAddress == nil)
                 } header: {
-                    Text("External Agents")
+                    SettingsHeader("External Agents")
                 } footer: {
                     Text(model.relayAddress == nil
                          ? "Set your relay first. Each agent gets its own MCP address on it."
@@ -183,13 +183,13 @@ struct AgentsView: View {
                     NavigationLink(value: SettingsRoute.relay) {
                         LabeledContent {
                             Text(model.relayAddress.map { $0.origin.host() ?? $0.origin.absoluteString } ?? AppLocalization.text(LocalizedStringResource("Not Set")))
-                                .foregroundStyle(model.relayAddress == nil ? Color.orange : Color.secondary)
+                                .foregroundStyle(model.relayAddress == nil ? Tint.amber : Color.secondary)
                         } label: {
                             Label("Address", systemImage: "network")
                         }
                     }
                 } header: {
-                    Text("MCP Relay")
+                    SettingsHeader("MCP Relay")
                 } footer: {
                     Text("The relay forwards agents’ requests to this iPhone while Synapse is open or in the background. It stores nothing.")
                 }
@@ -198,12 +198,12 @@ struct AgentsView: View {
                     NavigationLink(value: AgentsRoute.approvals) {
                         LabeledContent {
                             Text(model.approvalMode == .off ? AppLocalization.text(LocalizedStringResource("Off")) : model.classifierLevel.title)
-                                .foregroundStyle(model.approvalMode == .off ? Color.orange : Color.secondary)
+                                .foregroundStyle(model.approvalMode == .off ? Tint.amber : Color.secondary)
                         } label: { Label("Approvals", systemImage: "hand.raised") }
                     }
                     NavigationLink(value: AgentsRoute.activityLog) { Label("Activity Log", systemImage: "list.bullet.rectangle") }
                 } header: {
-                    Text("Safety")
+                    SettingsHeader("Safety")
                 } footer: {
                     Text("When Synapse asks you before a sensitive step, and the record of every action any agent ran on this iPhone.")
                 }
@@ -263,7 +263,7 @@ struct AdvancedView: View {
     var push: (SettingsRoute) -> Void
 
     var body: some View {
-        Form {
+        ConsoleForm {
 
             Section {
                 Button("Notification Settings", systemImage: "bell.badge") {
@@ -275,7 +275,7 @@ struct AdvancedView: View {
                 NavigationLink(value: SettingsRoute.log) { Label("Log", systemImage: "doc.text") }
                 NavigationLink { TestingOptionsView() } label: { Label("Testing Options", systemImage: "flask") }
             } header: {
-                Text("Debugging")
+                SettingsHeader("Debugging")
             } footer: {
                 Text("Diagnostics has connection checks and this iPhone’s addresses. Testing Options has switches being tried.")
             }

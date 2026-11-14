@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A home page pill's Edit popup (long press, Edit): a small card over the page with the pill's
 /// sentence and its app, Cancel and Save. It is two rows, so it is not a page (the owner). The card is
-/// the glass of the cards that ask for an answer (`ApprovalAskCard`), Save is Synapse's blue, and the app
+/// the panel of the cards that ask for an answer (`ApprovalAskCard`), Save is Synapse's cyan, and the app
 /// row opens in place to the choices, as a row of Synapse's card does (`PokiStatusCard`). Beginning the
 /// sentence with an app's name picks that app; taking the app's name out of a sentence that began
 /// with it leaves no app, and the pill shows Synapse's icon. Picking another app puts its name at the
@@ -17,7 +17,6 @@ struct ShortcutEditor: View {
     var typing: (Bool) -> Void = { _ in }
     var save: (_ sentence: String, _ app: String?) -> Void
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sentence: String
     /// A bundle ID, or empty for none.
@@ -45,7 +44,7 @@ struct ShortcutEditor: View {
     var body: some View {
         ZStack {
             // The page dims behind the card. A tap there puts the keyboard or the choices away first.
-            Color.black.opacity(shown ? (scheme == .dark ? 0.45 : 0.25) : 0)
+            Color.black.opacity(shown ? 0.45 : 0)
                 .ignoresSafeArea()
                 .contentShape(.rect)
                 .onTapGesture { if writing || choosing { writing = false; choosing = false } else { close() } }
@@ -101,14 +100,14 @@ struct ShortcutEditor: View {
                 .accessibilityIdentifier("shortcut.edit.app")
                 if choosing { appChoices }
             }
-            // No glass on glass: the two rows are a plain fill inside the card.
+            // The two rows are a plain fill inside the card.
             .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .clipShape(.rect(cornerRadius: 18, style: .continuous))
             HStack(spacing: 10) {
                 Button(action: close) {
                     Text("Cancel").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(QuietCapsuleButtonStyle())
+                .buttonStyle(QuietButtonStyle())
                 .accessibilityIdentifier("shortcut.edit.cancel")
                 Button {
                     save(sentence, app.isEmpty ? nil : app)
@@ -116,7 +115,7 @@ struct ShortcutEditor: View {
                 } label: {
                     Text("Save")
                 }
-                .buttonStyle(SaveCapsuleButtonStyle())
+                .buttonStyle(SolidButtonStyle.synapse)
                 .disabled(empty)
                 .opacity(empty ? 0.4 : 1)
                 .accessibilityIdentifier("shortcut.edit.save")
@@ -124,7 +123,7 @@ struct ShortcutEditor: View {
         }
         .padding(18)
         .frame(maxWidth: 340)
-        .glassSurface(in: RoundedRectangle(cornerRadius: 30, style: .continuous), fallback: .card)
+        .consoleSurface(in: .card)
         .animation(.snappy(duration: 0.28), value: choosing)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .contain)
@@ -169,7 +168,7 @@ struct ShortcutEditor: View {
             HStack(spacing: 10) {
                 icon(id)
                 Text(verbatim: name).foregroundStyle(Color(.label)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.blue)
+                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.accent)
                     .opacity(id == app ? 1 : 0).frame(width: 20)
             }
             .padding(.horizontal, 16).frame(minHeight: 44).contentShape(.rect)
@@ -192,21 +191,6 @@ struct ShortcutEditor: View {
             still.disablesAnimations = true
             withTransaction(still) { dismiss() }
         }
-    }
-}
-
-/// Save: Synapse's blue with white words, the message field's send button's colours, the same in light
-/// and dark (the owner: no black button with white words). Its size and its press are the solid
-/// capsule's (`SolidCapsuleButtonStyle`).
-private struct SaveCapsuleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Tint.blue, in: .capsule)
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 

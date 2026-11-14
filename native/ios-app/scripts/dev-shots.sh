@@ -1,6 +1,6 @@
 #!/bin/bash
 # Screenshots of every main screen on a booted simulator, for looking over the UI after a change.
-#   native/ios-app/scripts/dev-shots.sh [output folder] [light|dark]
+#   native/ios-app/scripts/dev-shots.sh [output folder]
 # Reads the simulator from build/sim-udid (written by dev-sim.sh) or SIM_UDID; the app from APP_ID.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -8,9 +8,7 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 UDID="${SIM_UDID:-$(cat "$ROOT/build/sim-udid")}"
 APP_ID="${APP_ID:-com.jettzhang.synapse}"
 OUT="${1:-$ROOT/build/shots}"
-LOOK="${2:-dark}"
 mkdir -p "$OUT"
-xcrun simctl ui "$UDID" appearance "$LOOK"
 
 shot() {
   local name="$1"; shift
@@ -21,6 +19,7 @@ shot() {
   echo "$name"
 }
 
+shot welcome        -pokiScreen welcome
 shot chat-empty     -pokiScreen chat -pokiChat empty
 shot chat-working   -pokiScreen chat -pokiChat working
 shot chat-approval  -pokiScreen chat -pokiChat approval

@@ -38,7 +38,7 @@ final class LanguageTests: XCTestCase {
         XCTAssertEqual(AppLocalization.language, Bundle.main.preferredLocalizations.first)
     }
 
-    func testResourcesStatusFontsAndSharedPreferenceChangeTogether() {
+    func testResourcesStatusAndSharedPreferenceChangeTogether() {
         let cases: [(String, String, String, AppLanguage)] = [
             ("en", "General", "Ready", .english),
             ("zh-Hans", "通用", "就绪", .simplifiedChinese),
@@ -50,8 +50,6 @@ final class LanguageTests: XCTestCase {
             XCTAssertEqual(StatusWord.ready.text, ready)
             XCTAssertEqual(AppLocalization.bundle.localizedString(forKey: "General", value: nil, table: nil), general)
             XCTAssertEqual(AppLanguage.current, appLanguage)
-            XCTAssertEqual(Prominent.usesGeist, language == "en")
-            XCTAssertEqual(ActivityTheme.usesGeist, language == "en")
             XCTAssertEqual(UserDefaults.standard.string(forKey: AppLocalization.key), language)
             XCTAssertEqual(SharedContainer.defaults.string(forKey: "effectiveUILanguage"), language)
             XCTAssertEqual(AppLocalization.locale.region, Locale.current.region)

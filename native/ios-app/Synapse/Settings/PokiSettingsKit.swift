@@ -7,18 +7,21 @@ import SwiftUI
 // - Sources/Compound/List/ListRowDetails.swift and ListRowAccessory.swift: the value and the chevron trailing.
 // The settings home's order (the profile on top, then groups of rows) is element-hq/element-x-ios (commit
 // 4447399a), ElementX/Sources/Screens/Settings/SettingsScreen/View/SettingsScreen.swift.
-// Changed (ESP-469): Synapse's round blue-soft ground (amber when the row needs you) instead of Compound's
+// Changed: the console's cut tile on a soft cyan ground (amber when the row needs you) instead of Compound's
 // rounded square, Synapse's Tint colours instead of Compound's tokens, a 34 pt icon on the home page, and the
 // rows kept inside the system List, so navigation, swipe actions, search and Dynamic Type stay the system's.
 
-/// A settings icon: the symbol in Synapse's blue on its soft round ground; amber while the row needs you.
+/// A settings icon: the symbol in Synapse's cyan on its soft tile; amber while the row needs you.
 struct SettingsIcon: View {
     var symbol: String
     var warns = false
-    /// Grey instead of blue, for the entry at the bottom of the conversations.
+    /// Grey instead of cyan, for the entry at the bottom of the conversations.
     var neutral = false
     @ScaledMetric(relativeTo: .body) private var size: CGFloat = 30
     @ScaledMetric(relativeTo: .body) private var glyph: CGFloat = 13.5
+
+    /// The ground under a settings symbol.
+    static let tile = CutCorner.chip
 
     init(symbol: String, warns: Bool = false, neutral: Bool = false, size: CGFloat = 30) {
         self.symbol = symbol
@@ -31,9 +34,9 @@ struct SettingsIcon: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: glyph, weight: .semibold))
-            .foregroundStyle(warns ? Tint.amberInk : neutral ? Color(.label) : Tint.blueText)
+            .foregroundStyle(warns ? Tint.amberInk : neutral ? Color(.label) : Tint.accent)
             .frame(width: size, height: size)
-            .background(warns ? Tint.amberSoft : neutral ? Color(.tertiarySystemFill) : Tint.blueSoft, in: .circle)
+            .background(warns ? Tint.amberSoft : neutral ? Color(.tertiarySystemFill) : Tint.accentSoft, in: SettingsIcon.tile)
             // Compound's: the ground does not make the row taller.
             .padding(.vertical, -4)
             .accessibilityHidden(true)
@@ -85,17 +88,17 @@ struct SettingsRow: View {
         if warns {
             Text(verbatim: value).font(.footnote.weight(.semibold)).foregroundStyle(Tint.amberInk)
                 .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Tint.amberSoft, in: .capsule)
+                .background(Tint.amberSoft, in: .chip)
         } else {
             HStack(spacing: 6) {
                 if let dot { Circle().fill(dot).frame(width: 7, height: 7) }
-                Text(verbatim: value).font(.subheadline).foregroundStyle(Color(.secondaryLabel))
+                Text(verbatim: value).font(.footnote.monospaced()).foregroundStyle(Color(.secondaryLabel))
             }
         }
     }
 }
 
-/// The subpages' rows: a Label's symbol on the same round ground as the home page's rows, at the same
+/// The subpages' rows: a Label's symbol on the same tile as the home page's rows, at the same
 /// size, with the same gap, weight and height (`SettingsRow`), so every page under Settings draws its
 /// rows one way.
 struct SettingsLabelStyle: LabelStyle {
@@ -108,7 +111,7 @@ struct SettingsLabelStyle: LabelStyle {
     }
 }
 
-/// A label with its symbol on the round ground, for rows where the system's own label style does not
+/// A label with its symbol on the tile, for rows where the system's own label style does not
 /// reach (inside a Toggle, a LabeledContent or a NavigationLink, a List draws its labels its own way).
 struct SettingsLabel<Title: View, Icon: View>: View {
     var title: Title
@@ -142,9 +145,9 @@ private struct SettingsLabelIcon<Icon: View>: View {
     var body: some View {
         icon
             .font(.system(size: glyph, weight: .semibold))
-            .foregroundStyle(Tint.blueText)
+            .foregroundStyle(Tint.accent)
             .frame(width: size, height: size)
-            .background(Tint.blueSoft, in: .circle)
+            .background(Tint.accentSoft, in: SettingsIcon.tile)
             // A row that can't be used yet (Add Agent before the relay) greys its icon too.
             .opacity(isEnabled ? 1 : 0.4)
             .padding(.vertical, -4)
@@ -152,26 +155,27 @@ private struct SettingsLabelIcon<Icon: View>: View {
 }
 
 extension View {
-    /// A page under Settings, the home page of Settings included: the round icons on its labels, the
-    /// system's grouped rows 16 pt apart, and under them the home page's own light, standing still.
+    /// A page under Settings, the home page of Settings included: the icon tiles on its labels and the
+    /// system's grouped rows 16 pt apart.
     func settingsPage() -> some View {
         labelStyle(SettingsLabelStyle())
             .listStyle(.insetGrouped)
             .listSectionSpacing(16)
             .contentMargins(.top, 4, for: .scrollContent)
-            .scrollContentBackground(.hidden)
-            .background { HomeBackdrop(home: true, working: false, frozen: true) }
     }
 }
 
-/// A section's heading as the settings pages write it: in the words' own case.
+/// A section's heading as every list writes it: small capitals in the console's monospaced face.
 struct SettingsHeader: View {
     var title: LocalizedStringKey
     init(_ title: LocalizedStringKey) { self.title = title }
-    var body: some View { Text(title).textCase(nil) }
+    var body: some View {
+        Text(title).font(.caption.weight(.semibold).monospaced()).textCase(.uppercase).tracking(1)
+            .foregroundStyle(Palette.textDim)
+    }
 }
 
-/// A capsule button: black for the action you reach for most (Pause), outlined for the rest.
+/// A button on a settings card: solid for the action you reach for most (Pause), outlined for the rest.
 struct SettingsPill: View {
     var title: LocalizedStringKey
     var symbol: String? = nil
@@ -185,7 +189,7 @@ struct SettingsPill: View {
             HStack(spacing: 6) {
                 if let symbol {
                     Image(systemName: symbol).font(.footnote.weight(.bold))
-                        .foregroundStyle(prominent ? Tint.onSolid : Tint.blueText)
+                        .foregroundStyle(prominent ? Tint.onSolid : Tint.accent)
                 }
                 Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 if chevron {
@@ -195,9 +199,9 @@ struct SettingsPill: View {
             .foregroundStyle(prominent ? Tint.onSolid : Color(.label))
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(prominent ? Tint.solid : Color(.secondarySystemGroupedBackground), in: .capsule)
-            .overlay { if !prominent { Capsule().strokeBorder(Color(.separator).opacity(0.6), lineWidth: 1) } }
-            .contentShape(.capsule)
+            .background(prominent ? Tint.solid : Tint.surfaceRaised, in: .button)
+            .overlay { if !prominent { CutCorner.button.strokeBorder(Tint.line, lineWidth: 1) } }
+            .contentShape(.rect)
         }
         .buttonStyle(PressedDimStyle())
     }
@@ -211,7 +215,7 @@ struct SettingsChoiceCard: View {
     var action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = CutCorner.card
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -224,13 +228,13 @@ struct SettingsChoiceCard: View {
                 Spacer(minLength: 8)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(selected ? Tint.blue : Color(.tertiaryLabel))
+                    .foregroundStyle(selected ? Tint.accent : Color(.tertiaryLabel))
                     .accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: shape)
-            .overlay(shape.strokeBorder(selected ? Tint.blue.opacity(0.7) : Color(.separator).opacity(0.5), lineWidth: selected ? 1.5 : 1))
+            .background(Tint.surface, in: shape)
+            .overlay(shape.strokeBorder(selected ? Tint.accent.opacity(0.7) : Tint.line, lineWidth: selected ? 1.5 : 1))
             .contentShape(shape)
         }
         .buttonStyle(PressedDimStyle())

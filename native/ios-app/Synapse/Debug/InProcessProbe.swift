@@ -413,7 +413,7 @@ struct InProcessSection: View {
                 Text("Synapse itself").tag(AutomationPath.inProcess.rawValue)
             }
             if path != running.rawValue {
-                Text("Takes effect when Synapse starts again.").font(.caption).foregroundStyle(.orange)
+                Text("Takes effect when Synapse starts again.").font(.caption).foregroundStyle(Tint.amber)
             }
             ProbeField(probe: probe).frame(height: 44)
             HStack {
@@ -438,7 +438,7 @@ struct InProcessSection: View {
             .monospacedDigit()
             ForEach(probe.lines.indices.reversed(), id: \.self) { i in Text(probe.lines[i]).font(.caption2.monospaced()).textSelection(.enabled) }
         } header: {
-            Text("In-process automation")
+            SettingsHeader("In-process automation")
         } footer: {
             Text("Taps and types from Synapse itself, without Synapse Runner. Self test taps the field above and types into it. Later waits, then taps the point (x, y) and types, in whatever app is in front.")
         }

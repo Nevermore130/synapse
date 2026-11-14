@@ -1,44 +1,29 @@
 import SwiftUI
 import UIKit
 
-/// Geist, the website's typeface, for prominent text only (page titles, session names, the Live
-/// Activity's status word and main line); body text and controls keep the system font. Geist has no
-/// Chinese, and laid Chinese lines out narrower than they drew (cut off on the Live Activity), so
-/// Chinese uses the system font throughout.
+/// The console's display face: the system's monospaced design, for prominent text only (page titles,
+/// session names, the Live Activity's labels and counts); what is read at length keeps the system's
+/// text face. It is one face in every language: Chinese falls back to the system's own by itself.
 enum Prominent {
-    static var usesGeist: Bool { AppLocalization.language.hasPrefix("en") }
-
-    private static func name(_ weight: Font.Weight) -> String {
-        switch weight {
-        case .bold, .heavy, .black: "Geist-Bold"
-        case .semibold: "Geist-SemiBold"
-        case .medium: "Geist-Medium"
-        default: "Geist-Regular"
-        }
-    }
-
-    /// A text style's size at the default text size. The preferred font's own size is already scaled
-    /// for the text size in use; scaling from it grew prominent text twice at the larger sizes and
-    /// took it past a view's Dynamic Type limit.
+    /// A text style's size at the default text size, to scale from: the preferred font's own size is
+    /// already scaled for the text size in use.
     private static func baseSize(_ style: UIFont.TextStyle) -> CGFloat {
         UIFont.preferredFont(forTextStyle: style, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).pointSize
     }
 
-    /// Geist at a text style's size, scaling with Dynamic Type.
+    /// The display face at a text style's size, scaling with Dynamic Type.
     static func font(_ style: Font.TextStyle, _ weight: Font.Weight = .semibold) -> Font {
-        guard usesGeist else { return .system(style, weight: weight) }
-        return .custom(name(weight), size: baseSize(style.uiKit), relativeTo: style)
+        .system(style, design: .monospaced, weight: weight)
     }
 
-    /// Geist at a size of its own, for a page's one large line, growing with `style` under Dynamic Type.
+    /// The display face at a size of its own, for a page's one large line, growing with `style` under Dynamic Type.
     static func font(size: CGFloat, relativeTo style: Font.TextStyle, _ weight: Font.Weight = .bold) -> Font {
-        guard usesGeist else { return .system(style, weight: weight) }
-        return .custom(name(weight), size: size, relativeTo: style)
+        .system(size: UIFontMetrics(forTextStyle: style.uiKit).scaledValue(for: size), weight: weight, design: .monospaced)
     }
 
-    static func uiFont(_ style: UIFont.TextStyle, _ weight: Font.Weight) -> UIFont? {
-        guard usesGeist, let base = UIFont(name: name(weight), size: baseSize(style)) else { return nil }
-        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+    /// The display face for UIKit's own text (a navigation bar's title).
+    static func uiFont(_ style: UIFont.TextStyle, _ weight: UIFont.Weight) -> UIFont {
+        UIFontMetrics(forTextStyle: style).scaledFont(for: .monospacedSystemFont(ofSize: baseSize(style), weight: weight))
     }
 }
 

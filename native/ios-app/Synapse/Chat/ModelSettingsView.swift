@@ -23,12 +23,12 @@ struct ModelSettingsView: View {
     @State private var openedForVoice = false
 
     var body: some View {
-        List {
+        ConsoleList {
             // ESP-469 board "02 模型": what runs now, on a card on top, with the way to change the chat's model.
             Section {
                 InUseCard(add: { adding = true })
             } header: {
-                Text("In Use").textCase(nil)
+                SettingsHeader("In Use")
             } footer: {
                 Text("Change the chat model on Synapse’s card: tap Synapse’s picture at the top of the chat. Dictation in the message field needs no account.")
             }
@@ -41,7 +41,7 @@ struct ModelSettingsView: View {
                 }
                 Button("Add Account", systemImage: "plus") { adding = true }
             } header: {
-                Text("Accounts").textCase(nil)
+                SettingsHeader("Accounts")
             } footer: {
                 Text("Keys and sign-ins stay in this iPhone’s Keychain. Synapse sends each one only to its own provider.")
             }
@@ -114,7 +114,7 @@ private struct InUseCard: View {
         .fixedSize(horizontal: true, vertical: false)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(Tint.blueSoft.opacity(0.6), in: .rect(cornerRadius: 12, style: .continuous))
+        .background(Tint.accentSoft.opacity(0.6), in: .rect(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -173,7 +173,7 @@ private struct AccountDetail: View {
     @State private var version = ModelKeys.saved
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 LabeledContent("Type", value: provider.name)
                 LabeledContent("Connection", value: ModelAccounts.method(provider))
@@ -197,7 +197,7 @@ private struct AccountDetail: View {
                 }
                 .disabled(!ModelAccounts.canTalkLive(provider))
             } header: {
-                Text("Use This Account For")
+                SettingsHeader("Use This Account For")
             } footer: {
                 if !ModelAccounts.canChat(provider) {
                     Text("Synapse keeps this key; chatting with \(provider.name) comes in an update.")
@@ -236,7 +236,7 @@ private struct TextChatFeature: View {
     @State private var problem: String?
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 ForEach(ModelCatalog.all(provider)) { choice in
                     Toggle(isOn: Binding(get: { ModelCatalog.enabled(provider).contains(choice.id) }, set: { ModelCatalog.set(choice.id, on: $0, for: provider) })) {
@@ -250,7 +250,7 @@ private struct TextChatFeature: View {
                     Button(loading ? "Reading the Model List…" : "Refresh Model List") { refresh() }.disabled(loading)
                 }
             } header: {
-                Text("Models to Choose From")
+                SettingsHeader("Models to Choose From")
             } footer: {
                 Text(problem ?? AppLocalization.text(LocalizedStringResource("Fast models without long thinking answer quickest on the phone. Models from \(provider.name)’s list start switched off.")))
             }
@@ -279,7 +279,7 @@ private struct LiveVoiceFeature: View {
     @State private var version = ModelKeys.saved
 
     var body: some View {
-        Form {
+        ConsoleForm {
             Section {
                 Toggle("Use for Live Voice", isOn: Binding(get: { VoiceDirect.enabled }, set: { VoiceDirect.enabled = $0 }))
                 if VoiceDirect.enabled {
@@ -295,7 +295,7 @@ private struct LiveVoiceFeature: View {
                     Toggle(choice.name, isOn: Binding(get: { ModelCatalog.voiceEnabled.contains(choice.id) }, set: { ModelCatalog.setVoice(choice.id, on: $0) }))
                 }
             } header: {
-                Text("Voice Models to Choose From")
+                SettingsHeader("Voice Models to Choose From")
             } footer: {
                 Text("Refresh the model list under Text Chat to add the other Realtime models your key can use.")
             }
@@ -318,7 +318,7 @@ struct AddAccount: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ConsoleList {
                 Section {
                     ForEach(ModelProvider.allCases) { provider in
                         Button { if provider.signsIn { signingIn = true } else { editing = provider } } label: {
@@ -370,7 +370,7 @@ struct KeyEntry: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ConsoleForm {
                 if provider == .custom {
                     Section {
                         TextField("https://…/v1", text: $url).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -380,7 +380,7 @@ struct KeyEntry: View {
                 Section {
                     SecureField(provider.keyPrompt, text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
                 } header: {
-                    Text("\(provider.name) key")
+                    SettingsHeader("\(provider.name) key")
                 } footer: {
                     if !provider.wired {
                         Text("Synapse keeps the key now; chatting with \(provider.name) comes in an update. Until then, choose Anthropic or OpenAI.")
@@ -390,7 +390,7 @@ struct KeyEntry: View {
                         Text(verbatim: provider.keyHelp)
                     }
                 }
-                if failed { Text("The keychain did not take the key. Try again.").foregroundStyle(Color(.systemRed)) }
+                if failed { Text("The keychain did not take the key. Try again.").foregroundStyle(Tint.red) }
                 if provider.wired {
                     Section {
                         Button(action: test) {
@@ -410,7 +410,7 @@ struct KeyEntry: View {
                                 } icon: {
                                     Image(systemName: result.passed ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                                 }
-                                .foregroundStyle(result.passed ? Color(.systemGreen) : Color(.systemOrange))
+                                .foregroundStyle(result.passed ? Tint.green : Tint.amber)
                                 if let detail = result.detail { Text(verbatim: detail) }
                                 if saved, !result.passed { Text("Saved. Change it and save again, or keep it as it is.") }
                             }

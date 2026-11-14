@@ -4,7 +4,7 @@ import SwiftUI
 // Settings (ESP-469; before it Synapse's profile, ESP-326 board "09 Synapse") opens from the bottom of the
 // conversations. It replaced the earlier details screen and its "More Settings" layer. Every part of Synapse a
 // person looks for by name is a row of its own on this page (Connection, Models, Dictation & Mute,
-// Approvals, Agents, Memory, Archived Conversations, Signing & Updates, Notifications, Appearance, Language), and
+// Approvals, Agents, Memory, Archived Conversations, Signing & Updates, Notifications, Language), and
 // what only a few need is on one page, Advanced, by where it came from. Nothing has two ways in: the
 // approval method is changed on Synapse's card in the chat only. The rows are PokiSettingsKit's.
 
@@ -30,7 +30,7 @@ struct PokiDetailsView: View {
         let status = isSample ? PokiStatus(.ready) : PokiStatusCopy.card(PokiStatus.current(model: model, chat: chat), power: power)
         NavigationStack(path: $path) {
             ScrollViewReader { scroll in
-            List {
+            ConsoleList {
                 Section {
                     // The first two rows only show: Connection's Automation switch turns Synapse on and pauses it.
                     PokiNameRow(mood: status.mood)
@@ -109,10 +109,6 @@ struct PokiDetailsView: View {
                         SettingsRow(title: "Notifications", symbol: "bell.badge", accessory: .leaves)
                     }
                     .accessibilityIdentifier("moreSettings.notifications")
-                    NavigationLink(value: DetailsRoute.appearance) {
-                        SettingsRow(title: "Appearance", symbol: "circle.lefthalf.filled", value: AppLocalization.text(appearance.title))
-                    }
-                    .accessibilityIdentifier("details.appearance")
                     NavigationLink(value: DetailsRoute.language) {
                         SettingsRow(title: "Language", symbol: "globe", value: LanguageSettingsView.selectionTitle)
                     }
@@ -166,13 +162,11 @@ struct PokiDetailsView: View {
                 case .agents:
                     AgentsAndRelayView(path: $path)
                 case .updates:
-                    Form { SigningSection() }
+                    ConsoleForm { SigningSection() }
                         .navigationTitle(AppLocalization.text("Signing & Updates"))
                         .navigationBarTitleDisplayMode(.inline)
                 case .approvals:
                     ApprovalsSettingsView()
-                case .appearance:
-                    AppearanceView()
                 case .language:
                     LanguageSettingsView()
                 } }
@@ -222,12 +216,10 @@ struct PokiDetailsView: View {
     /// The version is the page's last line, so the row only speaks up when an update waits.
     private var updatesValue: String? { updateWaits ? AppLocalization.text(LocalizedStringResource("Update Available")) : nil }
 
-    @AppStorage(Appearance.key) private var appearanceChoice = Appearance.automatic.rawValue
-    private var appearance: Appearance { Appearance(rawValue: appearanceChoice) ?? .automatic }
 }
 
 enum DetailsRoute: Hashable {
-    case model, history, conversations, voice, connection, advanced, agents, updates, approvals, appearance, language
+    case model, history, conversations, voice, connection, advanced, agents, updates, approvals, language
     /// Models, with the OpenAI key's form open (or Live Voice, when the key is there but turned off):
     /// where Talk with Synapse without a key leads.
     case voiceKey
@@ -248,7 +240,7 @@ private struct ConversationsSettingsView: View {
     }
 
     var body: some View {
-        List {
+        ConsoleList {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 let archived = store.archivedSessions
                 Section {
@@ -261,7 +253,7 @@ private struct ConversationsSettingsView: View {
                         .buttonStyle(.plain)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button("Delete", systemImage: "trash", role: .destructive) { store.delete(session.id) }
-                            Button("Unarchive", systemImage: "tray.and.arrow.up") { store.unarchive(session.id) }.tint(Tint.blue)
+                            Button("Unarchive", systemImage: "tray.and.arrow.up") { store.unarchive(session.id) }.tint(Tint.accent)
                         }
                         .contextMenu {
                             Button("Unarchive", systemImage: "tray.and.arrow.up") { store.unarchive(session.id) }
@@ -270,7 +262,7 @@ private struct ConversationsSettingsView: View {
                         .accessibilityIdentifier("archived.row")
                     }
                 } header: {
-                    Text("Archived Conversations").textCase(nil)
+                    SettingsHeader("Archived Conversations")
                 }
                 if archived.isEmpty {
                     ContentUnavailableView("No Archived Conversations", systemImage: "archivebox",
@@ -344,7 +336,7 @@ struct ConnectionView: View {
     private var on: Bool { model.sessionOn && !model.ownerPaused }
 
     var body: some View {
-        List {
+        ConsoleList {
             Section {
                 Toggle(isOn: Binding(get: { on }, set: set)) {
                     SettingsRow(title: "Automation", symbol: "hand.tap")
@@ -361,7 +353,7 @@ struct ConnectionView: View {
                     // page). Synapse's own sentences are localized; PokiCore's stay as they came.
                     if !on, !model.sessionStarting, let problem = model.problem {
                         Text(verbatim: AppLocalization.bundle.localizedString(forKey: problem, value: problem, table: nil))
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Tint.red)
                     }
                 }
             }
@@ -417,7 +409,7 @@ struct AdvancedSettingsView: View {
     var body: some View {
         @Bindable var model = model
         let voice = model.voice
-        List {
+        ConsoleList {
             if model.automationPath == .inProcess {
                 Section {
                     Toggle(isOn: $model.closeSessionWhenIdle) { SettingsRow(title: "Hide Banner When Idle", symbol: "rectangle.on.rectangle.slash") }
@@ -494,60 +486,6 @@ struct AdvancedSettingsView: View {
     }
 }
 
-// MARK: Appearance
-
-/// The app's light or dark look, or the iPhone's own (`PokiApp` applies it to every window).
-enum Appearance: String, CaseIterable, Identifiable {
-    case automatic = "", light, dark
-    static let key = "appearance"
-
-    var id: String { rawValue }
-    var title: LocalizedStringResource {
-        switch self {
-        case .automatic: "Automatic"
-        case .light: "Light"
-        case .dark: "Dark"
-        }
-    }
-    var style: UIUserInterfaceStyle {
-        switch self {
-        case .automatic: .unspecified
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-}
-
-/// Settings › Appearance: Automatic, Light or Dark.
-struct AppearanceView: View {
-    @AppStorage(Appearance.key) private var choice = Appearance.automatic.rawValue
-
-    var body: some View {
-        List {
-            Section {
-                ForEach(Appearance.allCases) { option in
-                    Button { choice = option.rawValue } label: {
-                        HStack {
-                            Text(verbatim: AppLocalization.text(option.title)).foregroundStyle(Color(.label))
-                            Spacer()
-                            if option.rawValue == choice {
-                                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.blueText)
-                            }
-                        }
-                        .contentShape(.rect)
-                    }
-                    .accessibilityAddTraits(option.rawValue == choice ? .isSelected : [])
-                    .accessibilityIdentifier("appearance.\(option == .automatic ? "automatic" : option.rawValue)")
-                }
-            } footer: {
-                Text("Automatic follows the iPhone’s appearance setting.")
-            }
-        }
-        .navigationTitle(AppLocalization.text("Appearance"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
 /// Settings › Language: the effective iOS app language or one of Synapse’s bundled translations.
 private struct LanguageSettingsView: View {
     @Bindable private var localization = AppLocalization.shared
@@ -560,7 +498,7 @@ private struct LanguageSettingsView: View {
     }
 
     var body: some View {
-        List {
+        ConsoleList {
             Section {
                 ForEach([AppLocalization.system] + AppLocalization.languages, id: \.self) { language in
                     let selected = localization.preference == language
@@ -569,7 +507,7 @@ private struct LanguageSettingsView: View {
                             Text(verbatim: Self.title(for: language)).foregroundStyle(Color(.label))
                             Spacer()
                             if selected {
-                                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.blueText)
+                                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Tint.accent)
                             }
                         }
                         .contentShape(.rect)
@@ -595,7 +533,7 @@ struct ApprovalsSettingsView: View {
 
     var body: some View {
         @Bindable var model = model
-        List {
+        ConsoleList {
             Section {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "lock.fill").foregroundStyle(Tint.amberInk).accessibilityHidden(true)
@@ -628,7 +566,7 @@ struct ApprovalsSettingsView: View {
                     } else {
                         Button("Learn More") { withAnimation(.snappy) { more = true } }
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Tint.blueText)
+                            .foregroundStyle(Tint.accent)
                             .buttonStyle(.borderless)
                             .padding(.top, 2)
                             .accessibilityIdentifier("approvals.learnMore")
@@ -647,7 +585,7 @@ struct ApprovalsSettingsView: View {
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                     .accessibilityIdentifier("approvals.sensitivity")
                 } header: {
-                    Text("Sensitivity").textCase(nil)
+                    SettingsHeader("Sensitivity")
                 } footer: {
                     switch model.classifierLevel {
                     case .permissive: Text("Permissive. Your chat model approves a step in Synapse’s own chat unless it clearly has nothing to do with what you asked, or you said no.")
@@ -678,7 +616,7 @@ struct AgentsAndRelayView: View {
 
     var body: some View {
         @Bindable var model = model
-        List {
+        ConsoleList {
             Section {
                 Toggle(isOn: Binding(get: { model.relayEnabled && model.relayAddress != nil }, set: { model.setRelayEnabled($0) })) {
                     SettingsLabel {
@@ -696,7 +634,7 @@ struct AgentsAndRelayView: View {
                 NavigationLink(value: SettingsRoute.relay) {
                     LabeledContent {
                         Text(model.relayAddress.map { $0.origin.host() ?? $0.origin.absoluteString } ?? AppLocalization.text(LocalizedStringResource("Not Set")))
-                            .foregroundStyle(model.relayAddress == nil ? Color.orange : Color.secondary)
+                            .foregroundStyle(model.relayAddress == nil ? Tint.amber : Color.secondary)
                     } label: {
                         SettingsLabel("Address", systemImage: "network")
                     }
@@ -771,7 +709,7 @@ extension SetupStep {
 /// A white group with 12 pt corners on the grouped grey (the boards' rows).
 struct GroupCard: ViewModifier {
     func body(content: Content) -> some View {
-        content.frame(maxWidth: .infinity).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 12, style: .continuous))
+        content.frame(maxWidth: .infinity).background(Tint.surface, in: .rect(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -780,7 +718,7 @@ extension View {
     /// The 0.5 pt separator under a row, from the leading edge of the text.
     func rowDivider(_ show: Bool = true, leading: CGFloat = 16) -> some View {
         overlay(alignment: .bottom) {
-            if show { ChatColor.separator.frame(height: 0.5).padding(.leading, leading) }
+            if show { Color(.separator).frame(height: 0.5).padding(.leading, leading) }
         }
     }
 }
@@ -820,7 +758,7 @@ private struct DetailsIssueRow: View {
             if let button = issue.button {
                 Button(button) { issue.act(model, openSetup: openSetup) }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Site.blue)
+                    .foregroundStyle(Tint.accent)
                     .buttonStyle(.borderless)
             }
         }

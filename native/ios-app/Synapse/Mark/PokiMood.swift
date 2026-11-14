@@ -162,7 +162,7 @@ struct PokiAvatar: View {
     var mood: PokiMood = .ready
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
+        let shape = CutCorner(cut: size * 0.25)
         SynapseBadge(look: mood.look)
             .frame(width: size, height: size)
             .clipShape(shape)

@@ -6,10 +6,10 @@ import UIKit
 // goes on in the chat with the field as its bar (pull request #250's interaction), and Talk with Synapse
 // without a voice key says so in the field's place, with a button to the key's form in Settings. The
 // old Voice page no longer opens from anywhere a person can reach. The code and the look are this app's:
-// glass, Synapse's blue and its brand band, the system's type. The bars in the talk's mark are LiveKit's
+// the console's panel, Synapse's cyan and its brand band, the system's type. The bars in the talk's mark are LiveKit's
 // (TalkBars.swift) and the light along the bottom edge is Jacob Mobin's (TalkEdgeGlow.swift).
 
-/// In the message field's place, on its glass: Talk with Synapse was asked for with no OpenAI key and no
+/// In the message field's place, on its panel: Talk with Synapse was asked for with no OpenAI key and no
 /// voice bridge. It says what is missing and goes straight to the OpenAI key's form in Settings. With
 /// the key there but Live Voice turned off, it says that and goes to Live Voice.
 struct VoiceKeyNotice: View {
@@ -20,7 +20,7 @@ struct VoiceKeyNotice: View {
         let off = ModelKeys.hasKey(.openai) && !VoiceDirect.enabled
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "key.fill").font(.body.weight(.semibold)).foregroundStyle(.white)
+                Image(systemName: "key.fill").font(.body.weight(.semibold)).foregroundStyle(Tint.onBright)
                     .frame(width: 44, height: 44).background(BrandBand.diagonal, in: .circle)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
@@ -47,7 +47,7 @@ struct VoiceKeyNotice: View {
         Button(action: close) {
             Text("Not Now").font(.body.weight(.semibold)).foregroundStyle(Color(.label)).lineLimit(1)
                 .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(Color(.label).opacity(0.1), in: .capsule)
+                .background(Color(.label).opacity(0.1), in: .key)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("composer.speak.later")
@@ -55,9 +55,9 @@ struct VoiceKeyNotice: View {
 
     private func add(_ off: Bool) -> some View {
         Button(action: addKey) {
-            Text(off ? LocalizedStringKey("Open Settings") : LocalizedStringKey("Add Key")).font(.body.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+            Text(off ? LocalizedStringKey("Open Settings") : LocalizedStringKey("Add Key")).font(.body.weight(.semibold)).foregroundStyle(Tint.onBright).lineLimit(1)
                 .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(Tint.blue, in: .capsule)
+                .background(Tint.accent, in: .key)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("composer.speak.add-key")
@@ -78,7 +78,6 @@ struct TalkBar: View {
     var end: () -> Void
     var retry: () -> Void
     var dismiss: () -> Void
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -122,7 +121,7 @@ struct TalkBar: View {
             Spacer(minLength: 4)
             if state.isFailed {
                 round("xmark", label: "Close", identifier: "composer.talk.close", action: dismiss)
-                capsule("Try Again", fill: Tint.blue, ink: .white, identifier: "composer.talk.retry", action: retry)
+                wordButton("Try Again", identifier: "composer.talk.retry", action: retry)
             } else {
                 if state == .speaking {
                     round("hand.raised.fill", label: "Interrupt", identifier: "composer.talk.interrupt", action: interrupt)
@@ -130,8 +129,7 @@ struct TalkBar: View {
                 }
                 round(muted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: muted ? "Unmute Synapse’s Voice" : "Mute Synapse’s Voice",
                       identifier: "composer.talk.mute", action: toggleMute)
-                // The send button's blue, in light and dark (the owner, 2026-11-13: not white on black).
-                capsule("End", fill: Tint.blue, ink: .white, identifier: "composer.talk.end", action: end)
+                wordButton("End", identifier: "composer.talk.end", action: end)
                     .accessibilityLabel(Text("End Talk"))
             }
         }
@@ -143,7 +141,7 @@ struct TalkBar: View {
                 .font(.body.weight(.medium)).foregroundStyle(Color(.label))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 44, height: 44)
-                .background(Color(.label).opacity(scheme == .dark ? 0.16 : 0.1), in: .circle)
+                .background(Color(.label).opacity(0.12), in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
@@ -151,12 +149,13 @@ struct TalkBar: View {
         .accessibilityIdentifier(identifier)
     }
 
-    private func capsule(_ title: LocalizedStringKey, fill: Color, ink: Color, identifier: String, action: @escaping () -> Void) -> some View {
+    /// The bar's one worded button, in the send button's cyan.
+    private func wordButton(_ title: LocalizedStringKey, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.body.weight(.semibold)).foregroundStyle(ink).lineLimit(1)
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(Tint.onBright).lineLimit(1)
                 .padding(.horizontal, 20).frame(height: 48)
-                .background(fill, in: .capsule)
-                .contentShape(.capsule)
+                .background(Tint.accent, in: .key)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
@@ -180,12 +179,12 @@ struct TalkOrb: View {
                 Image(systemName: "exclamationmark").font(.title3.weight(.bold))
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
             default:
-                TalkBars(mode: bars, barColor: .white, barSpacingFactor: 0.09, barMinOpacity: 0.4, loudness: state == .hearing ? 0.7 : 1)
+                TalkBars(mode: bars, barColor: Tint.onBright, barSpacingFactor: 0.09, barMinOpacity: 0.4, loudness: state == .hearing ? 0.7 : 1)
                     .frame(width: 26, height: 22)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Tint.onBright)
         .frame(width: 48, height: 48)
         .background {
             if state.isFailed { Circle().fill(Tint.red) } else { Circle().fill(BrandBand.diagonal) }

@@ -172,7 +172,7 @@ struct PokiFlight: View {
 }
 
 /// The middle of the chat's top bar (board 定稿 07): the place for Synapse's picture, which the chat
-/// draws there (`PokiFlight`), and under it Synapse's name on a capsule of glass. Where Synapse stands shows
+/// draws there (`PokiFlight`), and under it Synapse's name on a small tag. Where Synapse stands shows
 /// in the mark's look; the word for it is at the top of Synapse's card and in what VoiceOver reads.
 /// On the home page the picture is over the greeting and the bar's middle is empty.
 struct PokiHead: View {
@@ -182,15 +182,15 @@ struct PokiHead: View {
     var body: some View {
         VStack(spacing: 6) {
             Color.clear.frame(width: HomeMotion.avatar, height: HomeMotion.avatar).picturePlace(.top)
-            // Glass in a group is drawn by the group, so the capsule comes and goes rather than fading;
-            // its place stays, and the bar keeps its height on both pages.
+            // The tag's place stays when it is gone, so the bar keeps its height on both pages.
             ZStack {
                 if !home {
-                    Text(verbatim: "Synapse")
-                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(.label))
-                        .padding(.horizontal, 12).frame(height: 24)
-                        .glassSurface(in: Capsule())
-                        .glassAppearing()
+                    Text(verbatim: "SYNAPSE")
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced)).tracking(1.5)
+                        .foregroundStyle(Tint.accent)
+                        .padding(.horizontal, 10).frame(height: 24)
+                        .consoleSurface(in: .chip)
+                        .transition(.opacity)
                 }
             }
             .frame(height: 24)
@@ -207,7 +207,7 @@ struct PokiHead: View {
 // toolbar item; the picture at the board's 56 points, with no white ring; a dot and Synapse's state under it
 // (board 定稿 07).
 
-/// The chat's top as Messages draws a conversation's (ESP-468): the two round glass buttons float at
+/// The chat's top as Messages draws a conversation's (ESP-468): the two square buttons float at
 /// the sides, the conversations on the left and a new conversation on the right, and between them
 /// in the conversation Synapse's picture and name (on the home page the picture is over the greeting,
 /// and the middle is empty). A tap on Synapse opens its card. There is no bar behind them: the conversation passes under them through the system's scroll
@@ -233,7 +233,7 @@ struct ChatTopBar: View {
                 if let openThreads {
                     Button(action: openThreads) { glyph("line.3.horizontal") }
                         .buttonStyle(.plain)
-                        .glassSurface(in: Circle(), interactive: true)
+                        .consoleSurface(in: Self.buttonShape)
                         .accessibilityLabel(Text("Conversations"))
                         .accessibilityIdentifier("chat.threads")
                 }
@@ -245,7 +245,7 @@ struct ChatTopBar: View {
                     glyph("square.and.pencil", dim: busy)
                 }
                 .buttonStyle(.plain)
-                .glassSurface(in: Circle(), interactive: !busy)
+                .consoleSurface(in: Self.buttonShape)
                 .allowsHitTesting(!busy)
                 .sensoryFeedback(.impact(weight: .light), trigger: homeTaps)
                 .accessibilityLabel(Text("New Conversation"))
@@ -264,7 +264,6 @@ struct ChatTopBar: View {
             .accessibilityIdentifier("chat.header.details")
             .padding(.horizontal, HomeMotion.button + 12)
         }
-        .glassGroup()
         .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 4)
         .frame(maxWidth: 720)
         // A bar's controls stop growing where the system's bars do.
@@ -276,8 +275,10 @@ struct ChatTopBar: View {
             .font(.body.weight(.semibold))
             .foregroundStyle(Color(.label).opacity(dim ? 0.35 : 1))
             .frame(width: HomeMotion.button, height: HomeMotion.button)
-            .contentShape(.circle)
+            .contentShape(Self.buttonShape)
     }
+
+    static let buttonShape = CutCorner.key
 }
 
 /// A newer Synapse waits (its version): said on the home page under the greeting, and a tap opens Updates.
@@ -288,18 +289,18 @@ struct UpdatePill: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 6) {
-                Image(systemName: "arrow.down.circle.fill").foregroundStyle(Tint.blue)
+                Image(systemName: "arrow.down.circle.fill").foregroundStyle(Tint.accent)
                 Text("Update Available").foregroundStyle(Color(.label))
             }
             .font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 16).frame(minHeight: 44)
-            .contentShape(.capsule)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .glassSurface(in: Capsule(), interactive: true)
+        .consoleSurface(in: .key)
         .accessibilityValue(Text(verbatim: version))
         .accessibilityIdentifier("home.update")
-        .glassAppearing()
+        .transition(.opacity)
     }
 }
 
@@ -374,25 +375,23 @@ enum HomeGreeting {
     static var ask: String { AppLocalization.text(LocalizedStringResource("What should Synapse do?")) }
 }
 
-/// The greeting as the home page draws it, for the time `date` falls in: the hello in ink and the
-/// question in grey under it, centred under Synapse's picture. System Semibold 28 tracked in by 0.6,
-/// with no space between the lines.
+/// The greeting as the home page draws it, for the time `date` falls in: the hello in the console's
+/// text colour and the question dimmer under it, centred under Synapse's picture, in the console's
+/// monospaced face.
 struct HomeGreetingView: View {
     var date: Date
-    @Environment(\.colorScheme) private var scheme
-    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 28
+    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 24
 
     var body: some View {
-        let dark = scheme == .dark
-        VStack(spacing: 0) {
+        VStack(spacing: 2) {
             Text(verbatim: HomeGreeting.hello(at: date))
-                .foregroundStyle(dark ? Color(hex: 0xF4F4F1) : Color(hex: 0x111110))
+                .foregroundStyle(Palette.text)
             // One line at any type size: at the largest sizes two lines of it reach down to the pills.
             Text(verbatim: HomeGreeting.ask)
-                .foregroundStyle(dark ? Color(hex: 0x8D8D87) : Color(hex: 0x6F6F69))
+                .foregroundStyle(Palette.textDim)
                 .lineLimit(1).minimumScaleFactor(0.5)
         }
-        .font(.system(size: size, weight: .semibold))
+        .font(.system(size: size, weight: .semibold, design: .monospaced))
         .tracking(-0.6 * size / 28)
         .multilineTextAlignment(.center)
         // Read as one sentence: in Chinese the hello's comma runs on into the question.
@@ -404,7 +403,7 @@ struct HomeGreetingView: View {
 
 /// The home page, before your first message (board 定稿 01): under Synapse's picture at the top, two
 /// lines of greeting a little above the middle, and things you could ask as two
-/// rows of glass pills over the message field. A pill fills the message field; nothing is sent until
+/// rows of pills over the message field. A pill fills the message field; nothing is sent until
 /// you send it.
 struct HomePage<Footer: View>: View {
     var home: Bool
@@ -463,8 +462,8 @@ struct HomePage<Footer: View>: View {
                             let shortcuts = shortcutStore.shortcuts
                             // Three on top, or the larger half of more than six.
                             let top = max(3, (shortcuts.count + 1) / 2)
-                            row(Array(shortcuts.prefix(top)), at: 0, speed: HomeMotion.pillSpeeds.top, start: 64)
-                            if shortcuts.count > top { row(Array(shortcuts.dropFirst(top)), at: 1, speed: HomeMotion.pillSpeeds.bottom, start: 0) }
+                            row(Array(shortcuts.prefix(top)), speed: HomeMotion.pillSpeeds.top, start: 64)
+                            if shortcuts.count > top { row(Array(shortcuts.dropFirst(top)), speed: HomeMotion.pillSpeeds.bottom, start: 0) }
                         }
                         .padding(.top, 2)
                         // A sideways drag on the rows scrolls them; it does not pull the drawer out.
@@ -526,13 +525,13 @@ struct HomePage<Footer: View>: View {
     /// One row of pills that goes by on its own, slowly and without an end, and that a finger stops,
     /// moves and flicks (`Marquee`). It stands still with Reduce Motion, in Low Power Mode, while the
     /// phone runs hot and while the keyboard is up, and its clock stops when the page is not in front or the drawer is open. With VoiceOver it is a plain row, each pill
-    /// once. The two ends fade out over 32 points, glass included. The first row starts a little way
+    /// once. The two ends fade out over 32 points. The first row starts a little way
     /// along, so the two rows do not line up.
-    private func row(_ ideas: [HomeShortcut], at index: Int, speed: Double, start: CGFloat) -> some View {
+    private func row(_ ideas: [HomeShortcut], speed: Double, start: CGFloat) -> some View {
         Marquee(speed: speed, spacing: 8, start: start, edgeFade: 32, running: !reduceMotion && !DeviceStrain.shared.resting && !writing && !PerfSwitch.on(.pillsStill),
                 active: home && scenePhase == .active && !covered, loops: !voiceOver, stopped: busy) {
             ForEach(ideas) { idea in
-                ShortcutPill(idea: idea, row: index, locked: busy, pick: { pick(idea.prompt) },
+                ShortcutPill(idea: idea, locked: busy, pick: { pick(idea.prompt) },
                              hold: { frame in
                                  guard home, !busy else { return }
                                  holds += 1
@@ -561,8 +560,6 @@ private struct HeldShortcut: Identifiable {
 /// finger is on the screen is kept here, by each copy.
 private struct ShortcutPill: View {
     var idea: HomeShortcut
-    /// 0 for the top row, 1 for the bottom one.
-    var row: Int
     /// A menu or the Edit popup is open: the finger lifting after the long press is not a tap.
     var locked: Bool
     var pick: () -> Void
@@ -585,13 +582,11 @@ private struct ShortcutPill: View {
                 .lineLimit(1)
             }
             .padding(.leading, 12).padding(.trailing, 18).frame(minHeight: 48)
-            .contentShape(.capsule)
+            .contentShape(.rect)
         }
-        .pillButtonStyle(row: row)
+        .buttonStyle(PillButtonStyle())
         .background(ScreenPlace(probe: place))
-        // Under the glass: on the outside, the glass took the long press and the pill fired as a tap.
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in hold(place.frame) })
-        .livePillGlass()
         .accessibilityLabel(Text(verbatim: [idea.appName, idea.text].filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityHint(Text("Puts this in the message field"))
         // What the menu offers, for VoiceOver, which has no long press.
@@ -632,7 +627,7 @@ private struct ShortcutMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             item("Edit", symbol: "pencil", ink: Color(.label), action: edit)
                 .accessibilityIdentifier("shortcut.menu.edit")
-            item("Forget", symbol: "eye.slash", ink: Color(.systemRed), action: forget)
+            item("Forget", symbol: "eye.slash", ink: Tint.red, action: forget)
                 .accessibilityIdentifier("shortcut.menu.forget")
         }
         .padding(.vertical, 6)
@@ -653,77 +648,30 @@ private struct ShortcutMenu: View {
     }
 }
 
-/// The suggestion pills' surface. They go by over the home light, which is never still, so live glass
-/// on them sampled and refracted a changing picture every frame they moved. Here the surface is drawn
-/// as that glass looks over the light (a sheet of the light's own colour, a bright rim inside the edge) and it
-/// samples nothing, so a pill that only moves is not drawn again. A press lifts the pill a little, as
-/// the glass's own reaction to a touch did. Reduce Transparency makes the sheet opaque and Increase
-/// Contrast gives it a firmer edge.
-///
-/// Not yet the default: laid beside the live glass it shows (the glass bends the light at a pill's ends
-/// and, in dark mode, has a fine dark edge), so the owner chooses from the two side by side first. Until
-/// then the pills stay live glass. `drawnByDefault` turns the drawn surface on for every build;
-/// `-pokiPerf drawnPills` turns it on in a debug build, and `pillsNoGlass` draws no surface at all.
-enum PillLook {
-    static let drawnByDefault = false
-    static var drawn: Bool { (drawnByDefault || PerfSwitch.on(.drawnPills)) && !PerfSwitch.on(.pillsNoGlass) }
-    static var live: Bool { !drawn && !PerfSwitch.on(.pillsNoGlass) }
-}
-
-extension View {
-    @ViewBuilder fileprivate func pillButtonStyle(row: Int) -> some View {
-        if PillLook.drawn { buttonStyle(PillButtonStyle(row: row)) } else { buttonStyle(.plain) }
-    }
-
-    @ViewBuilder fileprivate func livePillGlass() -> some View {
-        if PillLook.live { glassSurface(in: Capsule(), interactive: true) } else { self }
-    }
-}
-
+/// The suggestion pills' surface. The pills go by all the time, so their surface samples nothing of
+/// what is under it: a sheet of the panel's colour inside a hairline, and a pill that only moves is not
+/// drawn again. Under a finger the sheet takes Synapse's cyan. Reduce Transparency makes the sheet
+/// opaque and Increase Contrast gives it a firmer edge.
 private struct PillButtonStyle: ButtonStyle {
-    /// 0 for the top row, 1 for the bottom one: they sit over different parts of the light.
-    var row: Int
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background { PillSheet(row: row, pressed: configuration.isPressed) }
-            .scaleEffect(configuration.isPressed ? PillSheet.pressScale : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.65), value: configuration.isPressed)
+            .background { PillSheet(pressed: configuration.isPressed) }
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// The numbers are read off the live glass over the home light in the simulator (iOS 27, the light
-/// held at one moment): the sheet as the colour and share that, laid over the light, gives the glass's
-/// colour inside the pill; a bright rim three pixels wide inside the edge; in light mode a darker line
-/// two pixels wide just outside it.
 private struct PillSheet: View {
-    var row: Int
     var pressed: Bool
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
 
-    static let pressScale: CGFloat = 1.04
-    /// Light: one sheet for both rows. Dark: the glass brightens the deeper blue under the bottom row more.
-    static let light = (sheet: Color(red: 221 / 255, green: 252 / 255, blue: 1), share: 0.55)
-    static let dark = [(sheet: Color(red: 57 / 255, green: 134 / 255, blue: 1), share: 0.32),
-                       (sheet: Color(red: 24 / 255, green: 109 / 255, blue: 1), share: 0.74)]
-    static let rim = (light: Color.white.opacity(0.75), dark: Color(red: 80 / 255, green: 170 / 255, blue: 1).opacity(0.55))
-    static let outline = Color.black.opacity(0.13)
+    static let shape = CutCorner.key
 
     var body: some View {
-        let dark = scheme == .dark, shape = Capsule()
-        let tone = dark ? Self.dark[min(max(row, 0), 1)] : Self.light
-        let share = min(1, tone.share + (pressed ? 0.15 : 0))
         ZStack {
-            if reduceTransparency {
-                shape.fill(Color(.secondarySystemBackground))
-            } else {
-                shape.fill(tone.sheet.opacity(share))
-            }
-            shape.strokeBorder(contrast == .increased ? Color(.separator) : dark ? Self.rim.dark : Self.rim.light, lineWidth: 1)
-            if !dark { shape.inset(by: -1 / 3).stroke(Self.outline, lineWidth: 2 / 3) }
+            Self.shape.fill(Tint.surfaceRaised.opacity(reduceTransparency ? 1 : 0.86))
+            if pressed { Self.shape.fill(Tint.accent.opacity(0.2)) }
+            Self.shape.strokeBorder(pressed || contrast == .increased ? Tint.accent.opacity(0.7) : Tint.line, lineWidth: 1)
         }
     }
 }
-

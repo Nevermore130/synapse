@@ -2,8 +2,8 @@ import SwiftUI
 import XCTest
 @testable import Synapse
 
-/// The home page greets in two lines under Synapse's picture: a hello for the time of day in ink, and
-/// "What should Synapse do?" in a grey under it.
+/// The home page greets in two lines under Synapse's picture: a hello for the time of day in the
+/// console's text colour, and "What should Synapse do?" in the dimmer one under it.
 @MainActor
 final class HomeGreetingTests: XCTestCase {
     private func at(_ hour: Int) -> Date {
@@ -35,25 +35,20 @@ final class HomeGreetingTests: XCTestCase {
         }
     }
 
-    /// Drawn as the home page draws it, in light and in dark: two lines of type with a gap between,
-    /// the first in ink and the second in the grey.
-    func testTheGreetingIsTwoLinesTheSecondInGrey() throws {
+    /// Drawn as the home page draws it: two lines of type with a gap between, the first in the
+    /// console's text colour and the second in the dimmer one.
+    func testTheGreetingIsTwoLinesTheSecondDimmer() throws {
         let previous = AppLocalization.shared.preference
         AppLocalization.shared.preference = "en"
         defer { AppLocalization.shared.preference = previous }
-        let schemes: [(ColorScheme, ink: UInt32, grey: UInt32)] = [(.light, 0x111110, 0x6F6F69), (.dark, 0xF4F4F1, 0x8D8D87)]
-        for (scheme, ink, grey) in schemes {
-            let renderer = ImageRenderer(content: HomeGreetingView(date: at(15))
-                .frame(width: 354)
-                .environment(\.colorScheme, scheme))
-            renderer.scale = 2
-            let pixels = try Pixels(XCTUnwrap(renderer.cgImage))
-            let lines = pixels.linesOfType()
-            XCTAssertEqual(lines.count, 2, "\(scheme): \(lines)")
-            guard lines.count == 2 else { continue }
-            XCTAssertEqual(pixels.solidColor(in: lines[0]), ink, "\(scheme), first line")
-            XCTAssertEqual(pixels.solidColor(in: lines[1]), grey, "\(scheme), second line")
-        }
+        let renderer = ImageRenderer(content: HomeGreetingView(date: at(15)).frame(width: 354))
+        renderer.scale = 2
+        let pixels = try Pixels(XCTUnwrap(renderer.cgImage))
+        let lines = pixels.linesOfType()
+        XCTAssertEqual(lines.count, 2, "\(lines)")
+        guard lines.count == 2 else { return }
+        XCTAssertEqual(pixels.solidColor(in: lines[0]), 0xE6F4F8, "first line")
+        XCTAssertEqual(pixels.solidColor(in: lines[1]), 0x8CA2AE, "second line")
     }
 }
 

@@ -2,7 +2,7 @@ import AVFoundation
 import PhotosUI
 import SwiftUI
 
-/// The chat is the app. Before your first message it is the home page: the fog-blue ground, Synapse's
+/// The chat is the app. Before your first message it is the home page: the console's ground lit from below, Synapse's
 /// picture at the top, one line of greeting and what you could ask. Your first message turns it into
 /// the conversation: the ground sinks away and your words rise out of the message field. The top bar
 /// stays where it is through all of it: the conversations on the left, Synapse in the middle, a new
@@ -49,7 +49,6 @@ struct ChatView: View {
     /// The page's height, for how far your first words rise.
     @State private var pageHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
 
     private var sampleScene: String? { UserDefaults.standard.string(forKey: "pokiChat") }
 
@@ -100,7 +99,7 @@ struct ChatView: View {
     /// What the core last saw of the screen, for the live task's card. A sample scene and the demo
     /// have no phone behind them: they show a drawn stand-in.
     private var shot: Image? {
-        if sampleScene != nil { return SampleShot.image(dark: scheme == .dark) }
+        if sampleScene != nil { return SampleShot.image }
         return model.lastShot.map { Image(uiImage: $0) }
     }
 
@@ -148,7 +147,7 @@ struct ChatView: View {
             .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 10)
             .frame(maxWidth: 720) }
         }
-        .background { HomeBackdrop(home: home, working: busy, frozen: bare) }
+        .background { ConsoleBackdrop(light: home ? .home : busy ? .working : .conversation) }
         .overlayPreferenceValue(PicturePlaceKey.self) { anchors in
             GeometryReader { proxy in
                 if !bare {
@@ -263,7 +262,7 @@ extension View {
     /// under it, as under the system's bars), an inset before it.
     @ViewBuilder func bottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
         if #available(iOS 26.0, *) {
-            safeAreaBar(edge: .bottom, spacing: 0) { GlassEffectContainer(spacing: 8) { bar() } }
+            safeAreaBar(edge: .bottom, spacing: 0) { bar() }
         } else {
             safeAreaInset(edge: .bottom, spacing: 0) { bar() }
         }
@@ -474,7 +473,7 @@ extension SetupIssueHint {
     }
 }
 
-/// One grey line and a blue direct link under the bubbles (ESP-174 board "C1 Chat setup hint").
+/// One grey line and a cyan direct link under the bubbles (ESP-174 board "C1 Chat setup hint").
 struct SetupHintLine: View {
     var hint: SetupIssueHint
     var openSetupStep: (SetupStep) -> Void
@@ -500,7 +499,7 @@ struct SetupHintLine: View {
             } label: {
                 Text(verbatim: hint.link)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Tint.blueText)
+                    .foregroundStyle(Tint.accent)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("chat.setupHintLink")
@@ -589,7 +588,7 @@ struct ChatTranscript<Footer: View>: View {
                 }
                 if canRetry {
                     Button("Try Again", systemImage: "arrow.clockwise", action: retry)
-                        .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small).tint(Color(.label))
+                        .buttonStyle(.bordered).buttonBorderShape(.roundedRectangle(radius: 4)).controlSize(.small).tint(Color(.label))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4).padding(.bottom, 6)
                 }
                 footer()
@@ -667,7 +666,7 @@ struct ChatTranscript<Footer: View>: View {
                 }
                 if !text.isEmpty { MessageBubble(direction: .outgoing, text: text, tail: last) }
                 if last, delivered {
-                    Text("Delivered").font(.caption2.weight(.medium)).foregroundStyle(Color(.secondaryLabel))
+                    Text("Delivered").font(.caption2.weight(.medium).monospaced()).foregroundStyle(Color(.secondaryLabel))
                         .padding(.horizontal, 4).padding(.bottom, 8)
                         .transition(.opacity)
                 }
@@ -823,10 +822,10 @@ private struct NewestButton: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color(.label))
                 .frame(width: 40, height: 40)
-                .contentShape(.circle)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .glassSurface(in: Circle(), interactive: true)
+        .consoleSurface(in: .key)
         .accessibilityLabel(Text("Newest Messages", tableName: "Chat"))
         .accessibilityIdentifier("chat.latest")
     }
@@ -850,7 +849,7 @@ enum ChatTime {
             day = date.formatted(.dateTime.month(.abbreviated).day().locale(AppLocalization.locale))
         }
         var bold = AttributedString(day)
-        bold.font = .caption.weight(.semibold)
+        bold.font = .caption.weight(.semibold).monospaced()
         return bold + AttributedString(" \(time)")
     }
 
@@ -883,7 +882,7 @@ struct TypingBubble: View {
             HStack(spacing: 6) {
                 ForEach(0..<3) { i in
                     let phase = TypingBubble.phase(t, i)
-                    Circle().fill(ChatColor.secondary.opacity(0.4 + 0.5 * phase)).frame(width: 8, height: 8).offset(y: -3 * phase)
+                    Circle().fill(Color(.secondaryLabel).opacity(0.4 + 0.5 * phase)).frame(width: 8, height: 8).offset(y: -3 * phase)
                 }
             }
             .padding(.vertical, 19).padding(.horizontal, 20)
@@ -926,7 +925,7 @@ struct StatusLine: View {
             .font(.footnote).foregroundStyle(Color(.secondaryLabel))
             .multilineTextAlignment(.leading)
             .padding(.vertical, card ? 8 : 2).padding(.horizontal, card ? 12 : 2)
-            .background { if card { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(.secondarySystemBackground)) } }
+            .background { if card { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Tint.surfaceRaised) } }
             Spacer(minLength: card ? .messageInsetPadding : 16)
         }
         .padding(.vertical, card ? 4 : 0)
@@ -951,7 +950,6 @@ private struct StepLine: View {
 // licence file). Changed: Synapse's picture at the board's 56 pt instead of 20, the 12 pt name with its
 // chevron, no video button, and a view of its own instead of a toolbar item.
 struct MessageListHeader: View {
-    var dark: Bool
     /// The model answering, under the name (the chat); nil on the voice page.
     var subtitle: String? = nil
     var title: String = "Synapse"
@@ -965,16 +963,16 @@ struct MessageListHeader: View {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(verbatim: title)
                         .font(.system(size: 12))
-                        .foregroundStyle(dark ? Color.white : Color(.label))
+                        .foregroundStyle(Color(.label))
                     Image(systemName: "chevron.right")
                         .resizable()
                         .scaledToFit()
                         .fontWeight(.semibold)
                         .frame(width: 5, height: 8)
-                        .foregroundStyle(dark ? Color.white.opacity(0.7) : ChatColor.secondary)
+                        .foregroundStyle(Color(.secondaryLabel))
                 }
                 if let subtitle, !subtitle.isEmpty {
-                    Text(verbatim: subtitle).font(.system(size: 11)).foregroundStyle(ChatColor.secondary).lineLimit(1)
+                    Text(verbatim: subtitle).font(.system(size: 11)).foregroundStyle(Color(.secondaryLabel)).lineLimit(1)
                 }
             }
             .padding(.top, 2).padding(.bottom, 8)
@@ -987,17 +985,11 @@ struct MessageListHeader: View {
         .overlay(alignment: .topLeading) {
             if let back, UserDefaults.standard.string(forKey: "pokiChat") == nil, UserDefaults.standard.string(forKey: "pokiVoiceSample") == nil {
                 Button(action: back) {
-                    Image(systemName: "chevron.left").font(.system(size: 20, weight: .semibold)).foregroundStyle(dark ? .white : Site.blue)
+                    Image(systemName: "chevron.left").font(.system(size: 20, weight: .semibold)).foregroundStyle(Tint.accent)
                         .frame(width: 44, height: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain).padding(.leading, 6)
                 .accessibilityLabel(Text("Sessions"))
-            }
-        }
-        .background {
-            if !dark {
-                Rectangle().fill(.bar).ignoresSafeArea(edges: .top)
-                    .overlay(alignment: .bottom) { Color(hex: 0xC6C6C8).opacity(0.75).frame(height: 0.75) }
             }
         }
     }
@@ -1067,7 +1059,7 @@ struct ApprovalNoteCard: View {
 
     private var tint: Color {
         switch note.state {
-        case .asking: note.byModel ? Tint.blueText : Tint.amberInk
+        case .asking: note.byModel ? Tint.accent : Tint.amberInk
         case .allowed: Tint.greenInk
         case .refused: Tint.redInk
         case .expired: Tint.amberInk
@@ -1108,7 +1100,7 @@ struct ApprovalNoteCard: View {
         }
         .padding(.vertical, 10).padding(.horizontal, 12)
         .frame(maxWidth: 300, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16, style: .continuous))
+        .background(Tint.surfaceRaised, in: .rect(cornerRadius: 16, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color(.separator), lineWidth: 0.5) }
         .accessibilityElement(children: .combine)
     }
@@ -1121,7 +1113,6 @@ enum RootPage: Hashable { case chat, voice }
 /// CHAT and VOICE under the page, like Photo and Video in Camera: the page's own word sits in the middle.
 struct ModeLabels: View {
     var page: RootPage
-    var dark: Bool
     var select: ((RootPage) -> Void)? = nil
 
     var body: some View {
@@ -1139,16 +1130,11 @@ struct ModeLabels: View {
 
     private func label(_ title: LocalizedStringKey, _ target: RootPage) -> some View {
         Button { select?(target) } label: {
-            Text(title).font(.system(size: 13, weight: .semibold)).tracking(13 * 0.06)
-                .foregroundStyle(color(target))
+            Text(title).font(.system(size: 12, weight: .semibold, design: .monospaced)).tracking(1.5)
+                .foregroundStyle(page == target ? Tint.accent : Color(.secondaryLabel))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(page == target ? .isSelected : [])
-    }
-
-    private func color(_ target: RootPage) -> Color {
-        if dark { return page == target ? .white : .white.opacity(0.55) }
-        return page == target ? Site.blue : ChatColor.secondary
     }
 }
 
@@ -1158,7 +1144,7 @@ struct ModeLabels: View {
 // iMessageClone/MessageList/View/Composer/ComposerInputView.swift, by Stefan Blos; no licence file in
 // the repository), with the plus button in front from exyte/Chat (commit f382a14,
 // Sources/ExyteChat/Views/InputView/InputView.swift, Copyright (c) 2019 exyte, MIT License). Now one
-// row on one sheet of glass (the owner's home of 2026-11-12, boards 定稿 04 and 06): the plus menu, the
+// row on one panel (the owner's home of 2026-11-12, boards 定稿 04 and 06): the plus menu, the
 // message, the microphone when Settings › Voice shows it, and one button that talks, sends or stops;
 // the photos and PDFs picked for the message stand over it.
 struct ComposerInputView: View {
@@ -1200,7 +1186,6 @@ struct ComposerInputView: View {
     @State private var fieldScroll = CapsuleScroll()
     /// A swipe down that started on a message scrolled away from its first line: it scrolls the message.
     @State private var swipeScrolls: Bool?
-    @Environment(\.colorScheme) private var scheme
 
     private var voice: VoiceModel { model.voice }
     private var hasText: Bool { !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -1219,8 +1204,7 @@ struct ComposerInputView: View {
                     withAnimation(.snappy) { attachments.removeAll { $0.id == item.id } }
                 }
             }
-            // One row on one glass sheet (ESP-376): plus, the message, and the one button that talks,
-            // sends or stops. The buttons inside are plain fills: no glass on glass.
+            // One row on one panel: plus, the message, and the one button that talks, sends or stops.
             HStack(alignment: .bottom, spacing: 10) {
                 if let talk = voice.talkState {
                     TalkBar(state: talk, since: talkStarted, muted: voice.muted, toggleMute: { voice.muted.toggle() },
@@ -1228,7 +1212,7 @@ struct ComposerInputView: View {
                             retry: { voice.dismissProblem(); openVoice() }, dismiss: voice.dismissProblem)
                         .transition(.blurReplace)
                 } else if needsKey {
-                    // In the field's own place and on its glass, as the talk's bar is: nothing floats
+                    // In the field's own place and on its panel, as the talk's bar is: nothing floats
                     // over the field or slides out from behind it.
                     VoiceKeyNotice(addKey: { needsKey = false; openVoiceKey() }, close: { needsKey = false })
                         .transition(.blurReplace)
@@ -1241,7 +1225,7 @@ struct ComposerInputView: View {
                     .overlay(alignment: .topLeading) {
                         if input.isEmpty {
                             Text(dictation.on ? "Listening…" : attachments.isEmpty ? "Message Synapse" : "Add a message")
-                                .foregroundStyle(Tint.homePlaceholder).lineLimit(1)
+                                .foregroundStyle(Color(.secondaryLabel)).lineLimit(1)
                                 .padding(.top, 6).allowsHitTesting(false).accessibilityHidden(true)
                         }
                     }
@@ -1256,7 +1240,7 @@ struct ComposerInputView: View {
             .contentShape(.rect)
             .onTapGesture { if voice.talkState == nil, !needsKey { focused = true } }
             .simultaneousGesture(swipe)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 32, style: .continuous), fallback: .bar)
+            .consoleSurface(in: .card)
             // Controls in a bar stop growing where the system's bars do; the message itself grows freely.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
@@ -1420,7 +1404,7 @@ struct ComposerInputView: View {
             Image(systemName: "plus")
                 .font(.title3.weight(.medium)).foregroundStyle(Color(.label))
                 .frame(width: 48, height: 48)
-                .background(Color(.label).opacity(scheme == .dark ? 0.16 : 0.12), in: .circle)
+                .background(Color(.label).opacity(0.12), in: .circle)
                 .contentShape(.circle)
         }
         // Photos first, as on the board, though the menu opens upward from the button.
@@ -1454,7 +1438,7 @@ struct ComposerInputView: View {
     }
 
     /// One button: talk when the field is empty, send when it has words, stop while a task runs. Synapse's
-    /// blue while it is yours to press for Synapse; ink while it stops a task, with the task's progress
+    /// cyan while it is yours to press for Synapse; pale while it stops a task, with the task's progress
     /// as a ring around it.
     private var mainButton: some View {
         Button {
@@ -1465,14 +1449,14 @@ struct ComposerInputView: View {
             Image(systemName: running ? "stop.fill" : canSend ? "arrow.up" : "waveform")
                 .font(.body.weight(.semibold))
                 .contentTransition(.symbolEffect(.replace))
-                .foregroundStyle(running ? Tint.onSolid : .white)
+                .foregroundStyle(running ? Tint.onSolid : Tint.onBright)
                 .frame(width: 48, height: 48)
-                .background(running ? Tint.solid : Tint.blue, in: .circle)
+                .background(running ? Tint.solid : Tint.accent, in: .circle)
                 .overlay {
                     if running {
                         // How far the task is; a short arc from the start, so it reads as a ring.
                         Circle().trim(from: 0, to: max(0.06, min(progress ?? 0.06, 1)))
-                            .stroke(Tint.blue, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .stroke(Tint.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90)).padding(1.5)
                             .animation(.easeInOut(duration: 0.4), value: progress)
                     }
@@ -1597,23 +1581,21 @@ final class FieldDictation {
 /// still hearing them), Synapse's answers, and its steps as grey lines.
 struct LiveVoiceTranscript: View {
     var voice: VoiceModel
-    @Environment(\.colorScheme) private var scheme
-    /// Words still being heard are lighter than words said. On the light page a bubble much lighter
-    /// than that all but disappears into the ground.
-    private var hearing: Double { scheme == .dark ? 0.6 : 0.85 }
+    /// Words still being heard are lighter than words said.
+    private static let hearing = 0.6
 
     var body: some View {
         if voice.isOn || !voice.lines.isEmpty {
             let lines = voice.lines
             VStack(spacing: 4) {
                 Label(voice.isOn ? LocalizedStringKey("Talk with Synapse") : LocalizedStringKey("Voice conversation"), systemImage: "waveform")
-                    .font(.system(size: 12, weight: .medium)).foregroundStyle(ChatColor.secondary)
+                    .font(.system(size: 12, weight: .medium)).foregroundStyle(Color(.secondaryLabel))
                     .padding(.top, 12).padding(.bottom, 4).frame(maxWidth: .infinity)
                 ForEach(Array(lines.enumerated()), id: \.element.id) { i, line in
                     let pending = i == lines.count - 1 && line.role == .you && voice.phase == .hearing
                     switch line.role {
                     case .you:
-                        MessageBubble(direction: .outgoing, text: line.text, tail: true).opacity(pending ? hearing : 1)
+                        MessageBubble(direction: .outgoing, text: line.text, tail: true).opacity(pending ? Self.hearing : 1)
                     case .poki:
                         MessageBubble(direction: .incoming, text: line.text, tail: true)
                     case .tool, .note:
@@ -1621,7 +1603,7 @@ struct LiveVoiceTranscript: View {
                     }
                 }
                 if voice.phase == .hearing, lines.last?.role != .you {
-                    MessageBubble(direction: .outgoing, text: AppLocalization.text(LocalizedStringResource("Listening…")), tail: true).opacity(hearing)
+                    MessageBubble(direction: .outgoing, text: AppLocalization.text(LocalizedStringResource("Listening…")), tail: true).opacity(Self.hearing)
                 }
             }
             .animation(PlanMotion.enter, value: voice.lines)

@@ -169,7 +169,7 @@ struct ActionLogView: View {
 
     var body: some View {
         let days = ActionLog.days(matching)
-        List {
+        ConsoleList {
             if !log.entries.isEmpty {
                 Section {
                     Picker("Show", selection: $show) {
@@ -274,7 +274,7 @@ struct ActionLogView: View {
         .overlay(alignment: .bottomTrailing) {
             Image(systemName: approval ? (ok ? "checkmark.shield.fill" : "xmark.shield.fill") : (ok ? "checkmark.circle.fill" : "xmark.circle.fill"))
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(ok ? Color.green : Color.red)
+                .foregroundStyle(ok ? Tint.green : Tint.red)
                 .background(Circle().fill(Color(.systemBackground)).padding(-1))
                 .offset(x: 3, y: 3)
         }
@@ -304,7 +304,7 @@ struct ActionLogView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ActivityWords.label(entry.text)).foregroundStyle(Color(.label)).lineLimit(2)
                 if let detail = entry.detail {
-                    Text(verbatim: detail).font(.footnote).foregroundStyle(entry.ok ? Color(.secondaryLabel) : Color.orange).lineLimit(2)
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(entry.ok ? Color(.secondaryLabel) : Tint.amber).lineLimit(2)
                 }
                 let context = [AppName.display(entry.app), entry.session.flatMap { SessionStore.shared.session($0)?.name }].compactMap { $0 }.joined(separator: ", ")
                 if !context.isEmpty {

@@ -163,7 +163,7 @@ struct AttachmentThumb: View {
             if pdf {
                 Text(verbatim: "PDF").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
                     .padding(.horizontal, 5).padding(.vertical, 2)
-                    .background(Color(.systemRed), in: .capsule)
+                    .background(Tint.red, in: .capsule)
                     .padding(6)
             }
         }

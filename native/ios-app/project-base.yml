@@ -51,8 +51,10 @@ targets:
         # follows the iPhone's language.
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans, zh-Hant]
-        # The status bar follows the system appearance: dark text in Light Mode, white in Dark Mode.
-        UIStatusBarStyle: UIStatusBarStyleDefault
+        # The console is dark only: every window, sheet and system control draws its dark look, and the
+        # status bar's text is white.
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
         # Display links may run at the display's full rate (120 a second on ProMotion iPhones): the
         # home page's suggestion rows move once a frame.
         CADisableMinimumFrameDurationOnPhone: true
@@ -64,9 +66,6 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
-        # Geist (SIL OFL 1.1, Shared/Fonts) for the Live Activity, in both bundles: the widget
-        # extension draws the island and falls back to SF Pro without its own copy.
-        UIAppFonts: [Geist-Regular.ttf, Geist-Medium.ttf, Geist-SemiBold.ttf, Geist-Bold.ttf, Geist-Black.ttf]
         # While Synapse is on, background location (with the blue location pill) keeps the app, and with it
         # the relay connection and the launcher, running; silent audio is the fallback. Synapse never reads
         # or sends the location itself.
@@ -162,7 +161,6 @@ targets:
         CFBundleLocalizations: [en, zh-Hans, zh-Hant]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        UIAppFonts: [Geist-Regular.ttf, Geist-Medium.ttf, Geist-SemiBold.ttf, Geist-Bold.ttf, Geist-Black.ttf]
     entitlements:
       path: SynapseWidgets/SynapseWidgets.entitlements
       properties:

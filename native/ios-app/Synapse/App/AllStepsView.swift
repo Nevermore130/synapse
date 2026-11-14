@@ -7,7 +7,7 @@ struct AllStepsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        List {
+        ConsoleList {
             if rows.isEmpty {
                 ContentUnavailableView("No Steps Yet", systemImage: "clock", description: Text("Steps from your agent appear here and on the Lock Screen."))
                     .listRowBackground(Color.clear)
@@ -66,11 +66,11 @@ private struct StepRow: View {
                     Spacer(minLength: 8)
                     Text(row.at, style: .time).font(.caption).monospacedDigit().foregroundStyle(Color(.secondaryLabel))
                 }
-                Text(row.detail).font(.footnote).foregroundStyle(row.failed ? Color.red : Color.secondary).lineLimit(2)
+                Text(row.detail).font(.footnote).foregroundStyle(row.failed ? Tint.red : Color.secondary).lineLimit(2)
             }
         } icon: {
             Image(systemName: row.failed ? "xmark.circle.fill" : Self.symbol(for: row.text))
-                .foregroundStyle(row.failed ? Color.red : Color.accentColor)
+                .foregroundStyle(row.failed ? Tint.red : Color.accentColor)
         }
     }
 

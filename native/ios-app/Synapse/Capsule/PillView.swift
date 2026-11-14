@@ -28,8 +28,8 @@ struct PillMetrics {
 
 /// An app's capsule: its icon in the Home Screen's shape and its name in the semibold of the home
 /// page's pills. The icon is the one on this iPhone, else the one Synapse carries, always in its light
-/// look. In the message field it sits on a faint ground of the text's colour; in your blue bubble,
-/// on a faint white one with a white name.
+/// look. In the message field it sits on a faint ground of the text's colour; in your bubble, on a
+/// faint cyan one.
 struct PillView: View {
     let data: PillTextAttachmentData
 
@@ -37,7 +37,6 @@ struct PillView: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: metrics.icon * 0.225, style: .continuous)
-        let ink = data.onAccent ? Color.white : Color(.label)
         HStack(spacing: metrics.gap) {
             Group {
                 if let icon = AppIconStore.shared.icon(data.app.id, dark: false) {
@@ -51,14 +50,14 @@ struct PillView: View {
             .overlay(shape.strokeBorder(Color.black.opacity(0.08), lineWidth: 0.5))
             Text(verbatim: data.label)
                 .font(Font(metrics.labelFont))
-                .foregroundStyle(ink)
+                .foregroundStyle(Color(.label))
                 .lineLimit(1)
         }
         .padding(.leading, metrics.leading)
         .padding(.trailing, metrics.trailing)
         .frame(height: metrics.height)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(data.onAccent ? Color.white.opacity(0.22) : Color(.label).opacity(0.08), in: .capsule)
+        .background(data.inBubble ? Tint.accent.opacity(0.18) : Color(.label).opacity(0.08), in: .capsule)
         .accessibilityLabel(Text(verbatim: data.label))
     }
 
@@ -66,7 +65,7 @@ struct PillView: View {
     /// one drawn once, so a bubble drawn again (a task's progress) does not draw its capsules again.
     @MainActor
     static func image(_ data: PillTextAttachmentData, scale: CGFloat, dark: Bool) -> UIImage? {
-        let key = "\(data.app.id)|\(data.label)|\(data.fontData.pointSize)|\(scale)|\(dark)|\(data.onAccent)"
+        let key = "\(data.app.id)|\(data.label)|\(data.fontData.pointSize)|\(scale)|\(dark)|\(data.inBubble)"
         if let drawn = drawn[key] { return drawn }
         let image = draw(data, scale: scale, dark: dark)
         if drawn.count > 200 { drawn.removeAll() }

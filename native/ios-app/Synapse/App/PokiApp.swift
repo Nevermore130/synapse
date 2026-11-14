@@ -23,11 +23,9 @@ struct PokiApp: App {
         // Whether this phone gets the first run: not when an earlier version was used here. Read before
         // anything this version writes, like the line above.
         FirstRun.decide()
-        // Page titles in Geist, the website's typeface (prominent text only).
-        if let large = Prominent.uiFont(.largeTitle, .bold), let inline = Prominent.uiFont(.headline, .semibold) {
-            UINavigationBar.appearance().largeTitleTextAttributes = [.font: large]
-            UINavigationBar.appearance().titleTextAttributes = [.font: inline]
-        }
+        // Page titles in the console's display face.
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: Prominent.uiFont(.largeTitle, .bold)]
+        UINavigationBar.appearance().titleTextAttributes = [.font: Prominent.uiFont(.headline, .semibold)]
         #if DEBUG && targetEnvironment(simulator)
         TestCredential.importIfGiven()
         #endif
@@ -43,9 +41,9 @@ struct PokiApp: App {
     var body: some Scene {
         WindowGroup {
             RootView().environment(model).environment(chat)
+                .tint(Tint.accent)
                 .environment(\.locale, AppLocalization.locale)
                 .environment(\.layoutDirection, AppLocalization.locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight)
-                .background(LanguageNavigationFonts())
                 .onChange(of: AppLocalization.shared.preference) { _, _ in
                     model.languageChanged()
                     chat.languageChanged()
@@ -79,7 +77,6 @@ struct RootView: View {
     @State private var welcoming = false
     /// A setup step a link opened while the first run is up: it opens there.
     @State private var welcomeLink: SetupStep?
-    @AppStorage(Appearance.key) private var appearance = Appearance.automatic.rawValue
     @Namespace private var profile
 
     enum HomeRoute: Hashable { case chat, session(String), voice, setup }
@@ -148,7 +145,7 @@ struct RootView: View {
         case .chat:
             chatPage(split: split)
         case .voice:
-            // The voice page keeps its own header and blue ground (not redrawn in ESP-340's first batch).
+            // The voice page keeps a header of its own.
             VoicePage(
                 back: split ? nil : { show(.chat) },
                 openDetails: {
@@ -158,7 +155,7 @@ struct RootView: View {
                 openModel: { openDetails([DetailsRoute.model]) },
                 select: { target in if target == .chat { show(.chat) } }
             )
-            .background(Site.blue.ignoresSafeArea())
+            .background(Tint.accent.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         case .session(let id):
             SessionView(id: id, back: { show(.chat) })
@@ -273,13 +270,6 @@ struct RootView: View {
         // A tap on the Live Activity opens the screen its state is about (ActivityFace.link): the chat,
         // the setup step, or the Activity Log for a problem; `synapse://voice` brings the chat to the front.
         .onOpenURL { url in open(link: url) }
-        // On the window, not the view: sheets and full-screen covers take it too, and Automatic hands back to iOS.
-        .onChange(of: appearance, initial: true) { _, value in
-            let style = (Appearance(rawValue: value) ?? .automatic).style
-            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-                for window in scene.windows { window.overrideUserInterfaceStyle = style }
-            }
-        }
         .onAppear(perform: openLaunchScreen)
         .task {
             #if DEBUG
@@ -417,8 +407,6 @@ struct RootView: View {
             openDetails([DetailsRoute.model])
         case "memory":
             openDetails([SettingsRoute.memory])
-        case "appearance":
-            openDetails([DetailsRoute.appearance])
         case "language":
             openDetails([DetailsRoute.language])
         case "voiceSettings":
