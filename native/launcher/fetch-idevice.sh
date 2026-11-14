@@ -30,4 +30,4 @@ git init -q "$dir"
 git -C "$dir" fetch -q --depth 1 https://github.com/jkcoxson/idevice.git "$revision"
 git -C "$dir" checkout -q --detach FETCH_HEAD
 for patch in "${patches[@]}"; do git -C "$dir" apply "$patch"; done
-echo "idevice $revision with Poki's patches is ready in $dir"
+echo "idevice $revision with Synapse's patches is ready in $dir"

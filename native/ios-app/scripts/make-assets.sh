@@ -18,7 +18,7 @@ bear() {
   echo '{"images":[{"filename":"bear@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$1/Bear.imageset/Contents.json"
 }
 
-APP="$HERE/Poki/Assets.xcassets"
+APP="$HERE/Synapse/Assets.xcassets"
 catalog "$APP"
 mkdir -p "$APP/AppIcon.appiconset"
 cp "$ICON" "$APP/AppIcon.appiconset/icon-1024.png"
@@ -30,9 +30,9 @@ bear "$APP"
 mkdir -p "$APP/PokiIcon.imageset"
 sips -Z 192 "$ICON" --out "$APP/PokiIcon.imageset/icon@3x.png" >/dev/null
 echo '{"images":[{"filename":"icon@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$APP/PokiIcon.imageset/Contents.json"
-# Provider logos (Poki/ProviderIcons, see its README) as vector template images.
+# Provider logos (Synapse/ProviderIcons, see its README) as vector template images.
 logos() {
-  for svg in "$HERE"/Poki/ProviderIcons/*.svg; do
+  for svg in "$HERE"/Synapse/ProviderIcons/*.svg; do
     name="Provider-$(basename "$svg" .svg)"
     mkdir -p "$1/$name.imageset"
     cp "$svg" "$1/$name.imageset/logo.svg"
@@ -40,20 +40,20 @@ logos() {
   done
 }
 logos "$APP"
-# Proxy apps' own App Store icons (Poki/ProxyIcons, see its README) beside their names in Setup.
-for png in "$HERE"/Poki/ProxyIcons/*.png; do
+# Proxy apps' own App Store icons (Synapse/ProxyIcons, see its README) beside their names in Setup.
+for png in "$HERE"/Synapse/ProxyIcons/*.png; do
   name="Proxy-$(basename "$png" .png)"
   mkdir -p "$APP/$name.imageset"
   cp "$png" "$APP/$name.imageset/icon@3x.png"
   echo '{"images":[{"filename":"icon@3x.png","idiom":"universal","scale":"3x"}],"info":{"version":1,"author":"poki"}}' > "$APP/$name.imageset/Contents.json"
 done
-# Apps' own App Store icons (Poki/AppIcons) are not in the catalogue: the build copies the PNGs into
+# Apps' own App Store icons (Synapse/AppIcons) are not in the catalogue: the build copies the PNGs into
 # the app and AppIconStore reads them there, so a stale catalogue cannot drop one.
 
-# The Live Activity's bears (Poki/ActivityBears, see its README), one per pose, for the app's preview
+# The Live Activity's bears (Synapse/ActivityBears, see its README), one per pose, for the app's preview
 # and the widget. In a catalogue, so the Live Activity's archive names them instead of carrying them.
 bears() {
-  for png in "$HERE"/Poki/ActivityBears/*.png; do
+  for png in "$HERE"/Synapse/ActivityBears/*.png; do
     name="$(basename "$png" .png)"
     mkdir -p "$1/$name.imageset"
     cp "$png" "$1/$name.imageset/bear@3x.png"
@@ -62,7 +62,7 @@ bears() {
 }
 bears "$APP"
 
-WIDGET="$HERE/PokiWidgets/Assets.xcassets"
+WIDGET="$HERE/SynapseWidgets/Assets.xcassets"
 catalog "$WIDGET"
 bear "$WIDGET"
 bears "$WIDGET"

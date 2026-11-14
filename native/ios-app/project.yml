@@ -1,34 +1,34 @@
 # Full build: the app supplies its own local developer connection.
 include: project-base.yml
-name: Poki
+name: Synapse
 packages:
   PokiLoopback:
     path: ../ios/PokiLoopback
 targets:
-  Poki:
+  Synapse:
     entitlements:
-      path: Poki/PokiLocal.entitlements
+      path: Synapse/SynapseLocal.entitlements
       properties:
         com.apple.developer.networking.networkextension: [packet-tunnel-provider]
     dependencies:
-      - target: PokiTunnel
-  PokiTunnel:
+      - target: SynapseTunnel
+  SynapseTunnel:
     type: app-extension
     platform: iOS
     sources:
-      - PokiTunnel
+      - SynapseTunnel
       - Shared/TunnelStopSignal.swift
     info:
-      path: PokiTunnel/Info.plist
+      path: SynapseTunnel/Info.plist
       properties:
-        CFBundleDisplayName: Poki Local Connection
+        CFBundleDisplayName: Synapse Local Connection
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
     entitlements:
-      path: PokiTunnel/PokiTunnel.entitlements
+      path: SynapseTunnel/SynapseTunnel.entitlements
       properties:
         com.apple.developer.networking.networkextension: [packet-tunnel-provider]
     dependencies:

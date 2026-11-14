@@ -2,9 +2,9 @@ import Foundation
 import XCTest
 @testable import PokiCore
 
-/// The phone as Poki's own process reaches it (LocalRunner's `serve`, standing in for PKInProcess).
+/// The phone as Synapse's own process reaches it (LocalRunner's `serve`, standing in for PKInProcess).
 /// testmanagerd takes one request at a time: in the system log of ESP-464, a snapshot of a chat app
-/// that did not answer for 38 s held testmanagerd for 37 s, and no other request of Poki's (a front-app
+/// that did not answer for 38 s held testmanagerd for 37 s, and no other request of Synapse's (a front-app
 /// lookup, a screenshot) was taken until it was through. An app that does not answer holds every
 /// request that asks it, and with it everything behind.
 final class Phone: @unchecked Sendable {
@@ -54,7 +54,7 @@ final class LocalRunnerTests: XCTestCase {
     }
 
     /// Seen on the phone (ESP-464): the chat app in front did not answer for 38 s, and the read that
-    /// asked it held Poki's one queue all that time. 19 s in, the watchdog took the session for wedged
+    /// asked it held Synapse's one queue all that time. 19 s in, the watchdog took the session for wedged
     /// and restarted it, which brought nothing back (the app still did not answer) and dropped the
     /// smaller tree limits the reads had come down to. A queue that is only waiting on an app is not
     /// restarted.
@@ -106,7 +106,7 @@ final class LocalRunnerTests: XCTestCase {
         XCTAssertEqual(phone.touches.value.count, 1, "once the app answers, a tap goes through: \(later.text)")
     }
 
-    /// On the phone, Poki's own process gives up on an app that does not answer before the request's
+    /// On the phone, Synapse's own process gives up on an app that does not answer before the request's
     /// caller does (the front-app lookup after 2 s, a snapshot after 6 s), so the request answers and
     /// nothing is held on the queue; that process still says what it waits on. Nothing that needs
     /// testmanagerd is sent meanwhile, at once and without a touch landing later; once it is through,
@@ -146,7 +146,7 @@ final class LocalRunnerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(host.restarts.value, 1, "a request held past the daemon's limit is a wedged runner")
     }
 
-    /// A runner that says it is still serving a request (Poki's own process says so in its status) is
+    /// A runner that says it is still serving a request (Synapse's own process says so in its status) is
     /// busy, not wedged: it is left to finish. A runner that answers nothing is restarted as before,
     /// and so is one whose request has run past any deadline.
     func testARunnerThatSaysItIsBusyIsNotRestartedAndOneThatAnswersNothingIs() async throws {

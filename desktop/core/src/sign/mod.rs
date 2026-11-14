@@ -1,7 +1,7 @@
-//! Re-signing Poki's IPA for a team.
+//! Re-signing Synapse's IPA for a team.
 //!
-//! 1. unpack the IPA; 2. give every bundle the team's ids (`nz.zheha.poki.<TEAM>`, extensions
-//! under it, the app group `group.nz.zheha.poki.<TEAM>`); 3. drop extensions whose entitlements
+//! 1. unpack the IPA; 2. give every bundle the team's ids (`com.jettzhang.synapse.<TEAM>`, extensions
+//! under it, the app group `group.com.jettzhang.synapse.<TEAM>`); 3. drop extensions whose entitlements
 //! a team profile cannot carry (the packet tunnel); 4. embed each bundle's profile and merge its
 //! entitlements by AltSign's rule; 5. sign everything with apple-codesign; 6. zip it back.
 pub mod entitlements;
@@ -54,8 +54,8 @@ pub fn team_bundle_id(released: &str, team: &str) -> String {
 
 pub fn team_app_group(team: &str) -> String { format!("{}.{}", crate::POKI_APP_GROUP, team) }
 
-/// Unpacks and rewrites ids. `requested` maps a bundle name (Poki, PokiWidgets) to its built
-/// entitlements when Poki-signing.zip is at hand.
+/// Unpacks and rewrites ids. `requested` maps a bundle name (Synapse, SynapseWidgets) to its built
+/// entitlements when Synapse-signing.zip is at hand.
 pub fn unpack(ipa: &Path, team: &str, requested: &std::collections::HashMap<String, plist::Dictionary>, reporter: &Reporter) -> Result<Unpacked> {
     let work = tempfile::Builder::new().prefix("poki-sign-").tempdir()?;
     reporter.part("sign", 0.05, Some("Unpacking".into()));
@@ -189,7 +189,7 @@ pub fn pack(unpacked: &Unpacked, out: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Packs an installed .app (Poki's own bundle on the iPhone) as an IPA, so a refresh re-signs
+/// Packs an installed .app (Synapse's own bundle on the iPhone) as an IPA, so a refresh re-signs
 /// exactly the build that is installed. Its old signatures and profiles are replaced by `sign`.
 pub fn package_app(app_dir: &Path, out: &Path) -> Result<()> {
     let name = app_dir.file_name().ok_or_else(|| Error::Sign("the app has no name".into()))?.to_string_lossy().to_string();
@@ -249,7 +249,7 @@ pub fn unzip(archive: &Path, into: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Reads the entitlements the app was built with from Poki-signing.zip (`<edition>/<Name>.entitlements`).
+/// Reads the entitlements the app was built with from Synapse-signing.zip (`<edition>/<Name>.entitlements`).
 pub fn requested_from_signing_zip(zip_path: &Path, edition: &str) -> Result<std::collections::HashMap<String, plist::Dictionary>> {
     let file = std::fs::File::open(zip_path)?;
     let mut zip = zip::ZipArchive::new(file).map_err(|e| Error::Sign(format!("signing zip: {e}")))?;
@@ -276,35 +276,35 @@ mod tests {
     use super::*;
     #[test]
     fn ids() {
-        assert_eq!(team_bundle_id("nz.zheha.poki", "ABC123"), "nz.zheha.poki.ABC123");
-        assert_eq!(team_bundle_id("nz.zheha.poki.widgets", "ABC123"), "nz.zheha.poki.ABC123.widgets");
-        assert_eq!(team_app_group("ABC123"), "group.nz.zheha.poki.ABC123");
+        assert_eq!(team_bundle_id("com.jettzhang.synapse", "ABC123"), "com.jettzhang.synapse.ABC123");
+        assert_eq!(team_bundle_id("com.jettzhang.synapse.widgets", "ABC123"), "com.jettzhang.synapse.ABC123.widgets");
+        assert_eq!(team_app_group("ABC123"), "group.com.jettzhang.synapse.ABC123");
         // Re-signing an installed copy keeps its ids.
-        assert_eq!(team_bundle_id("nz.zheha.poki.ABC123", "ABC123"), "nz.zheha.poki.ABC123");
-        assert_eq!(team_bundle_id("nz.zheha.poki.ABC123.widgets", "ABC123"), "nz.zheha.poki.ABC123.widgets");
+        assert_eq!(team_bundle_id("com.jettzhang.synapse.ABC123", "ABC123"), "com.jettzhang.synapse.ABC123");
+        assert_eq!(team_bundle_id("com.jettzhang.synapse.ABC123.widgets", "ABC123"), "com.jettzhang.synapse.ABC123.widgets");
     }
 
     /// An installed .app packs into an IPA that unpacks with the same ids for the same team.
     #[test]
     fn package_installed_app_round_trip() {
         let dir = tempfile::tempdir().unwrap();
-        let app = dir.path().join("Poki.app");
-        std::fs::create_dir_all(app.join("PlugIns/PokiWidgets.appex")).unwrap();
+        let app = dir.path().join("Synapse.app");
+        std::fs::create_dir_all(app.join("PlugIns/SynapseWidgets.appex")).unwrap();
         let mut info = plist::Dictionary::new();
-        info.insert("CFBundleIdentifier".into(), "nz.zheha.poki.ABC123".into());
-        info.insert("PokiAppGroup".into(), "group.nz.zheha.poki.ABC123".into());
+        info.insert("CFBundleIdentifier".into(), "com.jettzhang.synapse.ABC123".into());
+        info.insert("PokiAppGroup".into(), "group.com.jettzhang.synapse.ABC123".into());
         info.insert("CFBundleShortVersionString".into(), "0.2.8".into());
         info.insert("CFBundleVersion".into(), "110".into());
         plist::to_file_binary(app.join("Info.plist"), &info).unwrap();
         std::fs::write(app.join("embedded.mobileprovision"), b"old").unwrap();
         let mut w = plist::Dictionary::new();
-        w.insert("CFBundleIdentifier".into(), "nz.zheha.poki.ABC123.widgets".into());
-        plist::to_file_xml(app.join("PlugIns/PokiWidgets.appex/Info.plist"), &w).unwrap();
-        let ipa = dir.path().join("Poki.ipa");
+        w.insert("CFBundleIdentifier".into(), "com.jettzhang.synapse.ABC123.widgets".into());
+        plist::to_file_xml(app.join("PlugIns/SynapseWidgets.appex/Info.plist"), &w).unwrap();
+        let ipa = dir.path().join("Synapse.ipa");
         package_app(&app, &ipa).unwrap();
         let u = unpack(&ipa, "ABC123", &Default::default(), &crate::Reporter::silent()).unwrap();
         let ids: Vec<_> = u.bundles.iter().map(|b| b.new_id.as_str()).collect();
-        assert_eq!(ids, ["nz.zheha.poki.ABC123", "nz.zheha.poki.ABC123.widgets"]);
+        assert_eq!(ids, ["com.jettzhang.synapse.ABC123", "com.jettzhang.synapse.ABC123.widgets"]);
         assert_eq!(u.build, "110");
         assert!(!u.app_dir.join("embedded.mobileprovision").exists());
     }
@@ -314,30 +314,30 @@ mod tests {
     #[test]
     fn unpack_rewrites_and_drops_tunnel() {
         let dir = tempfile::tempdir().unwrap();
-        let app = dir.path().join("Payload/Poki.app");
-        std::fs::create_dir_all(app.join("PlugIns/PokiWidgets.appex")).unwrap();
-        std::fs::create_dir_all(app.join("PlugIns/PokiTunnel.appex")).unwrap();
+        let app = dir.path().join("Payload/Synapse.app");
+        std::fs::create_dir_all(app.join("PlugIns/SynapseWidgets.appex")).unwrap();
+        std::fs::create_dir_all(app.join("PlugIns/SynapseTunnel.appex")).unwrap();
         let mut info = plist::Dictionary::new();
-        info.insert("CFBundleIdentifier".into(), "nz.zheha.poki".into());
-        info.insert("PokiAppGroup".into(), "group.nz.zheha.poki".into());
+        info.insert("CFBundleIdentifier".into(), "com.jettzhang.synapse".into());
+        info.insert("PokiAppGroup".into(), "group.com.jettzhang.synapse".into());
         info.insert("CFBundleShortVersionString".into(), "0.2.7".into());
         info.insert("CFBundleVersion".into(), "70".into());
-        info.insert("BGTaskSchedulerPermittedIdentifiers".into(), plist::Value::Array(vec!["nz.zheha.poki.run.*".into(), "nz.zheha.pokiother".into()]));
+        info.insert("BGTaskSchedulerPermittedIdentifiers".into(), plist::Value::Array(vec!["com.jettzhang.synapse.run.*".into(), "com.jettzhang.synapseother".into()]));
         plist::to_file_binary(app.join("Info.plist"), &info).unwrap();
-        std::fs::write(app.join("Poki"), b"binary").unwrap();
+        std::fs::write(app.join("Synapse"), b"binary").unwrap();
         let mut w = plist::Dictionary::new();
-        w.insert("CFBundleIdentifier".into(), "nz.zheha.poki.widgets".into());
-        w.insert("PokiAppGroup".into(), "group.nz.zheha.poki".into());
+        w.insert("CFBundleIdentifier".into(), "com.jettzhang.synapse.widgets".into());
+        w.insert("PokiAppGroup".into(), "group.com.jettzhang.synapse".into());
         let mut ext = plist::Dictionary::new();
         ext.insert("NSExtensionPointIdentifier".into(), "com.apple.widgetkit-extension".into());
         w.insert("NSExtension".into(), plist::Value::Dictionary(ext.clone()));
-        plist::to_file_xml(app.join("PlugIns/PokiWidgets.appex/Info.plist"), &w).unwrap();
+        plist::to_file_xml(app.join("PlugIns/SynapseWidgets.appex/Info.plist"), &w).unwrap();
         let mut t = w.clone();
-        t.insert("CFBundleIdentifier".into(), "nz.zheha.poki.tunnel".into());
+        t.insert("CFBundleIdentifier".into(), "com.jettzhang.synapse.tunnel".into());
         ext.insert("NSExtensionPointIdentifier".into(), "com.apple.networkextension.packet-tunnel".into());
         t.insert("NSExtension".into(), plist::Value::Dictionary(ext));
-        plist::to_file_xml(app.join("PlugIns/PokiTunnel.appex/Info.plist"), &t).unwrap();
-        let ipa = dir.path().join("Poki.ipa");
+        plist::to_file_xml(app.join("PlugIns/SynapseTunnel.appex/Info.plist"), &t).unwrap();
+        let ipa = dir.path().join("Synapse.ipa");
         {
             let f = std::fs::File::create(&ipa).unwrap();
             let mut z = zip::ZipWriter::new(f);
@@ -353,23 +353,23 @@ mod tests {
             z.finish().unwrap();
         }
         let u = unpack(&ipa, "TEAM1", &Default::default(), &Reporter::silent()).unwrap();
-        assert_eq!(u.dropped_extensions, vec!["PokiTunnel.appex"]);
+        assert_eq!(u.dropped_extensions, vec!["SynapseTunnel.appex"]);
         assert_eq!(u.bundles.len(), 2);
-        assert_eq!(u.bundles[0].new_id, "nz.zheha.poki.TEAM1");
-        assert_eq!(u.bundles[1].new_id, "nz.zheha.poki.TEAM1.widgets");
-        assert_eq!(u.bundles[1].rel, "PlugIns/PokiWidgets.appex");
+        assert_eq!(u.bundles[0].new_id, "com.jettzhang.synapse.TEAM1");
+        assert_eq!(u.bundles[1].new_id, "com.jettzhang.synapse.TEAM1.widgets");
+        assert_eq!(u.bundles[1].rel, "PlugIns/SynapseWidgets.appex");
         assert_eq!(u.version, "0.2.7");
         let info = read_info(&u.app_dir).unwrap();
-        assert_eq!(info.get("PokiAppGroup").unwrap().as_string(), Some("group.nz.zheha.poki.TEAM1"));
+        assert_eq!(info.get("PokiAppGroup").unwrap().as_string(), Some("group.com.jettzhang.synapse.TEAM1"));
         let ids: Vec<_> = info.get("BGTaskSchedulerPermittedIdentifiers").unwrap().as_array().unwrap().iter().filter_map(|v| v.as_string()).collect();
-        assert_eq!(ids, vec!["nz.zheha.poki.TEAM1.run.*", "nz.zheha.pokiother"]);
-        assert_eq!(u.bundles[0].requested.get("com.apple.security.application-groups").unwrap().as_array().unwrap()[0].as_string(), Some("group.nz.zheha.poki.TEAM1"));
+        assert_eq!(ids, vec!["com.jettzhang.synapse.TEAM1.run.*", "com.jettzhang.synapseother"]);
+        assert_eq!(u.bundles[0].requested.get("com.apple.security.application-groups").unwrap().as_array().unwrap()[0].as_string(), Some("group.com.jettzhang.synapse.TEAM1"));
         let out = dir.path().join("out.ipa");
         pack(&u, &out).unwrap();
         let z = zip::ZipArchive::new(std::fs::File::open(&out).unwrap()).unwrap();
         let names: Vec<_> = z.file_names().collect();
-        assert!(names.contains(&"Payload/Poki.app/Info.plist"));
-        assert!(!names.iter().any(|n| n.contains("PokiTunnel")));
+        assert!(names.contains(&"Payload/Synapse.app/Info.plist"));
+        assert!(!names.iter().any(|n| n.contains("SynapseTunnel")));
     }
 }
 
@@ -393,7 +393,7 @@ pub fn selftest(ipa: &Path, signing_zip: Option<&Path>, out: &Path, team: &str) 
         ents.insert("com.apple.security.application-groups".into(), plist::Value::Array(vec![unpacked.app_group.clone().into()]));
         profiles.push((
             b.new_id.clone(),
-            profile::Profile { uuid: "00000000-0000-0000-0000-000000000000".into(), name: "Poki Setup Self-Test".into(), team_id: team.into(), app_id: format!("{team}.{}", b.new_id), entitlements: ents, expires_at: 0, raw: b"selftest-profile".to_vec() },
+            profile::Profile { uuid: "00000000-0000-0000-0000-000000000000".into(), name: "Synapse Setup Self-Test".into(), team_id: team.into(), app_id: format!("{team}.{}", b.new_id), entitlements: ents, expires_at: 0, raw: b"selftest-profile".to_vec() },
         ));
     }
     let mut notes = sign(&unpacked, &identity, &profiles, &reporter)?;

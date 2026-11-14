@@ -1,5 +1,5 @@
 //! A support bundle: this app's logs, the phones it knows, the app and OS versions, and the
-//! phone's Poki logs when it is connected. Apple IDs are masked, tokens and secrets left out.
+//! phone's Synapse logs when it is connected. Apple IDs are masked, tokens and secrets left out.
 use crate::{Result, paths};
 use std::io::Write;
 

@@ -1,4 +1,4 @@
-//! The phones this computer set up, and when each needs Poki signed again. A free team's
+//! The phones this computer set up, and when each needs Synapse signed again. A free team's
 //! profile lasts 7 days; a paid team's a year. Renewal is due with 2 days left.
 use crate::{Result, paths};
 use serde::{Deserialize, Serialize};
@@ -86,8 +86,8 @@ mod tests {
             team_id: "T".into(),
             team_name: "T".into(),
             team_is_free: true,
-            bundle_id: "nz.zheha.poki.T".into(),
-            app_group: "group.nz.zheha.poki.T".into(),
+            bundle_id: "com.jettzhang.synapse.T".into(),
+            app_group: "group.com.jettzhang.synapse.T".into(),
             version: "0.2.7".into(),
             build: "70".into(),
             release_tag: "ios-v0.2.7".into(),

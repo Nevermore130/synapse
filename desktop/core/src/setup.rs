@@ -1,5 +1,5 @@
 //! The whole setup, step by step, and the pieces the shell calls on their own: sign in, pick a
-//! team, sign Poki for it, install it, hand the pairing file over, remember the phone.
+//! team, sign Synapse for it, install it, hand the pairing file over, remember the phone.
 use crate::apple::anisette::{Provider, Source};
 use crate::apple::gsa::{self, AppToken, Outcome as SignInOutcome, Pending};
 use crate::apple::portal::{FEATURE_APP_GROUPS, Portal, Team};
@@ -94,7 +94,7 @@ impl Signer {
                         self.account.session = Some(s);
                         t
                     }
-                    SignInOutcome::NeedsCode(_) => return Err(Error::NeedsPerson("Apple wants a new verification code. Open Poki Setup and sign in again.".into())),
+                    SignInOutcome::NeedsCode(_) => return Err(Error::NeedsPerson("Apple wants a new verification code. Open Synapse Setup and sign in again.".into())),
                 }
             }
             Err(e) => return Err(e),
@@ -167,14 +167,14 @@ pub struct SignedBuild {
     pub profile_expires_at: i64,
     pub profiles: Vec<Vec<u8>>,
     pub notes: Vec<String>,
-    /// The key and certificate Poki was signed with, handed to Poki so it can re-sign itself.
+    /// The key and certificate Synapse was signed with, handed to Synapse so it can re-sign itself.
     pub identity: identity::Identity,
 }
 
-/// Where Poki looks for the signing identity Poki Setup hands over (inside its container).
+/// Where Synapse looks for the signing identity Synapse Setup hands over (inside its container).
 pub const SIGNING_IDENTITY_PATH: &str = "Documents/PokiSetup/signing-identity.json";
 
-/// `poki.signing-identity/1`: what Poki needs to renew its own signature on the phone.
+/// `poki.signing-identity/1`: what Synapse needs to renew its own signature on the phone.
 pub fn signing_identity_json(ident: &identity::Identity, apple_id: &str) -> Result<Vec<u8>> {
     use base64::Engine;
     use rsa::pkcs8::{DecodePrivateKey, EncodePrivateKey};
@@ -191,7 +191,7 @@ pub fn signing_identity_json(ident: &identity::Identity, apple_id: &str) -> Resu
     }))?)
 }
 
-/// Writes the signing identity into Poki's container. Failing is not fatal: Poki then needs the
+/// Writes the signing identity into Synapse's container. Failing is not fatal: Synapse then needs the
 /// computer for renewals, as before.
 #[cfg(feature = "device")]
 async fn hand_signing_identity(phone: &device::Phone, built: &SignedBuild, apple_id: &str, reporter: &Reporter) {
@@ -201,14 +201,14 @@ async fn hand_signing_identity(phone: &device::Phone, built: &SignedBuild, apple
     }
     .await;
     match res {
-        Ok(()) => reporter.note("pairing_file", "Gave Poki its signing identity, so it can renew itself"),
-        Err(e) => reporter.note("pairing_file", format!("Could not give Poki its signing identity ({e}); renewals stay on this computer.")),
+        Ok(()) => reporter.note("pairing_file", "Gave Synapse its signing identity, so it can renew itself"),
+        Err(e) => reporter.note("pairing_file", format!("Could not give Synapse its signing identity ({e}); renewals stay on this computer.")),
     }
 }
 
 /// Signs an IPA for a team: device, identity, App IDs, group, profiles, signature.
 pub async fn sign_for_team(signer: &mut Signer, team: &Team, phone: Option<(&str, &str)>, ipa: &Path, signing_zip: Option<&Path>, out: &Path, reporter: &Reporter) -> Result<SignedBuild> {
-    reporter.step("sign", &format!("Signing Poki for {}", team.name));
+    reporter.step("sign", &format!("Signing Synapse for {}", team.name));
     let token = signer.token().await?;
     let session = signer.account.session.clone().unwrap();
     let mut portal = Portal::new(&session, &token, signer.client.anisette())?;
@@ -226,13 +226,13 @@ pub async fn sign_for_team(signer: &mut Signer, team: &Team, phone: Option<(&str
 }
 
 async fn sign_prepared(portal: &mut Portal<'_>, team: &Team, unpacked: sign::Unpacked, ident: identity::Identity, out: &Path, reporter: &Reporter, preserve_group: bool) -> Result<SignedBuild> {
-    let group = portal.ensure_app_group(&team.team_id, &unpacked.app_group, "Poki").await?;
+    let group = portal.ensure_app_group(&team.team_id, &unpacked.app_group, "Synapse").await?;
     let mut profiles = vec![];
     let mut raw_profiles = vec![];
     let mut expires = i64::MAX;
     for (i, b) in unpacked.bundles.iter().enumerate() {
         reporter.part("sign", 0.1 + 0.3 * (i as f64 / unpacked.bundles.len() as f64), Some(format!("App ID and profile for {}", b.name)));
-        let name = if b.rel.is_empty() { "Poki".to_string() } else { format!("Poki {}", b.name.trim_start_matches("Poki")) };
+        let name = if b.rel.is_empty() { "Synapse".to_string() } else { format!("Synapse {}", b.name.trim_start_matches("Synapse")) };
         let app_id = portal.ensure_app_id(&team.team_id, &b.new_id, &name).await?;
         portal.enable_feature(&team.team_id, &app_id, FEATURE_APP_GROUPS).await?;
         portal.assign_app_group(&team.team_id, &app_id, &group).await?;
@@ -242,7 +242,7 @@ async fn sign_prepared(portal: &mut Portal<'_>, team: &Team, unpacked: sign::Unp
             let merged = sign::entitlements::merge(&b.requested, &parsed.entitlements);
             let groups = merged.get("com.apple.security.application-groups").and_then(|v| v.as_array());
             if !groups.is_some_and(|groups| groups.iter().any(|v| v.as_string() == Some(unpacked.app_group.as_str()))) {
-                return Err(Error::UpdateCheck("The signing profile cannot preserve the installed app group; keep Poki installed and use the original signing setup."));
+                return Err(Error::UpdateCheck("The signing profile cannot preserve the installed app group; keep Synapse installed and use the original signing setup."));
             }
         }
         expires = expires.min(parsed.expires_at);
@@ -252,10 +252,10 @@ async fn sign_prepared(portal: &mut Portal<'_>, team: &Team, unpacked: sign::Unp
     let notes = sign::sign(&unpacked, &ident, &profiles, reporter)?;
     reporter.part("sign", 0.9, Some("Packing".into()));
     sign::pack(&unpacked, out)?;
-    reporter.done("sign", Some(format!("Poki {} ({}) signed for {}", unpacked.version, unpacked.build, team.name)));
+    reporter.done("sign", Some(format!("Synapse {} ({}) signed for {}", unpacked.version, unpacked.build, team.name)));
     let mut all_notes = notes;
     for d in &unpacked.dropped_extensions {
-        all_notes.push(format!("{d} left out: a team profile cannot carry the packet-tunnel entitlement, so Poki uses your proxy app's loopback instead."));
+        all_notes.push(format!("{d} left out: a team profile cannot carry the packet-tunnel entitlement, so Synapse uses your proxy app's loopback instead."));
     }
     Ok(SignedBuild { ipa: out.to_path_buf(), bundle_id: unpacked.bundles[0].new_id.clone(), app_group: unpacked.app_group.clone(), version: unpacked.version.clone(), build: unpacked.build.clone(), profile_expires_at: expires, profiles: raw_profiles, notes: all_notes, identity: ident })
 }
@@ -270,7 +270,7 @@ pub struct Options {
     pub wait: Option<Duration>,
     /// Also serve the pairing file on the LAN for the phone's QR (for later, Wi-Fi-only use).
     pub hand_off: bool,
-    /// Pre-seed the developer disk image into Poki's container.
+    /// Pre-seed the developer disk image into Synapse's container.
     pub seed_ddi: bool,
 }
 
@@ -316,15 +316,15 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
     reporter.step("pair", "Pairing with the iPhone");
     let lockdown_record = device::pairing::pair(&phone, reporter, wait).await?;
     if let Err(e) = device::pairing::enable_network(&phone).await {
-        reporter.note("pair", format!("Could not let the iPhone use this pairing over the network ({e}); Poki may need to pair on the phone."));
+        reporter.note("pair", format!("Could not let the iPhone use this pairing over the network ({e}); Synapse may need to pair on the phone."));
     }
     let facts = device::info::read(&phone).await?;
-    // iOS 26.4 and later only accept an RPPairing record over the loopback Poki uses.
+    // iOS 26.4 and later only accept an RPPairing record over the loopback Synapse uses.
     let needs_remote = device::pairing::needs_remote_record(&facts.ios);
     let record = match device::pairing::pair_remote(&phone, reporter, wait).await {
         Ok(r) => Some(r),
         Err(e) if needs_remote => {
-            reporter.note("pair", format!("Remote pairing did not finish ({e}). Poki can pair on the iPhone instead."));
+            reporter.note("pair", format!("Remote pairing did not finish ({e}). Synapse can pair on the iPhone instead."));
             None
         }
         Err(e) => {
@@ -347,10 +347,10 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
     let team = signer.team().await?;
     reporter.done("account", Some(format!("{} ({})", team.name, if team.is_free { "free, 7-day signing" } else { "paid" })));
 
-    reporter.step("release", "Getting Poki");
+    reporter.step("release", "Getting Synapse");
     let (ipa, signing_zip, tag) = match &opts.ipa {
         Some(p) => {
-            let beside = p.with_file_name("Poki-signing.zip");
+            let beside = p.with_file_name("Synapse-signing.zip");
             let zipp = opts.signing_zip.clone().or_else(|| beside.is_file().then_some(beside));
             (p.clone(), zipp, format!("local:{}", p.file_name().unwrap_or_default().to_string_lossy()))
         }
@@ -362,7 +362,7 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
     };
     reporter.done("release", Some(tag.clone()));
 
-    let out = crate::paths::cache_dir()?.join(format!("Poki-{}-{}.ipa", team.team_id, phone.udid));
+    let out = crate::paths::cache_dir()?.join(format!("Synapse-{}-{}.ipa", team.team_id, phone.udid));
     let built = sign_for_team(signer, &team, Some((&phone.udid, &facts.name)), &ipa, signing_zip.as_deref(), &out, reporter).await?;
 
     reporter.step("install", "Installing");
@@ -371,10 +371,10 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
     let upgrade = existing.iter().any(|a| a.bundle_id == built.bundle_id);
     device::install::install_ipa(&phone, &built.ipa, upgrade, reporter).await?;
 
-    reporter.step("pairing_file", "Giving Poki its pairing file");
+    reporter.step("pairing_file", "Giving Synapse its pairing file");
     let mut handed = false;
     match &record {
-        None => reporter.done("pairing_file", Some("Poki pairs on the iPhone itself".into())),
+        None => reporter.done("pairing_file", Some("Synapse pairs on the iPhone itself".into())),
         Some(record) => {
             // Right after an install the phone sometimes drops the first container connection; try again.
             let mut placed = device::container::place_pairing_file(&phone, &built.bundle_id, record).await;
@@ -386,13 +386,13 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
             match placed {
                 Ok(true) => {
                     handed = true;
-                    reporter.done("pairing_file", Some("placed in Poki's container".into()));
+                    reporter.done("pairing_file", Some("placed in Synapse's container".into()));
                 }
                 Ok(false) => {
                     handed = true;
-                    reporter.done("pairing_file", Some("Poki already has its own pairing; kept it".into()));
+                    reporter.done("pairing_file", Some("Synapse already has its own pairing; kept it".into()));
                 }
-                Err(e) => reporter.note("pairing_file", format!("Could not write into Poki's container ({e}); the QR hand-off below does it instead.")),
+                Err(e) => reporter.note("pairing_file", format!("Could not write into Synapse's container ({e}); the QR hand-off below does it instead.")),
             }
         }
     }
@@ -400,7 +400,7 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
     hand_signing_identity(&phone, &built, &apple_id, reporter).await;
     if opts.seed_ddi {
         if let Err(e) = device::ddi::seed_container(&phone, &built.bundle_id, reporter).await {
-            reporter.note("pairing_file", format!("Developer disk image not pre-seeded ({e}); Poki downloads it itself."));
+            reporter.note("pairing_file", format!("Developer disk image not pre-seeded ({e}); Synapse downloads it itself."));
         }
     }
     let handoff = if let (true, Some(record)) = (opts.hand_off || !handed, &record) {
@@ -432,12 +432,12 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
         pairing_handed_off: handed,
     };
     keeper::put(rec.clone())?;
-    reporter.done("all", Some(format!("Poki {} is on {}", built.version, facts.name)));
+    reporter.done("all", Some(format!("Synapse {} is on {}", built.version, facts.name)));
     Ok(Done { record: rec, handoff, notes: built.notes })
 }
 
 #[cfg(feature = "device")]
-/// Signs Poki again for a phone this computer set up and reinstalls it (an upgrade keeps data).
+/// Signs Synapse again for a phone this computer set up and reinstalls it (an upgrade keeps data).
 pub async fn renew(signer: &mut Signer, udid: &str, reporter: &Reporter) -> Result<keeper::Record> {
     let rec = keeper::get(udid)?.ok_or_else(|| Error::msg("This computer did not set up that iPhone."))?;
     let result: Result<keeper::Record> = async {
@@ -450,7 +450,7 @@ pub async fn renew(signer: &mut Signer, udid: &str, reporter: &Reporter) -> Resu
         let team = teams.into_iter().find(|t| t.team_id == rec.team_id).ok_or_else(|| Error::msg(format!("The Apple ID signed in is not on team {} any more.", rec.team_name)))?;
         let rel = release::latest().await?;
         let (ipa, zipp) = release::fetch(&rel, reporter).await?;
-        let out = crate::paths::cache_dir()?.join(format!("Poki-{}-{}.ipa", team.team_id, udid));
+        let out = crate::paths::cache_dir()?.join(format!("Synapse-{}-{}.ipa", team.team_id, udid));
         let built = sign_for_team(signer, &team, Some((udid, &facts.name)), &ipa, zipp.as_deref(), &out, reporter).await?;
         device::install::install_profiles(&phone, &built.profiles, reporter).await?;
         device::install::install_ipa(&phone, &built.ipa, true, reporter).await?;

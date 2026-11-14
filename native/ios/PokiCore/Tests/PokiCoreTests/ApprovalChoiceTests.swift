@@ -8,7 +8,7 @@ import XCTest
 /// 0.3.0 had kept one 0.3.1 ignored. An update must not ask less than either, and a value that cannot be
 /// read asks the most.
 final class ApprovalChoiceTests: XCTestCase {
-    /// How a message, a call or a password is asked about in Poki's own chat, least first: not at all,
+    /// How a message, a call or a password is asked about in Synapse's own chat, least first: not at all,
     /// by the model at a sensitivity (its index, least asking first; a model's no going to the owner's
     /// card before one the agent asks about in words), or on the owner's card every time.
     enum Asking: Comparable { case nothing, model(Int), owner }

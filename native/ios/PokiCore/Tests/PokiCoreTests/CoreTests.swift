@@ -38,10 +38,10 @@ final class LoopbackWaitTests: XCTestCase {
     func testTheBuiltInConnectionSendsTheOwnerBackToPokiNotToAProxyApp() {
         XCTAssertEqual(
             RunnerState.waitingForLoopback(since: "14:02:11", tunnelWithoutAnswer: false, connection: .builtIn),
-            .starting("waiting for the loopback since 14:02:11: Poki's local connection is off, or another VPN app replaced it. The owner opens Poki and taps Enable local connection in Setup, or turns Poki's VPN back on in iOS Settings > VPN; the runner starts again by itself within seconds of that. Nothing on the phone changes meanwhile"))
+            .starting("waiting for the loopback since 14:02:11: Synapse's local connection is off, or another VPN app replaced it. The owner opens Synapse and taps Enable local connection in Setup, or turns Synapse's VPN back on in iOS Settings > VPN; the runner starts again by itself within seconds of that. Nothing on the phone changes meanwhile"))
         XCTAssertEqual(
             RunnerState.waitingForLoopback(since: nil, tunnelWithoutAnswer: true, connection: .builtIn),
-            .starting("waiting for the loopback: Poki's local connection is on, but this iPhone's developer services do not answer at 10.7.0.1. The owner opens Poki and taps Enable local connection in Setup, or turns Poki's VPN back on in iOS Settings > VPN; the runner starts again by itself within seconds of that. Nothing on the phone changes meanwhile"))
+            .starting("waiting for the loopback: Synapse's local connection is on, but this iPhone's developer services do not answer at 10.7.0.1. The owner opens Synapse and taps Enable local connection in Setup, or turns Synapse's VPN back on in iOS Settings > VPN; the runner starts again by itself within seconds of that. Nothing on the phone changes meanwhile"))
     }
 
     func testAProxyAppKeepsItsOwnInstructions() {
@@ -85,11 +85,11 @@ final class ToolTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(started), 3)
         XCTAssertGreaterThanOrEqual(host.restarts.value, 1)
         // A failed runner is answered at once, with its fix, and nothing is sent.
-        host.state.value = .failed("Poki Runner is not installed", fix: "Install it")
+        host.state.value = .failed("Synapse Runner is not installed", fix: "Install it")
         let count = wda.sent.count
         let quick = Date()
         let next = await core.call("do", ["actions": [["tap": [10, 10]]]])
-        XCTAssertTrue(next.text.contains("runner: failed: Poki Runner is not installed. Fix on the phone: Install it"), next.text)
+        XCTAssertTrue(next.text.contains("runner: failed: Synapse Runner is not installed. Fix on the phone: Install it"), next.text)
         XCTAssertLessThan(Date().timeIntervalSince(quick), 0.5)
         XCTAssertEqual(wda.sent.count, count)
     }
@@ -532,7 +532,7 @@ final class ApprovalTests: XCTestCase {
         return (result.text.contains("approval_required"), inputs() - before, result.text, reason)
     }
 
-    /// The way of asking counts from the next step, not from the next time Poki opens. Poki started
+    /// The way of asking counts from the next step, not from the next time Synapse opens. Synapse started
     /// with Never Ask; the owner turns asking on while it runs, and the next message sent, password
     /// typed and call placed waits for the owner and sends nothing.
     func testAskingTurnedOnWhilePokiRunsHoldsTheNextSendPasswordAndCall() async {
@@ -557,7 +557,7 @@ final class ApprovalTests: XCTestCase {
         }
     }
 
-    /// The other way: Poki started asking, and the owner turns asking off while it runs. The next
+    /// The other way: Synapse started asking, and the owner turns asking off while it runs. The next
     /// message goes ahead with no request; a payment, a deletion and input in Wallet still wait.
     func testAskingTurnedOffWhilePokiRunsLetsTheNextSendGoAndStillHoldsPaymentsDeletionsAndWallet() async {
         let steps = [
@@ -613,7 +613,7 @@ final class ApprovalTests: XCTestCase {
         XCTAssertEqual(settings, .clear)
     }
 
-    /// The approval card is in Poki: a voice "tap Allow" with Poki in front taps nothing, and the request
+    /// The approval card is in Synapse: a voice "tap Allow" with Synapse in front taps nothing, and the request
     /// it would have granted stays for the owner.
     func testAVoiceTapInPokiCannotApproveThePendingRequest() async throws {
         let (core, _, _) = makeCore()
@@ -622,7 +622,7 @@ final class ApprovalTests: XCTestCase {
         XCTAssertTrue(asked, "the Send tap asks the owner")
         let pending = try XCTUnwrap(core.pendingApproval)
 
-        let allow = await core.clearTap(on: "Allow", inApp: "nz.zheha.poki", named: "Poki", waiting: 1)
+        let allow = await core.clearTap(on: "Allow", inApp: "com.jettzhang.synapse", named: "Synapse", waiting: 1)
         XCTAssertFalse(allow.mayTap, "\(allow)")
         XCTAssertEqual(core.pendingApproval?.id, pending.id, "the owner still decides the Send tap")
 
@@ -672,11 +672,11 @@ final class ApprovalTests: XCTestCase {
         XCTAssertTrue(wda.bodies("POST /wda/tap").isEmpty)
     }
 
-    /// The relay agent's `do` never taps in Poki either.
+    /// The relay agent's `do` never taps in Synapse either.
     func testDoTapsNothingInPoki() async {
         let wda = FakeWDA()
-        wda.source([("Button", "Allow"), ("Button", "Deny")], app: "Poki")
-        wda.set("GET /wda/activeAppInfo") { _ in (200, ["value": ["bundleId": "nz.zheha.poki", "name": "Poki"]]) }
+        wda.source([("Button", "Allow"), ("Button", "Deny")], app: "Synapse")
+        wda.set("GET /wda/activeAppInfo") { _ in (200, ["value": ["bundleId": "com.jettzhang.synapse", "name": "Synapse"]]) }
         let (core, _, _) = makeCore(wda)
         _ = await core.call("look", [:])
         let result = await core.call("do", ["actions": [["tap": 1]]])
@@ -942,7 +942,7 @@ final class MCPTests: XCTestCase {
         let signals = LockedBox<[SessionSignal]>([])
         core.onSession { signal in signals.update { $0.append(signal) } }
         let seen = LockedBox<String?>(nil)
-        core.setHostTools([HostTool(name: "ask_poki", description: "Hand a task to Poki.", schemaJSON: #"{"type":"object","properties":{"task":{"type":"string"}},"required":["task"]}"#) { [core] arguments, session, _ in
+        core.setHostTools([HostTool(name: "ask_synapse", description: "Hand a task to Synapse.", schemaJSON: #"{"type":"object","properties":{"task":{"type":"string"}},"required":["task"]}"#) { [core] arguments, session, _ in
             seen.value = session
             let inner = await core.callTool("look", arguments: "{}")
             return PokiCore.ToolAnswer(text: "done: \(arguments) · inner \(inner.isError ? "failed" : "ok")", jpeg: nil, isError: false)
@@ -951,9 +951,9 @@ final class MCPTests: XCTestCase {
         let session = try XCTUnwrap(initialized.headers["mcp-session-id"])
         XCTAssertEqual(signals.value, [.started(id: session, client: "claude-ai", version: "1.2")])
         let list = try JSON.parse(await post(core, ["jsonrpc": "2.0", "id": 2, "method": "tools/list"], session: session).body)
-        XCTAssertEqual(list["result"]?["tools"]?.array?.compactMap { $0["name"]?.string }, ["look", "do", "routines", "status", "ask_poki"])
+        XCTAssertEqual(list["result"]?["tools"]?.array?.compactMap { $0["name"]?.string }, ["look", "do", "routines", "status", "ask_synapse"])
         XCTAssertEqual(list["result"]?["tools"]?[4]?["inputSchema"]?["required"]?[0], "task")
-        let call = try JSON.parse(await post(core, ["jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": ["name": "ask_poki", "arguments": ["task": "read the time"]]], session: session).body)
+        let call = try JSON.parse(await post(core, ["jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": ["name": "ask_synapse", "arguments": ["task": "read the time"]]], session: session).body)
         let text = call["result"]?["content"]?[0]?["text"]?.string ?? ""
         XCTAssertTrue(text.contains("read the time") && text.contains("inner ok"), text)
         XCTAssertEqual(seen.value, session)
@@ -1155,7 +1155,7 @@ final class DDITests: XCTestCase {
     }
 }
 
-/// ESP-176: the owner asks in one app (Grok Bot, or Poki's own chat), Poki works in others, and when
+/// ESP-176: the owner asks in one app (Grok Bot, or Synapse's own chat), Synapse works in others, and when
 /// the task ends the phone is back where the owner asked, showing the reply.
 final class ReturnToOriginTests: XCTestCase {
     /// The app in front as WDA reports it, moved by launch, activate and Home like on the phone.
@@ -1170,7 +1170,7 @@ final class ReturnToOriginTests: XCTestCase {
     }
 
     func testFinishGoesBackToTheAppTheTaskBeganIn() async {
-        for (origin, startsWithLook) in [("ai.x.grok", true), ("ai.x.grok", false), ("nz.zheha.poki", true), ("com.apple.springboard", true)] {
+        for (origin, startsWithLook) in [("ai.x.grok", true), ("ai.x.grok", false), ("com.jettzhang.synapse", true), ("com.apple.springboard", true)] {
             let (core, wda, _) = makeCore()
             let front = phone(wda, front: origin)
             if startsWithLook { _ = await core.call("look", [:]) }
@@ -1295,17 +1295,17 @@ final class ReturnToOriginTests: XCTestCase {
 /// ESP-221: WeChat came to the front, but its element tree could not be read (on the phone, in-process:
 /// "Error getting main window kAXError"). The runner still says which app is in front, so that app is
 /// the one in front: the launch answer names it, and a tap in it is sent. Before, the failed read kept
-/// Poki as the app in front, the launch was read again six times as "not in front yet", and every tap
-/// was refused as a tap inside Poki, so the voice model kept saying WeChat was still opening.
+/// Synapse as the app in front, the launch was read again six times as "not in front yet", and every tap
+/// was refused as a tap inside Synapse, so the voice model kept saying WeChat was still opening.
 final class UnreadableTreeTests: XCTestCase {
     func testAnAppWhoseTreeCannotBeReadIsStillTheAppInFront() async {
         let (core, wda, _) = makeCore()
-        let front = LockedBox("nz.zheha.poki")
+        let front = LockedBox("com.jettzhang.synapse")
         wda.set("GET /wda/activeAppInfo") { _ in (200, ["value": ["bundleId": .string(front.value), "name": ""]]) }
         for key in ["POST /wda/apps/activate", "POST /wda/apps/launch"] {
             wda.set(key) { body in front.value = body?["bundleId"]?.string ?? front.value; return (200, ["value": .null]) }
         }
-        let poki: JSON = ["type": "XCUIElementTypeApplication", "label": "Poki", "rect": ["x": 0, "y": 0, "width": 390, "height": 844],
+        let poki: JSON = ["type": "XCUIElementTypeApplication", "label": "Synapse", "rect": ["x": 0, "y": 0, "width": 390, "height": 844],
                           "children": [["type": "XCUIElementTypeButton", "label": "Talk", "rect": ["x": 16, "y": 700, "width": 358, "height": 44]]]]
         wda.set("GET /source") { _ in
             front.value == "com.tencent.xin"
@@ -1326,14 +1326,14 @@ final class UnreadableTreeTests: XCTestCase {
 }
 
 /// ESP-229: on the phone, WeChat's tree failed with "Error getting main window kAXErrorServerNotFound"
-/// for half an hour (no accessibility server in its process), while Settings and Poki read fine; the
+/// for half an hour (no accessibility server in its process), while Settings and Synapse read fine; the
 /// same WeChat process read fine later. A call that opened the app and then finds no accessibility
 /// server in it opens the app once more from a fresh start and reads again; a look, which opened
 /// nothing, never ends an app.
 final class AccessibilityServerMissingTests: XCTestCase {
     func testAnAppOpenedWithoutAnAccessibilityServerIsOpenedAgainFreshAndRead() async {
         let (core, wda, _) = makeCore()
-        let front = LockedBox("nz.zheha.poki")
+        let front = LockedBox("com.jettzhang.synapse")
         let restarted = LockedBox(false)
         wda.set("GET /wda/activeAppInfo") { _ in (200, ["value": ["bundleId": .string(front.value), "name": ""]]) }
         for key in ["POST /wda/apps/activate", "POST /wda/apps/launch"] {
@@ -1341,7 +1341,7 @@ final class AccessibilityServerMissingTests: XCTestCase {
         }
         wda.set("POST /wda/apps/terminate") { _ in restarted.value = true; front.value = "com.apple.springboard"; return (200, ["value": .null]) }
         let rect: JSON = ["x": 0, "y": 0, "width": 390, "height": 844]
-        let poki: JSON = ["type": "XCUIElementTypeApplication", "label": "Poki", "rect": rect,
+        let poki: JSON = ["type": "XCUIElementTypeApplication", "label": "Synapse", "rect": rect,
                           "children": [["type": "XCUIElementTypeButton", "label": "Talk", "rect": ["x": 16, "y": 700, "width": 358, "height": 44]]]]
         let wechat: JSON = ["type": "XCUIElementTypeApplication", "label": "WeChat", "rect": rect,
                             "children": [["type": "XCUIElementTypeButton", "label": "Chats", "rect": ["x": 16, "y": 790, "width": 80, "height": 44]]]]

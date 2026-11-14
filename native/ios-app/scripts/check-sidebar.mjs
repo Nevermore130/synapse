@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// check-sidebar.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Poki on a simulator through Poki MCP and
-// checks that the conversation drawer holds only Poki's name, the day headings, the conversations, New Conversation
+// check-sidebar.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP and
+// checks that the conversation drawer holds only Synapse's name, the day headings, the conversations, New Conversation
 // and Settings, and that switching, renaming and deleting (from the long-press menu) and starting a conversation
 // still work from it.
 import assert from 'node:assert/strict';
@@ -27,7 +27,7 @@ const row = (list, name) => list.find(e => e.type === 'Button' && !e.identifier 
 const tap = e => { call('tap', centre(e)); pause(1200); };
 
 function launch() {
-  call('launch_app', { bundle_id: 'nz.zheha.poki', arguments: ['-pokiSessions', 'sample', '-pokiChat', 'empty',
+  call('launch_app', { bundle_id: 'com.jettzhang.synapse', arguments: ['-pokiSessions', 'sample', '-pokiChat', 'empty',
     '-approvals.mode.v2', 'off', '-AppleLanguages', '(en)', '-AppleLocale', 'en_US'] });
   pause(2500);
 }
@@ -48,14 +48,14 @@ try {
   const drawer = openDrawer();
   call('save_screenshot', { path: join(directory, 'drawer.png'), overwrite: true });
   evidence.drawer = drawer.map(e => ({ type: e.type, identifier: e.identifier ?? null, label: e.label ?? null }));
-  const furniture = new Set(['Poki', 'Today', 'Yesterday', 'Earlier', 'Close Conversations']);
+  const furniture = new Set(['Synapse', 'Today', 'Yesterday', 'Earlier', 'Close Conversations']);
   const extra = drawer.filter(e => e.type !== 'Application' && e.identifier !== 'threads.newChat' && e.identifier !== 'threads.settings'
     && !furniture.has(e.label ?? '') && !(e.type === 'Button' && !e.identifier) && !(e.type === 'Group' && !e.label));
   assert.deepEqual(extra.map(e => `${e.type}: ${e.identifier ?? e.label}`), [], 'The drawer must list only conversations');
   assert(row(drawer, 'Codex') && row(drawer, 'What iOS version is this?'), 'The drawer must list the saved conversations');
 
   // In the drawer a sideways drag closes it, so Rename and Delete are in the long-press menu.
-  const live = row(drawer, 'Claude → Poki');
+  const live = row(drawer, 'Claude → Synapse');
   call('long_press', { ...centre(live), duration: 1 });
   pause(1000);
   const liveActions = elements();

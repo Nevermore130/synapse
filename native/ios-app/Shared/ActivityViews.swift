@@ -7,7 +7,7 @@
 // MIT License, Copyright (c) 2026 Henry Yuan. Interpolated text, the phase spring and margins kept
 // concentric with the island's corners are from leepokai/Codync (commit 848070d,
 // apps/ios/Widgets/CodyncWidgets.swift), Copyright 2026 Po Kai Lee, Apache License 2.0. The layout,
-// the bear that rises from the bottom edge, the two-line compact island and the colours are Poki's
+// the bear that rises from the bottom edge, the two-line compact island and the colours are Synapse's
 // own: ESP-344's final design (定稿规格, drawn at 402 by 874 points). The design draws to the island's
 // edge; iOS does not (see `ActivityMetrics.islandClip`), so what stood on the edge stands on the
 // system's line instead. Run as a real Live Activity on the iOS 27 simulator; not yet on a phone.
@@ -107,7 +107,7 @@ extension ActivityFace.Bottom {
 
 extension ActivityFace {
     /// Where the outside agent's badge goes (ESP-344 定稿规格, section 14): after the app's name while
-    /// Poki works; after the reason while it waits for an answer on the island (on the card the reason
+    /// Synapse works; after the reason while it waits for an answer on the island (on the card the reason
     /// may take two lines, so there it stays left of the countdown); beside the small value otherwise.
     enum BadgePlace { case afterPlace, afterReason, besideValue }
     func badgePlace(_ surface: ActivitySurface) -> BadgePlace {
@@ -275,7 +275,7 @@ struct IslandBottom: View {
         }
         .frame(height: height)
         .frame(maxWidth: .infinity)
-        // A talk with Poki is on: the brand band along the island's lower edge, under the words.
+        // A talk with Synapse is on: the brand band along the island's lower edge, under the words.
         .background(alignment: .bottom) {
             if face.talkGlow, !dimmed { TalkGlow().transition(.opacity) }
         }
@@ -565,7 +565,7 @@ private struct Kicker: View {
 private struct Title: View {
     var face: ActivityFace
     var palette: ActivityPalette
-    /// The Lock Screen's short cards say Poki's state in large type.
+    /// The Lock Screen's short cards say Synapse's state in large type.
     var large = false
     private let theme = ActivityTheme.current
     var body: some View {
@@ -577,7 +577,7 @@ private struct Title: View {
                 .contentTransition(.numericText())
         } else {
             // 19 points semibold for a step and a finished run, 20 bold for a question or a thing to do,
-            // 24 bold for Poki's state on a short Lock Screen card.
+            // 24 bold for Synapse's state on a short Lock Screen card.
             let stepLike = face.size == .working || face.size == .low
             Text(face.content)
                 .font(large ? theme.status : stepLike ? theme.step : theme.title).tracking(theme.titleTracking)
@@ -660,7 +660,7 @@ private struct StateSymbol: View {
     }
 }
 
-/// What sits at the bottom of a card: Stop, the approval's buttons, Done, Open Poki, or the setup
+/// What sits at the bottom of a card: Stop, the approval's buttons, Done, Open Synapse, or the setup
 /// steps. On the expanded island a run's Stop is the round button beside the words instead.
 private struct Control: View {
     var face: ActivityFace
@@ -696,7 +696,7 @@ private struct Control: View {
                 .transition(.activityRow)
         case .openPoki:
             Link(destination: face.link) {
-                Text(String(activity: "Open Poki"))
+                Text(String(activity: "Open Synapse"))
                     .font(theme.button)
                     .foregroundStyle(palette.text)
                     .frame(maxWidth: .infinity, minHeight: ActivityMetrics.button, maxHeight: ActivityMetrics.button)
@@ -903,7 +903,7 @@ struct StopButton: View {
     }
 }
 
-/// End during a talk with Poki: ends the talk and closes the microphone; a task Poki is on goes on.
+/// End during a talk with Synapse: ends the talk and closes the microphone; a task Synapse is on goes on.
 /// Beside the island's Stop, a circle with the microphone struck through; elsewhere a white capsule
 /// that says End, drawn as Stop is. Ending a talk here is pull request #250's interaction.
 struct EndTalkButton: View {

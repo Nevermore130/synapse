@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-drawer-drag.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Poki on a simulator through Poki MCP with
+// check-drawer-drag.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP with
 // real touches and checks the conversation drawer's gestures: a short drag from the leading edge that is let go
 // early falls back closed; a full drag opens it; a conversation picked from it opens with its messages and
 // closes the drawer; a drag back on the uncovered strip closes it again.
@@ -35,7 +35,7 @@ const open = list => Boolean(byId(list, 'threads.newChat'));
 
 const evidence = {};
 try {
-  call('launch_app', { bundle_id: 'nz.zheha.poki', arguments: ['-pokiSessions', 'sample', '-pokiChat', 'empty',
+  call('launch_app', { bundle_id: 'com.jettzhang.synapse', arguments: ['-pokiSessions', 'sample', '-pokiChat', 'empty',
     '-approvals.mode.v2', 'off', '-AppleLanguages', '(en)', '-AppleLocale', 'en_US'] });
   const home = until('Home must offer the conversations button', list => Boolean(byId(list, 'chat.threads')));
   const { width, height } = home.find(e => e.type === 'Application').frame;

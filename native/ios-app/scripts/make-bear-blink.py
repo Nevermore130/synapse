@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """make-bear-blink.py: makes the blinking bear's pictures from the bear's own cutouts (ESP-468).
 
-For every face with open eyes, it finds the two dark pupils in Poki/Bear/PokiBearCutSmall-<face>.png
+For every face with open eyes, it finds the two dark pupils in Synapse/Bear/PokiBearCutSmall-<face>.png
 and the white eye round each, fills both eyes with the face's own colour from around them
 (PokiBearLids-<face>.png), and prints where the eyes are, as the Swift table `BearEyes.table` in
-Poki/Bear/BlinkingFace.swift. The face draws the filled picture and lays each whole eye, white and
+Synapse/Bear/BlinkingFace.swift. The face draws the filled picture and lays each whole eye, white and
 pupil, back over it from the original, so the eye can be squeezed shut for a blink without leaving
 its white behind. Run it again when the cutouts change; it needs Pillow, NumPy and SciPy.
 """
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-BEAR = Path(__file__).resolve().parent.parent / "Poki" / "Bear"
+BEAR = Path(__file__).resolve().parent.parent / "Synapse" / "Bear"
 FACES = ["hello", "ready", "thinking", "on-your-phone", "checking", "needs-you",
          "tripped", "cant-reach", "listening", "speaking"]
 # A pupil is a dark blob of at least this many pixels; the smile is smaller.

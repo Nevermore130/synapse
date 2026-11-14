@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A scripted OpenAI-compatible model for the on-device agent's end-to-end check (ios-agent-chat.yml).
 
-Poki's chat is pointed at http://127.0.0.1:8765/v1 as a custom endpoint. Each conversation follows the
+Synapse's chat is pointed at http://127.0.0.1:8765/v1 as a custom endpoint. Each conversation follows the
 same script, by how many tool results it already carries:
 
   0  report_plan   1  do (open Settings)   2  look   3  finish_task   4+  a plain answer

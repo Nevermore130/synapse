@@ -37,11 +37,11 @@ pub fn parse(url: &str) -> Result<Parts> {
     }
     let segs: Vec<&str> = u.path_segments().map(|s| s.collect()).unwrap_or_default();
     if segs.len() != 4 || segs[0] != "v1" || segs[3] != "mcp" {
-        return Err(Error::msg("A connector link looks like https://<relay>/v1/<label>/<secret>/mcp. Copy it from Poki's Connect tab."));
+        return Err(Error::msg("A connector link looks like https://<relay>/v1/<label>/<secret>/mcp. Copy it from Synapse's Connect tab."));
     }
     let label = segs[1];
     if label.len() != 52 || !label.chars().all(|c| matches!(c, 'a'..='z' | '2'..='7')) {
-        return Err(Error::msg("The label in that link is not one Poki makes (52 lowercase base32 characters)."));
+        return Err(Error::msg("The label in that link is not one Synapse makes (52 lowercase base32 characters)."));
     }
     Ok(Parts { origin: u.origin().ascii_serialization(), label: label.into(), secret: segs[2].into() })
 }
@@ -109,7 +109,7 @@ pub async fn check(url: &str) -> Result<Check> {
     // Register a client.
     let reg = http
         .post(format!("{base}/register"))
-        .json(&serde_json::json!({ "client_name": "Poki Setup check", "redirect_uris": ["http://127.0.0.1/poki-setup"], "token_endpoint_auth_method": "none", "grant_types": ["authorization_code"], "response_types": ["code"] }))
+        .json(&serde_json::json!({ "client_name": "Synapse Setup check", "redirect_uris": ["http://127.0.0.1/poki-setup"], "token_endpoint_auth_method": "none", "grant_types": ["authorization_code"], "response_types": ["code"] }))
         .send()
         .await?;
     if !reg.status().is_success() {
@@ -139,11 +139,11 @@ pub async fn check(url: &str) -> Result<Check> {
                 Some(c) => c,
                 None => {
                     let err = u.as_ref().and_then(|u| u.query_pairs().find(|(k, _)| k == "error").map(|(_, v)| v.to_string())).unwrap_or_default();
-                    return Ok(fail(true, true, if err == "access_denied" { "The phone is online but does not know this link any more. It was revoked in Poki, or the link is from another phone.".into() } else { format!("Authorization failed: {err}") }));
+                    return Ok(fail(true, true, if err == "access_denied" { "The phone is online but does not know this link any more. It was revoked in Synapse, or the link is from another phone.".into() } else { format!("Authorization failed: {err}") }));
                 }
             }
         }
-        503 => return Ok(fail(true, false, "The relay is up, but the phone is not connected to it. Open Poki on the iPhone and check Connect.".into())),
+        503 => return Ok(fail(true, false, "The relay is up, but the phone is not connected to it. Open Synapse on the iPhone and check Connect.".into())),
         s => return Ok(fail(true, false, format!("Authorization answered HTTP {s}."))),
     };
     let tok = http
@@ -161,7 +161,7 @@ pub async fn check(url: &str) -> Result<Check> {
         .bearer_auth(&access)
         .header("Accept", "application/json, text/event-stream")
         .header("MCP-Protocol-Version", "2025-06-18")
-        .json(&serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "Poki Setup", "version": crate::VERSION } } }))
+        .json(&serde_json::json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "Synapse Setup", "version": crate::VERSION } } }))
         .send()
         .await?;
     let session = init.headers().get("mcp-session-id").and_then(|v| v.to_str().ok()).map(|s| s.to_string());
@@ -204,8 +204,8 @@ pub fn snippets(url: &str) -> Vec<(String, String)> {
     vec![
         ("Claude.ai".into(), "Settings → Connectors → Add custom connector → paste the link → Connect. The phone approves it silently; it has to be online.".into()),
         ("Claude Code".into(), format!("claude mcp add --transport http poki \"{url}\"")),
-        ("Claude Desktop (claude_desktop_config.json)".into(), serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "poki": { "type": "http", "url": url } } })).unwrap_or_default()),
-        ("Cursor (.cursor/mcp.json)".into(), serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "poki": { "url": url } } })).unwrap_or_default()),
+        ("Claude Desktop (claude_desktop_config.json)".into(), serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "synapse": { "type": "http", "url": url } } })).unwrap_or_default()),
+        ("Cursor (.cursor/mcp.json)".into(), serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "synapse": { "url": url } } })).unwrap_or_default()),
         ("ChatGPT".into(), "Settings → Connectors → Advanced → Developer mode → Create → paste the link as the MCP server URL, authentication OAuth.".into()),
         ("curl".into(), format!("curl -sS -X POST \"{url}\" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \\\n  -H \"Authorization: Bearer $TOKEN\" -d '{{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}}'")),
     ]

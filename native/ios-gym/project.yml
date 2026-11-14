@@ -1,10 +1,10 @@
-# Poki Gym: a small app for the iOS Simulator with one screen per hard case for UI automation
+# Synapse Gym: a small app for the iOS Simulator with one screen per hard case for UI automation
 # (animation that never idles, alerts, the paste prompt, long lists, sheets, late focus, dense and
 # duplicated trees, a web view, a navigation stack). Opened with pokigym://<scenario>. Built by
 # .github/workflows/ios-gym.yml for the simulator; the ios-core simulator job installs it.
 name: PokiGym
 options:
-  bundleIdPrefix: nz.zheha.poki
+  bundleIdPrefix: com.jettzhang.synapse
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -21,15 +21,15 @@ targets:
     sources: [Gym]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: nz.zheha.poki.gym
+        PRODUCT_BUNDLE_IDENTIFIER: com.jettzhang.synapse.gym
     info:
       path: Gym/Info.plist
       properties:
-        CFBundleDisplayName: Poki Gym
+        CFBundleDisplayName: Synapse Gym
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         CFBundleURLTypes:
-          - CFBundleURLName: nz.zheha.poki.gym
+          - CFBundleURLName: com.jettzhang.synapse.gym
             CFBundleURLSchemes: [pokigym]

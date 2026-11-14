@@ -54,7 +54,7 @@ pub struct PhoneState {
     pub ios: Option<String>,
     pub paired: bool,
     pub developer_mode: Option<bool>,
-    /// Poki as this computer installed it, if it did.
+    /// Synapse as this computer installed it, if it did.
     pub poki: Option<PokiState>,
 }
 
@@ -68,14 +68,14 @@ pub struct PokiState {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Next {
-    /// Poki is installed, signed and nothing is waiting.
+    /// Synapse is installed, signed and nothing is waiting.
     pub ready: bool,
     pub poki_setup: String,
     pub channel: String,
     pub signed_in: bool,
     pub account: Option<String>,
     pub phones: Vec<PhoneState>,
-    /// A newer Poki Setup on the channel, when there is one.
+    /// A newer Synapse Setup on the channel, when there is one.
     pub update: Option<String>,
     /// What is left, in order. The first one is the one to do now.
     pub steps: Vec<Step>,
@@ -114,7 +114,7 @@ pub async fn next(udid: Option<&str>) -> Next {
     let steps = plan(&cli, signed_in, &phones, update.as_deref());
     let ready = steps.iter().all(|s| s.id == "update");
     let summary = match (ready, phones.first().and_then(|p| p.poki.as_ref())) {
-        (true, Some(p)) => format!("Poki {} ({}) is installed and signed for {} more days. Poki Setup renews it while this computer is on.", p.version, p.build, p.days_left),
+        (true, Some(p)) => format!("Synapse {} ({}) is installed and signed for {} more days. Synapse Setup renews it while this computer is on.", p.version, p.build, p.days_left),
         _ => steps.first().map(|s| s.say.clone()).unwrap_or_default(),
     };
     Next { ready, poki_setup: crate::display_version(&crate::full_version()), channel, signed_in, account, phones, update, steps, summary }
@@ -128,7 +128,7 @@ pub fn plan(cli: &str, signed_in: bool, phones: &[PhoneState], update: Option<&s
             id: "sign_in",
             who: Who::Person,
             command: cmd(cli, "login <apple-id-email> --keep-password"),
-            say: "Poki Setup needs your Apple Account to sign Poki. Run the command in your own terminal window: it asks for your password and the code Apple sends you. Your password stays on this computer.".into(),
+            say: "Synapse Setup needs your Apple Account to sign Synapse. Run the command in your own terminal window: it asks for your password and the code Apple sends you. Your password stays on this computer.".into(),
         });
     }
     match phones.first() {
@@ -142,14 +142,14 @@ pub fn plan(cli: &str, signed_in: bool, phones: &[PhoneState], update: Option<&s
                 steps.push(Step { id: "developer_mode", who: Who::Agent, command: cmd(cli, &format!("devmode --udid {u} --json")), say: "Developer Mode is needed. If the phone has a passcode, open Settings > Privacy & Security > Developer Mode, turn it on and tap Restart; after the restart, tap Turn On and enter your passcode.".into() });
             }
             match &p.poki {
-                None => steps.push(Step { id: "install", who: Who::Agent, command: cmd(cli, &format!("install --udid {u} --json")), say: "Poki Setup now signs Poki for your Apple Account and installs it. Keep the phone plugged in and unlocked. With a free Apple Account, trust the developer afterwards in Settings > General > VPN & Device Management, then open Poki once. When Poki first opens it asks for Automation Mode: tap Continue and enter the iPhone passcode on iOS's screen. If you cancel, Poki asks again only after you turn it on again.".into() }),
-                Some(k) if k.due => steps.push(Step { id: "renew", who: Who::Agent, command: cmd(cli, &format!("renew --udid {u} --json")), say: format!("Poki's signature ends in {} days; Poki Setup signs it again now.", k.days_left.max(0)) }),
+                None => steps.push(Step { id: "install", who: Who::Agent, command: cmd(cli, &format!("install --udid {u} --json")), say: "Synapse Setup now signs Synapse for your Apple Account and installs it. Keep the phone plugged in and unlocked. With a free Apple Account, trust the developer afterwards in Settings > General > VPN & Device Management, then open Synapse once. When Synapse first opens it asks for Automation Mode: tap Continue and enter the iPhone passcode on iOS's screen. If you cancel, Synapse asks again only after you turn it on again.".into() }),
+                Some(k) if k.due => steps.push(Step { id: "renew", who: Who::Agent, command: cmd(cli, &format!("renew --udid {u} --json")), say: format!("Synapse's signature ends in {} days; Synapse Setup signs it again now.", k.days_left.max(0)) }),
                 Some(_) => {}
             }
         }
     }
     if let Some(v) = update {
-        steps.push(Step { id: "update", who: Who::Agent, command: cmd(cli, "update --json"), say: format!("Poki Setup {} is available; it updates itself and restarts.", crate::display_version(v)) });
+        steps.push(Step { id: "update", who: Who::Agent, command: cmd(cli, "update --json"), say: format!("Synapse Setup {} is available; it updates itself and restarts.", crate::display_version(v)) });
     }
     steps
 }

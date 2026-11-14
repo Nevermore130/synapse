@@ -35,13 +35,13 @@ fn stop(message: &'static str) -> Error { Error::UpdateCheck(message) }
 
 fn check_installed(installed: &Installed, app: &device::install::InstalledApp, record: &keeper::Record) -> Result<()> {
     if installed.schema != "poki.update/1" || installed.version != app.version || installed.build != app.build || installed.bundle_id != app.bundle_id {
-        return Err(stop("Poki's update information is missing or stale; open the installed Poki and retry update-only."));
+        return Err(stop("Synapse's update information is missing or stale; open the installed Synapse and retry update-only."));
     }
     if installed.team.is_empty() || app.team.as_deref() != Some(installed.team.as_str()) || installed.team != record.team_id || installed.bundle_id != record.bundle_id {
-        return Err(stop("The installed app and this computer have different signing teams; keep Poki installed and use the original signing computer."));
+        return Err(stop("The installed app and this computer have different signing teams; keep Synapse installed and use the original signing computer."));
     }
     if installed.app_group != sign::team_app_group(&record.team_id) || installed.certificate_sha256.len() != 64 || !installed.certificate_sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(stop("Poki's app group or public signing identity cannot be verified; keep Poki installed and use its original update method."));
+        return Err(stop("Synapse's app group or public signing identity cannot be verified; keep Synapse installed and use its original update method."));
     }
     Ok(())
 }
@@ -50,16 +50,16 @@ fn check_target(installed: &Installed, unpacked: &sign::Unpacked, channel: relea
     let old = installed.build.parse::<u64>().ok();
     let new = unpacked.build.parse::<u64>().ok();
     if old.is_none() || new.is_none() || new <= old {
-        return Err(stop("The target build is not newer than the installed build; keep Poki installed and wait for a newer build on the same channel."));
+        return Err(stop("The target build is not newer than the installed build; keep Synapse installed and wait for a newer build on the same channel."));
     }
     if channel != release::Channel::Beta {
-        return Err(stop("The selected release is not a Beta update; keep Poki installed and check for a Beta release."));
+        return Err(stop("The selected release is not a Beta update; keep Synapse installed and check for a Beta release."));
     }
     if unpacked.bundles.first().map(|b| b.new_id.as_str()) != Some(installed.bundle_id.as_str()) || unpacked.app_group != installed.app_group {
-        return Err(stop("The target app identifier or app group differs from the installed app; keep Poki installed and use its original update method."));
+        return Err(stop("The target app identifier or app group differs from the installed app; keep Synapse installed and use its original update method."));
     }
     if installed.extensions.iter().any(|id| !unpacked.bundles.iter().skip(1).any(|b| &b.new_id == id)) {
-        return Err(stop("The target cannot preserve every installed extension; keep Poki installed and obtain an update that preserves those extensions."));
+        return Err(stop("The target cannot preserve every installed extension; keep Synapse installed and obtain an update that preserves those extensions."));
     }
     Ok(Target { version: unpacked.version.clone(), build: unpacked.build.clone() })
 }
@@ -72,7 +72,7 @@ pub async fn readback(udid: &str) -> Result<device::install::InstalledApp> {
 
 async fn installed_app(phone: &device::Phone, record: &keeper::Record) -> Result<device::install::InstalledApp> {
     device::install::find_apps(phone, crate::POKI_BUNDLE_ID).await?.into_iter().find(|app| app.bundle_id == record.bundle_id)
-        .ok_or_else(|| stop("The recorded Poki is not installed on this iPhone; check the selected phone and use first-install only if it has no existing Poki data."))
+        .ok_or_else(|| stop("The recorded Synapse is not installed on this iPhone; check the selected phone and use first-install only if it has no existing Synapse data."))
 }
 
 async fn public_snapshot(phone: &device::Phone, bundle: &str) -> Result<Installed> {
@@ -81,9 +81,9 @@ async fn public_snapshot(phone: &device::Phone, bundle: &str) -> Result<Installe
         let bytes = device::container::read_file(phone, bundle, HELLO).await?;
         Ok(serde_json::from_slice(&bytes)?)
     };
-    let before = read().await.map_err(|_| stop("Poki has no public update information; open a Poki build with update-only support and retry without reinstalling it."))?;
+    let before = read().await.map_err(|_| stop("Synapse has no public update information; open a Synapse build with update-only support and retry without reinstalling it."))?;
     if before["update"]["schema"] != "poki.update/1" {
-        return Err(stop("This Poki build cannot report its signing identity and extensions; keep it installed and use its existing update method."));
+        return Err(stop("This Synapse build cannot report its signing identity and extensions; keep it installed and use its existing update method."));
     }
     let nonce = uuid::Uuid::new_v4().to_string();
     let request = serde_json::to_vec(&serde_json::json!({"nonce": nonce}))?;
@@ -92,14 +92,14 @@ async fn public_snapshot(phone: &device::Phone, bundle: &str) -> Result<Installe
         loop {
             if let Ok(hello) = read().await {
                 if hello["update"]["nonce"].as_str() == Some(&nonce) {
-                    return serde_json::from_value(hello["update"].clone()).map_err(|_| stop("Poki's public update information is incomplete; keep it installed and ask for help with this build."));
+                    return serde_json::from_value(hello["update"].clone()).map_err(|_| stop("Synapse's public update information is incomplete; keep it installed and ask for help with this build."));
                 }
             }
             tokio::time::sleep(std::time::Duration::from_millis(250)).await;
         }
     };
     tokio::time::timeout(std::time::Duration::from_secs(10), wait).await
-        .map_err(|_| stop("Poki did not answer the update check; open Poki on the unlocked iPhone and retry update-only."))?
+        .map_err(|_| stop("Synapse did not answer the update check; open Synapse on the unlocked iPhone and retry update-only."))?
 }
 
 pub async fn prepare(signer: &mut setup::Signer, udid: Option<&str>, reporter: &Reporter) -> Result<Prepared> {
@@ -146,13 +146,13 @@ impl Prepared {
         check_installed(&installed, &current, &self.record)?;
         check_target(&installed, &self.unpacked, self.release.channel)?;
         if installed.certificate_sha256 != self.installed.certificate_sha256 {
-            return Err(stop("The installed signing identity changed during preparation; keep Poki installed and rerun update-only."));
+            return Err(stop("The installed signing identity changed during preparation; keep Synapse installed and rerun update-only."));
         }
         let out = crate::paths::cache_dir()?.join(format!("update-{}.ipa", uuid::Uuid::new_v4()));
         let built = signer.sign_update(&self.team, self.unpacked, &self.installed.certificate_sha256, &out, &Reporter::silent()).await
             .map_err(|e| match e {
                 Error::UpdateCheck(_) => e,
-                _ => stop("The original signing identity could not prepare this update; keep Poki installed and check the original signing computer."),
+                _ => stop("The original signing identity could not prepare this update; keep Synapse installed and check the original signing computer."),
             })?;
         device::install::install_profiles(&self.phone, &built.profiles, reporter).await?;
         device::install::install_ipa(&self.phone, &built.ipa, true, reporter).await?;
@@ -169,20 +169,20 @@ mod tests {
     fn installed() -> Installed {
         Installed {
             schema: "poki.update/1".into(), nonce: "fresh-request".into(), version: "0.4.0".into(), build: "100".into(),
-            channel: release::Channel::Alpha, team: "TESTTEAM".into(), bundle_id: "nz.zheha.poki.TESTTEAM".into(),
-            app_group: "group.nz.zheha.poki.TESTTEAM".into(), certificate_sha256: "a".repeat(64),
-            extensions: vec!["nz.zheha.poki.TESTTEAM.widgets".into()],
+            channel: release::Channel::Alpha, team: "TESTTEAM".into(), bundle_id: "com.jettzhang.synapse.TESTTEAM".into(),
+            app_group: "group.com.jettzhang.synapse.TESTTEAM".into(), certificate_sha256: "a".repeat(64),
+            extensions: vec!["com.jettzhang.synapse.TESTTEAM.widgets".into()],
         }
     }
 
     fn target(build: &str) -> sign::Unpacked {
         let dir = tempfile::tempdir().unwrap();
-        let app = dir.path().join("Poki.app");
-        let widget = app.join("PlugIns/PokiWidgets.appex");
+        let app = dir.path().join("Synapse.app");
+        let widget = app.join("PlugIns/SynapseWidgets.appex");
         std::fs::create_dir_all(&widget).unwrap();
-        let info = serde_json::json!({"CFBundleIdentifier": "nz.zheha.poki", "CFBundleShortVersionString": "0.4.2", "CFBundleVersion": build, "PokiAppGroup": "group.nz.zheha.poki"});
+        let info = serde_json::json!({"CFBundleIdentifier": "com.jettzhang.synapse", "CFBundleShortVersionString": "0.4.2", "CFBundleVersion": build, "PokiAppGroup": "group.com.jettzhang.synapse"});
         plist::to_file_xml(app.join("Info.plist"), &info).unwrap();
-        plist::to_file_xml(widget.join("Info.plist"), &serde_json::json!({"CFBundleIdentifier": "nz.zheha.poki.widgets"})).unwrap();
+        plist::to_file_xml(widget.join("Info.plist"), &serde_json::json!({"CFBundleIdentifier": "com.jettzhang.synapse.widgets"})).unwrap();
         let ipa = dir.path().join("target.ipa");
         sign::package_app(&app, &ipa).unwrap();
         sign::unpack(&ipa, "TESTTEAM", &Default::default(), &Reporter::silent()).unwrap()
@@ -207,7 +207,7 @@ mod tests {
         }
         assert!(check_target(&installed, &target, release::Channel::Alpha).unwrap_err().to_string().contains("Beta"));
         let mut changed = installed.clone();
-        changed.extensions.push("nz.zheha.poki.TESTTEAM.tunnel".into());
+        changed.extensions.push("com.jettzhang.synapse.TESTTEAM.tunnel".into());
         assert!(check_target(&changed, &target, release::Channel::Beta).unwrap_err().to_string().contains("every installed extension"));
         let mut changed = installed.clone();
         changed.app_group = "group.custom".into();
@@ -220,11 +220,11 @@ mod tests {
     #[test]
     fn installed_facts_must_match_phone_and_original_record() {
         let installed = installed();
-        let app = device::install::InstalledApp { bundle_id: installed.bundle_id.clone(), name: "Poki".into(), version: "0.4.0".into(), build: "100".into(), team: Some("TESTTEAM".into()), path: None };
+        let app = device::install::InstalledApp { bundle_id: installed.bundle_id.clone(), name: "Synapse".into(), version: "0.4.0".into(), build: "100".into(), team: Some("TESTTEAM".into()), path: None };
         let record: keeper::Record = serde_json::from_value(serde_json::json!({
             "udid": "fake-phone", "phone_name": "Fixture", "ios": "27.0", "apple_id": "fixture@example.invalid",
             "team_id": "TESTTEAM", "team_name": "Fixture", "team_is_free": true,
-            "bundle_id": "nz.zheha.poki.TESTTEAM", "app_group": "group.nz.zheha.poki.TESTTEAM",
+            "bundle_id": "com.jettzhang.synapse.TESTTEAM", "app_group": "group.com.jettzhang.synapse.TESTTEAM",
             "version": "0.3.0", "build": "90", "release_tag": "app-alpha-latest", "signed_at": 0,
             "profile_expires_at": 0, "pairing_handed_off": true,
         })).unwrap();

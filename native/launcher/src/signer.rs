@@ -1,6 +1,6 @@
-//! Poki keeps its own signing: Poki Setup's core (desktop/core) on the phone. It signs in to the
+//! Synapse keeps its own signing: Synapse Setup's core (desktop/core) on the phone. It signs in to the
 //! Apple account with remote anisette, asks the developer portal for the certificate and the 7-day
-//! profiles, re-signs Poki (the installed copy for a refresh, the channel's release for an update)
+//! profiles, re-signs Synapse (the installed copy for a refresh, the channel's release for an update)
 //! ahead of time, and installs it over the loopback when the person says so.
 //!
 //! Secrets never touch a file: the app installs a [`Vault`] backed by its Keychain before the
@@ -218,7 +218,7 @@ async fn udid(device: &mut Device) -> std::result::Result<String, Failure> {
     v.as_string().map(String::from).filter(|s| !s.is_empty()).ok_or_else(|| fail("the phone did not say its UDID", "device"))
 }
 
-/// Takes the signing key Poki Setup left in the container (Documents/PokiSetup/signing-identity.json),
+/// Takes the signing key Synapse Setup left in the container (Documents/PokiSetup/signing-identity.json),
 /// keeps it in the Keychain and deletes the file, so the phone and the computer share one
 /// certificate (a free team allows one).
 async fn import_identity(request: &Value) -> Out {
@@ -243,7 +243,7 @@ async fn import_identity(request: &Value) -> Out {
     Ok(json!({"imported": true, "team_id": team, "apple_id": v["apple_id"]}))
 }
 
-/// Builds the next signed Poki ahead of time. kind "refresh" re-signs the installed app
+/// Builds the next signed Synapse ahead of time. kind "refresh" re-signs the installed app
 /// (`app_path`, Bundle.main); kind "update" takes the newest release on the chosen channel.
 /// The result lands in `<home>/ready/<kind>/` with a manifest; nothing is installed.
 async fn prepare(request: &Value, reporter: &Reporter) -> Out {
@@ -265,7 +265,7 @@ async fn prepare(request: &Value, reporter: &Reporter) -> Out {
 
     let (ipa, signing_zip, tag) = match kind {
         "refresh" => {
-            reporter.step("release", "Packing the installed Poki");
+            reporter.step("release", "Packing the installed Synapse");
             let app = PathBuf::from(str_of(request, "app_path")?);
             let ipa = out_dir.join("installed.ipa");
             let (a, i) = (app.clone(), ipa.clone());
@@ -274,7 +274,7 @@ async fn prepare(request: &Value, reporter: &Reporter) -> Out {
             (ipa, None, "installed".to_string())
         }
         "update" => {
-            reporter.step("release", "Getting the newest Poki");
+            reporter.step("release", "Getting the newest Synapse");
             let rel = release::latest().await?;
             let (ipa, zip) = release::fetch(&rel, reporter).await?;
             reporter.done("release", Some(rel.tag.clone()));
@@ -289,7 +289,7 @@ async fn prepare(request: &Value, reporter: &Reporter) -> Out {
         return Err(fail("Sign in with your Apple Account in Setup first.", "needs_person"));
     }
     let team = s.team().await?;
-    let out = out_dir.join("Poki-signed.ipa");
+    let out = out_dir.join("Synapse-signed.ipa");
     // Unpacking, signing and packing run synchronously inside; block_in_place moves the runtime's
     // other work (the runner's launcher) to another thread meanwhile instead of stalling it.
     let handle = tokio::runtime::Handle::current();
@@ -321,7 +321,7 @@ async fn prepare(request: &Value, reporter: &Reporter) -> Out {
 }
 
 /// Installs a prepared build: its profiles through misagent, then the app as an upgrade through
-/// installation_proxy (Poki's data stays). iOS ends Poki when the new copy lands.
+/// installation_proxy (Synapse's data stays). iOS ends Synapse when the new copy lands.
 async fn install(request: &Value, reporter: &Reporter) -> Out {
     let phone: Phone = serde_json::from_value(request.clone()).map_err(|e| fail(e.to_string(), "config"))?;
     let manifest_path = PathBuf::from(str_of(request, "manifest")?);
@@ -340,7 +340,7 @@ async fn install(request: &Value, reporter: &Reporter) -> Out {
     }
     reporter.done("profiles", None);
 
-    reporter.step("install", "Updating Poki");
+    reporter.step("install", "Updating Synapse");
     let r = reporter.clone();
     let cb = move |(percent, _): (u64, ())| {
         let r = r.clone();

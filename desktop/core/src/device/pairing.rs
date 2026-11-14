@@ -1,6 +1,6 @@
 //! Lockdown pairing over USB (the Trust This Computer dance) and the records it leaves behind.
 //!
-//! The record is what Poki on the phone needs to talk to its own developer services through the
+//! The record is what Synapse on the phone needs to talk to its own developer services through the
 //! loopback, so it is saved on this computer (`paths::pairings_dir`), given to usbmuxd, and handed
 //! to the phone with [`crate::pairshare`].
 use super::{LABEL, Phone};
@@ -8,7 +8,7 @@ use crate::{Error, Progress, Reporter, Result, paths};
 use idevice::{IdeviceService, lockdown::LockdownClient, pairing_file::PairingFile, usbmuxd::UsbmuxdConnection};
 use std::{path::PathBuf, time::Duration};
 
-pub const HOST_NAME: &str = "Poki Setup";
+pub const HOST_NAME: &str = "Synapse Setup";
 
 pub fn record_path(udid: &str) -> Result<PathBuf> {
     Ok(paths::pairings_dir()?.join(format!("{udid}.plist")))
@@ -23,7 +23,7 @@ pub fn saved(udid: &str) -> Result<Option<PairingFile>> {
     Ok(Some(PairingFile::read_from_file(&path)?))
 }
 
-/// The saved record's bytes, as Poki wants them (a lockdown pairing plist, UDID included).
+/// The saved record's bytes, as Synapse wants them (a lockdown pairing plist, UDID included).
 pub fn saved_bytes(udid: &str) -> Result<Option<Vec<u8>>> {
     let path = record_path(udid)?;
     if !path.exists() {
@@ -57,7 +57,7 @@ pub async fn pair(phone: &Phone, reporter: &Reporter, wait: Duration) -> Result<
     let mut lockdown = LockdownClient::connect(&*provider).await?;
 
     // A record this computer or usbmuxd already holds is kept when it still works: the phone then
-    // shows no dialog, and Poki keeps the identity it knows.
+    // shows no dialog, and Synapse keeps the identity it knows.
     if let Some(existing) = saved(&phone.udid)? {
         if lockdown.start_session(&existing).await.is_ok() {
             reporter.note("pair", "This iPhone already trusts this computer.");
@@ -120,9 +120,9 @@ pub async fn unpair(phone: &Phone) -> Result<()> {
 
 
 /// Lets the iPhone accept this pairing over the network as well as the cable
-/// (`com.apple.mobile.wireless_lockdown` / `EnableWifiConnections`). Poki talks to the phone's
+/// (`com.apple.mobile.wireless_lockdown` / `EnableWifiConnections`). Synapse talks to the phone's
 /// own services over the loopback, which lockdown treats as a network connection: without this,
-/// the record works over USB only and Poki's connections fail with "device socket io failed".
+/// the record works over USB only and Synapse's connections fail with "device socket io failed".
 pub async fn enable_network(phone: &Phone) -> Result<()> {
     let record = saved(&phone.udid)?.ok_or_else(|| Error::device("Pair the iPhone first."))?;
     let provider = phone.provider()?;
@@ -134,12 +134,12 @@ pub async fn enable_network(phone: &Phone) -> Result<()> {
 
 // Remote pairing (RPPairing).
 //
-// Since iOS 26.4 the phone hangs up on lockdown records over the loopback Poki uses to reach its
+// Since iOS 26.4 the phone hangs up on lockdown records over the loopback Synapse uses to reach its
 // own developer services; a Remote Pairing record (the kind the phone makes for itself, or that
-// idevice_pair makes over USB) is accepted there. Poki Setup makes one over the cable, through
-// remotepairingdeviced, right after the lockdown pairing, and that is what Poki gets.
+// idevice_pair makes over USB) is accepted there. Synapse Setup makes one over the cable, through
+// remotepairingdeviced, right after the lockdown pairing, and that is what Synapse gets.
 
-/// The plist key Poki reads for the host name to send with an RPPairing record.
+/// The plist key Synapse reads for the host name to send with an RPPairing record.
 pub const SENDING_HOST_KEY: &str = "sending_host";
 
 pub fn remote_record_path(udid: &str) -> Result<PathBuf> {
@@ -152,7 +152,7 @@ pub fn is_remote_record(bytes: &[u8]) -> bool {
     idevice::remote_pairing::RpPairingFile::from_bytes(bytes).is_ok()
 }
 
-/// The saved RPPairing record for `udid`, as Poki wants it.
+/// The saved RPPairing record for `udid`, as Synapse wants it.
 pub fn saved_remote_bytes(udid: &str) -> Result<Option<Vec<u8>>> {
     let path = remote_record_path(udid)?;
     if !path.exists() {
@@ -161,7 +161,7 @@ pub fn saved_remote_bytes(udid: &str) -> Result<Option<Vec<u8>>> {
     Ok(Some(std::fs::read(path)?))
 }
 
-/// The record to give Poki: the RPPairing record when there is one, else the lockdown record.
+/// The record to give Synapse: the RPPairing record when there is one, else the lockdown record.
 pub fn for_poki(udid: &str) -> Result<Option<Vec<u8>>> {
     Ok(match saved_remote_bytes(udid)? {
         Some(b) => Some(b),
@@ -189,7 +189,7 @@ pub async fn pair_remote(phone: &Phone, reporter: &Reporter, wait: Duration) -> 
     let provider = phone.provider()?;
     let path = remote_record_path(&phone.udid)?;
 
-    // A record that still verifies is kept: Poki may already be using it.
+    // A record that still verifies is kept: Synapse may already be using it.
     if let Ok(bytes) = std::fs::read(&path) {
         if let Ok(mut file) = RpPairingFile::from_bytes(&bytes) {
             let ok = async {
@@ -222,7 +222,7 @@ pub async fn pair_remote(phone: &Phone, reporter: &Reporter, wait: Duration) -> 
     Ok(bytes)
 }
 
-/// Adds the `sending_host` key Poki reads, so it identifies itself by the name the record was
+/// Adds the `sending_host` key Synapse reads, so it identifies itself by the name the record was
 /// made with.
 fn with_sending_host(bytes: &[u8], host: &str) -> Result<Vec<u8>> {
     let mut dict: plist::Dictionary = plist::from_bytes(bytes).map_err(|e| Error::msg(format!("RPPairing record: {e}")))?;

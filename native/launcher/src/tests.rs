@@ -43,7 +43,7 @@ fn standalone_runner_listens_only_on_the_phone_loopback() {
 #[test]
 fn pairing_files_of_either_kind_are_told_apart() {
     let path = temp("rp.plist");
-    std::fs::write(&path, RpPairingFile::generate("Poki").to_bytes()).unwrap();
+    std::fs::write(&path, RpPairingFile::generate("Synapse").to_bytes()).unwrap();
     assert_eq!(Pairing::read(&path, None).unwrap().kind(), PairingKind::Remote);
     std::fs::write(&path, b"<plist><dict><key>x</key><string>y</string></dict></plist>").unwrap();
     let failure = Pairing::read(&path, None).err().unwrap();
@@ -73,7 +73,7 @@ impl Drop for AppSays {
     }
 }
 
-/// The loopback is on and the phone's remote pairing service is not on the port Poki uses: iOS
+/// The loopback is on and the phone's remote pairing service is not on the port Synapse uses: iOS
 /// answers the connection with a refusal, and the app looks for the moved port. That is not "turn
 /// on the loopback" (the owner's loopback works); the launcher says the port moved, and keeps trying
 /// until the app sets the port it found.
@@ -82,7 +82,7 @@ fn a_refused_port_is_not_called_a_loopback_that_is_off_and_it_keeps_trying() {
     let _port = PORT_49152_TAKEN.lock().unwrap_or_else(|e| e.into_inner());
     let _app = AppSays::searching();
     let path = temp("rp2.plist");
-    std::fs::write(&path, RpPairingFile::generate("Poki").to_bytes()).unwrap();
+    std::fs::write(&path, RpPairingFile::generate("Synapse").to_bytes()).unwrap();
     // Nothing listens on 127.0.0.1:49152 here, and the address answers: a refusal.
     let config: Config = serde_json::from_value(json!({"pairing_file": path, "device_address": "127.0.0.1"})).unwrap();
     let events = Arc::new(Mutex::new(Vec::new()));
@@ -127,7 +127,7 @@ fn launch_without_the_device_while(
     let _app = searching.then(AppSays::searching);
     let name = format!("{in_process}-{mounted}-{}", loopback == Loopback::Refuses);
     let path = temp(&format!("rp-without-device-{name}.plist"));
-    std::fs::write(&path, RpPairingFile::generate("Poki").to_bytes()).unwrap();
+    std::fs::write(&path, RpPairingFile::generate("Synapse").to_bytes()).unwrap();
     let marker = temp(&format!("ddi-marker-{name}"));
     if mounted {
         std::fs::write(&marker, b"").unwrap();
@@ -189,7 +189,7 @@ fn without_the_image_a_refused_loopback_still_waits_for_the_network() {
     assert!(!events.iter().any(|v| v["state"] == "running"), "{events:?}");
 }
 
-/// Poki Runner (not in-process) needs the developer services to launch its runner, image or not.
+/// Synapse Runner (not in-process) needs the developer services to launch its runner, image or not.
 #[test]
 fn the_runner_app_waits_for_the_loopback_with_the_image_mounted() {
     let events = launch_without_the_device(false, true, Loopback::Refuses, settled);
@@ -208,7 +208,7 @@ fn a_dropped_handshake_is_not_handed_to_the_mounted_image() {
 
 /// On Wi-Fi with the image mounted, while the app looks for a moved remote pairing port, a refusal
 /// waits for that port and is not handed to the mounted image. The app never looks on cellular
-/// alone, so there the same refusal starts Poki's own session at once
+/// alone, so there the same refusal starts Synapse's own session at once
 /// (`with_the_image_mounted_a_refused_loopback_starts_the_local_session`), and it does here too once
 /// the search has ended.
 #[test]
@@ -234,7 +234,7 @@ async fn the_port_the_app_found_is_the_one_connected_to() {
         }
     });
     let path = temp("rp-moved.plist");
-    std::fs::write(&path, RpPairingFile::generate("Poki").to_bytes()).unwrap();
+    std::fs::write(&path, RpPairingFile::generate("Synapse").to_bytes()).unwrap();
     let mut pairing = Pairing::read(&path, None).unwrap();
     let address: std::net::IpAddr = "127.0.0.1".parse().unwrap();
     let before = Device::open(address, &mut pairing, Duration::from_secs(5)).await.err().expect("no phone here");
@@ -261,7 +261,7 @@ async fn a_remote_pairing_service_that_takes_the_connection_and_never_answers_is
         }
     });
     let path = temp("rp-silent.plist");
-    std::fs::write(&path, RpPairingFile::generate("Poki").to_bytes()).unwrap();
+    std::fs::write(&path, RpPairingFile::generate("Synapse").to_bytes()).unwrap();
     let mut pairing = Pairing::read(&path, None).unwrap();
     let failure = match Device::open("127.0.0.1".parse().unwrap(), &mut pairing, Duration::from_secs(5)).await {
         Ok(_) => panic!("a service that closes every connection opened a tunnel"),
@@ -301,7 +301,7 @@ fn status_is_true_only_for_a_200() {
 fn pairing_advertises_what_bonjour_needs() {
     let events = Arc::new(Mutex::new(Vec::new()));
     let sink = events.clone();
-    let config = pair::PairConfig { host_name: "Poki".into(), out_path: temp("paired.plist"), identity_path: Some(temp("identity")) };
+    let config = pair::PairConfig { host_name: "Synapse".into(), out_path: temp("paired.plist"), identity_path: Some(temp("identity")) };
     let task = runtime().spawn(pair::run(config, move |e| sink.lock().unwrap().push(e)));
     assert!(wait_for(&events, 3, |e| e.iter().any(|v| v["event"] == "advertise")));
     let advertise = events.lock().unwrap()[0].clone();
@@ -312,7 +312,7 @@ fn pairing_advertises_what_bonjour_needs() {
     }
     assert_eq!(advertise["instance"], advertise["txt"]["identifier"]);
     task.abort();
-    // The host identity is kept, so the phone recognizes Poki next time.
+    // The host identity is kept, so the phone recognizes Synapse next time.
     assert_eq!(std::fs::read(temp("identity")).unwrap().len(), 16);
     let _ = std::fs::remove_file(temp("identity"));
 }
@@ -323,7 +323,7 @@ fn pairing_advertises_what_bonjour_needs() {
 async fn an_abandoned_pairing_ends_by_itself_within_ten_minutes() {
     let events = Arc::new(Mutex::new(Vec::new()));
     let sink = events.clone();
-    let config = pair::PairConfig { host_name: "Poki".into(), out_path: temp("abandoned.plist"), identity_path: None };
+    let config = pair::PairConfig { host_name: "Synapse".into(), out_path: temp("abandoned.plist"), identity_path: None };
     let ended = tokio::time::timeout(Duration::from_secs(10 * 60 + 1), pair::run(config, move |e| sink.lock().unwrap().push(e))).await;
     assert!(ended.is_ok(), "the pairing was still waiting for the phone after ten minutes");
     let events = events.lock().unwrap();

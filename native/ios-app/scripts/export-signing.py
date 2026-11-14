@@ -13,11 +13,11 @@ with (app / "Info.plist").open("rb") as source:
 if not group.startswith("group.") or "$" in group:
     raise SystemExit("The built app has no resolved App Group")
 templates = {
-    "Poki": root / "Poki" / ("PokiLocal.entitlements" if edition == "local" else "Poki.entitlements"),
-    "PokiWidgets": root / "PokiWidgets/PokiWidgets.entitlements",
+    "Synapse": root / "Synapse" / ("SynapseLocal.entitlements" if edition == "local" else "Synapse.entitlements"),
+    "SynapseWidgets": root / "SynapseWidgets/SynapseWidgets.entitlements",
 }
 if edition == "local":
-    templates["PokiTunnel"] = root / "PokiTunnel/PokiTunnel.entitlements"
+    templates["SynapseTunnel"] = root / "SynapseTunnel/SynapseTunnel.entitlements"
 output.mkdir(parents=True, exist_ok=True)
 for name, template in templates.items():
     with template.open("rb") as source:

@@ -1,4 +1,4 @@
-//! The phone's logs: live syslog lines, Poki's own log files from its container, crash reports.
+//! The phone's logs: live syslog lines, Synapse's own log files from its container, crash reports.
 use super::Phone;
 use crate::Result;
 use idevice::{IdeviceService, crashreportcopymobile::CrashReportCopyMobileClient, syslog_relay::SyslogRelayClient};
@@ -30,12 +30,12 @@ pub struct CrashReport {
     pub bytes: usize,
 }
 
-/// Crash reports whose names mention Poki (`Poki-…ips`, `PokiTunnel-…`).
+/// Crash reports whose names mention Synapse (`Synapse-…ips`, `SynapseTunnel-…`).
 pub async fn poki_crash_reports(phone: &Phone) -> Result<Vec<String>> {
     let provider = phone.provider()?;
     let mut crashes = CrashReportCopyMobileClient::connect(&*provider).await?;
     let names = crashes.ls(None).await?;
-    Ok(names.into_iter().filter(|n| n.starts_with("Poki")).collect())
+    Ok(names.into_iter().filter(|n| n.starts_with("Synapse")).collect())
 }
 
 pub async fn pull_crash_report(phone: &Phone, name: &str) -> Result<Vec<u8>> {
@@ -44,7 +44,7 @@ pub async fn pull_crash_report(phone: &Phone, name: &str) -> Result<Vec<u8>> {
     Ok(crashes.pull(name).await?)
 }
 
-/// Poki's log files from its container (`Library/Application Support/Poki/logs` and `Documents`).
+/// Synapse's log files from its container (`Library/Application Support/Synapse/logs` and `Documents`).
 pub async fn poki_log_files(phone: &Phone, bundle_id: &str) -> Result<Vec<(String, Vec<u8>)>> {
     let mut out = Vec::new();
     for dir in [format!("{}/logs", super::container::SUPPORT_DIR), "Documents".to_string(), super::container::SUPPORT_DIR.to_string()] {

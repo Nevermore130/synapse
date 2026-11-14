@@ -1,13 +1,13 @@
 import XCTest
 @testable import PokiCore
 
-/// ESP-465: a task asked in Poki's chat begins with Poki in front. In the owner's log the first look of
-/// 3 of 5 tasks (build 800) read Poki's own chat, and the task card showed that picture.
+/// ESP-465: a task asked in Synapse's chat begins with Synapse in front. In the owner's log the first look of
+/// 3 of 5 tasks (build 800) read Synapse's own chat, and the task card showed that picture.
 final class PokiFrontTests: XCTestCase {
     func pokiInFront() -> FakeWDA {
         let wda = FakeWDA()
-        wda.source([("Button", "Talk"), ("StaticText", "Message to a friend")], app: "Poki")
-        wda.set("GET /wda/activeAppInfo") { _ in (200, ["value": ["bundleId": "nz.zheha.poki", "name": "Poki"]]) }
+        wda.source([("Button", "Talk"), ("StaticText", "Message to a friend")], app: "Synapse")
+        wda.set("GET /wda/activeAppInfo") { _ in (200, ["value": ["bundleId": "com.jettzhang.synapse", "name": "Synapse"]]) }
         return wda
     }
 
@@ -24,10 +24,10 @@ final class PokiFrontTests: XCTestCase {
         let finished = await eventually { events.value.contains { if case .toolFinished = $0 { return true }; return false } }
         XCTAssertTrue(finished)
         guard case .toolFinished(_, _, let facts)? = events.value.last else { return XCTFail("\(events.value)") }
-        XCTAssertNil(facts.thumbnail, "the task card and the Live Activity get no picture of Poki")
+        XCTAssertNil(facts.thumbnail, "the task card and the Live Activity get no picture of Synapse")
     }
 
-    /// The launch from Poki answers with the launched app's screen, picture and all.
+    /// The launch from Synapse answers with the launched app's screen, picture and all.
     func testALaunchFromPokiShowsTheLaunchedApp() async {
         let wda = pokiInFront()
         let (core, _, _) = makeCore(wda)

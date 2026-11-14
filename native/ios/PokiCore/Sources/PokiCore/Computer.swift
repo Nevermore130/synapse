@@ -369,8 +369,8 @@ final class Computer: @unchecked Sendable {
         return ToolResult(text: text + (jpeg == nil ? "" : "\nscreenshot: the screen now (nothing was sent)"), jpeg: jpeg, isError: jpeg == nil && isErrorWithoutPicture)
     }
 
-    /// The answer when Poki is in front, as when a task asked in Poki's chat begins (ESP-465: the first
-    /// look of 3 of 5 tasks read the owner's chat with Poki, and the task card showed it). The chat is
+    /// The answer when Synapse is in front, as when a task asked in Synapse's chat begins (ESP-465: the first
+    /// look of 3 of 5 tasks read the owner's chat with Synapse, and the task card showed it). The chat is
     /// the owner's, not a screen of the task: the answer lists none of it, carries no picture, and keeps
     /// none for the task card or the Live Activity; it says how a task starts instead.
     func pokiInFront(_ reading: Reading, did: [String], error: String?, extra: [String]) -> ToolResult {
@@ -381,11 +381,11 @@ final class Computer: @unchecked Sendable {
         lastPicture = nil
         lastPNG = nil
         lastPNGAt = nil
-        var lines = ["app: \(reading.foreground?.describe ?? "Poki")   read: \(ISO8601DateFormatter().string(from: Date())) (\(reading.ms) ms)"]
+        var lines = ["app: \(reading.foreground?.describe ?? "Synapse")   read: \(ISO8601DateFormatter().string(from: Date())) (\(reading.ms) ms)"]
         lines += did.map { "did: \($0)" }
         if let error { lines.append("error: \(error)") }
         lines += extra
-        lines.append("poki: Poki is in front, showing the owner's chat with you, so no screen of the task is read yet. Start the task in its app: do {launch: \"bundle id\"}, or do {run: \"name\"} for a saved routine.")
+        lines.append("poki: Synapse is in front, showing the owner's chat with you, so no screen of the task is read yet. Start the task in its app: do {launch: \"bundle id\"}, or do {run: \"name\"} for a saved routine.")
         return ToolResult(text: lines.joined(separator: "\n"), jpeg: nil, isError: error != nil)
     }
 
@@ -543,9 +543,9 @@ final class Computer: @unchecked Sendable {
             return ToolResult(text: "screen: locked. Nothing was sent. The owner has to unlock the phone; call look once they have.", jpeg: nil, isError: true)
         }
 
-        // The approval card is in Poki: no input lands there, and the request waiting stays for the owner.
+        // The approval card is in Synapse: no input lands there, and the request waiting stays for the owner.
         if landsInPoki(actions) {
-            return ToolResult(text: "not_sent: \(CoreConfig.ownAppRefusal). Nothing was sent. Leave Poki first ({button: \"home\"} or {launch: \"bundle id\"}).", jpeg: nil, isError: true)
+            return ToolResult(text: "not_sent: \(CoreConfig.ownAppRefusal). Nothing was sent. Leave Synapse first ({button: \"home\"} or {launch: \"bundle id\"}).", jpeg: nil, isError: true)
         }
 
         // A number that is not in the latest read is refused before anything is sent.
@@ -620,7 +620,7 @@ final class Computer: @unchecked Sendable {
                 if Task.isCancelled {
                     return ToolResult(text: "cancelled: the caller stopped waiting before the owner answered; nothing was sent from action \(at + 1).", jpeg: nil, isError: true)
                 }
-                // The owner's approval can open Poki: the app comes back before anything is sent into Poki.
+                // The owner's approval can open Synapse: the app comes back before anything is sent into Synapse.
                 // Nothing of the owner's can have done that while the request is still unanswered, and
                 // the time is the answer's.
                 if outcome != nil, let back = await bringBack(from: before, why: "after the approval", check: true) { extra.append(back) }
@@ -666,11 +666,11 @@ final class Computer: @unchecked Sendable {
         // What the model saw last, so a read made again in this call still compares with it.
         let seenTree = lastTree, seenPicture = lastPicture
         var result = await readAndReply(until: until, full: full, changes: true, did: did, error: error, extra: (approvedNote.map { [$0] } ?? []) + extra)
-        // The read shows Poki in front where another app was being worked in: a tap at the top of
-        // the screen landed on Poki's Live Activity in the Dynamic Island. The app comes back and
-        // the read is made again, so the model never sees (or acts in) Poki's own screen.
+        // The read shows Synapse in front where another app was being worked in: a tap at the top of
+        // the screen landed on Synapse's Live Activity in the Dynamic Island. The app comes back and
+        // the read is made again, so the model never sees (or acts in) Synapse's own screen.
         if config.isPoki(lastForeground), !toRun.contains(where: { $0["launch"] != nil }), until - now() > config.readTimeout + 1,
-           let back = await bringBack(from: before, why: "after the actions (a tap near the top of the screen lands on Poki's Live Activity in the Dynamic Island)", check: false) {
+           let back = await bringBack(from: before, why: "after the actions (a tap near the top of the screen lands on Synapse's Live Activity in the Dynamic Island)", check: false) {
             result = await readAndReply(until: until, full: full, changes: true, did: did, error: error, extra: (approvedNote.map { [$0] } ?? []) + extra + [back])
         }
         // After a launch the runner's tree can still be the old app's while the picture is the new
@@ -700,7 +700,7 @@ final class Computer: @unchecked Sendable {
         }
         // The app this call opened answers no tree because its process has no accessibility server
         // (on the phone, WeChat for half an hour: "Error getting main window kAXErrorServerNotFound",
-        // while Settings and Poki read; the same WeChat process read fine later). It is opened once
+        // while Settings and Synapse read; the same WeChat process read fine later). It is opened once
         // more from a fresh start, which brings up a process with one, and read again. Only an app the
         // call itself brought forward: ending one the owner was in would lose their place.
         let cameForward = launched ?? (lastForeground?.bundleID != before?.bundleID ? lastForeground?.bundleID : nil)
@@ -845,7 +845,7 @@ final class Computer: @unchecked Sendable {
         return "\(text.map { "\"\($0)\"" } ?? "an alert")\(buttons.isEmpty ? "" : ": \(buttons)")"
     }
 
-    /// When Poki itself is in front although the model was working in another app, that app is
+    /// When Synapse itself is in front although the model was working in another app, that app is
     /// activated again, and the line says so. nil when nothing had to be done.
     func bringBack(from before: Foreground?, why: String, check: Bool) async -> String? {
         guard let app = before?.bundleID, !config.isPoki(before) else { return nil }
@@ -854,9 +854,9 @@ final class Computer: @unchecked Sendable {
         }
         do {
             _ = try await runner.call("POST", "/wda/apps/activate", ["bundleId": .string(app)], timeout: 4)
-            return "note: Poki was in front \(why); \(before?.describe ?? app) was brought back. Nothing was sent into Poki."
+            return "note: Synapse was in front \(why); \(before?.describe ?? app) was brought back. Nothing was sent into Synapse."
         } catch {
-            return "note: Poki was in front \(why), and \(before?.describe ?? app) could not be brought back (\(error)). Launch it, or ask the owner."
+            return "note: Synapse was in front \(why), and \(before?.describe ?? app) could not be brought back (\(error)). Launch it, or ask the owner."
         }
     }
 
@@ -1069,7 +1069,7 @@ final class Computer: @unchecked Sendable {
 
     // MARK: Sensitivity
 
-    /// Whether an input action would run with Poki in front: the app of the latest read, followed through
+    /// Whether an input action would run with Synapse in front: the app of the latest read, followed through
     /// the launches and Home presses before it.
     func landsInPoki(_ actions: [JSON]) -> Bool {
         var front = lastForeground
@@ -1083,8 +1083,8 @@ final class Computer: @unchecked Sendable {
             } else if let spec = action["run"], let routine = memory?.routine(named: spec.string ?? spec["name"]?.string ?? ""),
                       let bundle = routine.steps.first?.action["launch"].flatMap({ $0.string ?? $0["bundle"]?.string }) ?? routine.app,
                       !config.isPoki(Foreground(bundleID: bundle, name: nil)) {
-                // A run that begins with a launch (or whose app is launched first) leaves Poki on its
-                // own: on the phone a task usually starts in Poki's own chat (gym finding 37).
+                // A run that begins with a launch (or whose app is launched first) leaves Synapse on its
+                // own: on the phone a task usually starts in Synapse's own chat (gym finding 37).
                 front = Foreground(bundleID: bundle, name: nil)
             } else if config.isPoki(front) {
                 return true

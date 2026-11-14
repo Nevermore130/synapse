@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// check-shortcut-editor-language.mjs POKI_MCP_ROOT SIMULATOR POKI_APP OUTPUT_DIR: installs a Debug Poki on a
-// simulator and, through Poki MCP, opens a home pill's Edit popup with Poki set to one language and the
-// iPhone to another. The app row's choices begin with None in Poki's language, and picking None shows
+// check-shortcut-editor-language.mjs POKI_MCP_ROOT SIMULATOR POKI_APP OUTPUT_DIR: installs a Debug Synapse on a
+// simulator and, through Synapse MCP, opens a home pill's Edit popup with Synapse set to one language and the
+// iPhone to another. The app row's choices begin with None in Synapse's language, and picking None shows
 // that word on the row. The popup is cancelled, so no shortcut changes.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -12,7 +12,7 @@ const [clientRoot, device, app, output] = process.argv.slice(2);
 assert(clientRoot && device && app && output, 'Usage: check-shortcut-editor-language.mjs POKI_MCP_ROOT SIMULATOR POKI_APP OUTPUT_DIR');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });
-const bundle = 'nz.zheha.poki';
+const bundle = 'com.jettzhang.synapse';
 
 function call(name, args = {}) {
   const raw = execFileSync(process.execPath, [join(clientRoot, 'bin/call.mjs'), name,
@@ -31,7 +31,7 @@ function waitFor(what, test) {
   throw new Error(`${what} never showed`);
 }
 
-// The iPhone in one language and Poki in another, with what Poki calls Edit and None in its own.
+// The iPhone in one language and Synapse in another, with what Synapse calls Edit and None in its own.
 const cases = [
   { iphone: 'zh-Hans', locale: 'zh_CN', poki: 'en', edit: 'Edit', none: 'None' },
   { iphone: 'en', locale: 'en_US', poki: 'zh-Hans', edit: '修改', none: '无' },
@@ -76,17 +76,17 @@ try {
     seen.firstChoice = choices[0]?.label;
     call('save_screenshot', { path: join(directory, `${c.poki}-on-${c.iphone}-choices.png`), overwrite: true });
     assert(choices[0] && anyNone.has(choices[0].label), `The first choice is None in some language, got ${seen.firstChoice}`);
-    assert.equal(seen.firstChoice, c.none, `None is in Poki's language (${c.poki}) on a ${c.iphone} iPhone`);
+    assert.equal(seen.firstChoice, c.none, `None is in Synapse's language (${c.poki}) on a ${c.iphone} iPhone`);
 
     call('tap', centre(choices[0]));
     pause(800);
     seen.rowValue = waitFor('The app row after picking None', e => e.identifier === 'shortcut.edit.app').value;
     call('save_screenshot', { path: join(directory, `${c.poki}-on-${c.iphone}-picked.png`), overwrite: true });
-    assert.equal(seen.rowValue, c.none, `The app row shows None in Poki's language (${c.poki})`);
+    assert.equal(seen.rowValue, c.none, `The app row shows None in Synapse's language (${c.poki})`);
     call('tap', centre(waitFor('Cancel', e => e.identifier === 'shortcut.edit.cancel')));
     pause(800);
   }
-  console.log("PASS: the Edit popup's None follows Poki's language, not the iPhone's");
+  console.log("PASS: the Edit popup's None follows Synapse's language, not the iPhone's");
 } catch (error) {
   evidence.push({ failure: error.message });
   console.error(error.message.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, '<device>'));

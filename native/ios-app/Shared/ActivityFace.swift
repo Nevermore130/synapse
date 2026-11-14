@@ -62,7 +62,7 @@ enum ActivityBear: String, Hashable {
 /// What the Live Activity shows for a state, worked out once per phase. The Lock Screen, the expanded
 /// island, the compact island and the minimal circle all draw this, so a phase's words and colours
 /// live in one table (`PokiState.face`) instead of a switch in every view. Layout, words and colours
-/// follow ESP-344's final design (定稿规格): black, white and grey, and Poki's blue as the one accent.
+/// follow ESP-344's final design (定稿规格): black, white and grey, and Synapse's blue as the one accent.
 struct ActivityFace: Hashable {
     enum Meta: Hashable {
         case none
@@ -87,7 +87,7 @@ struct ActivityFace: Hashable {
         case text(String, ActivityTone)
         /// The pairing code, tabular digits.
         case code(String)
-        /// Poki waits for your answer: a word saying so ("Allow?") over the time left (ESP-467). The
+        /// Synapse waits for your answer: a word saying so ("Allow?") over the time left (ESP-467). The
         /// island opens by itself when the approval comes and folds back after a few seconds; folded,
         /// it still says what it waits for.
         case asking(String, Date)
@@ -105,13 +105,13 @@ struct ActivityFace: Hashable {
         case deciding(String)
         /// "Continue" for a screen the agent handed to the person.
         case handoff(id: String)
-        /// Open Poki to fix a stopped runner or pairing error.
+        /// Open Synapse to fix a stopped runner or pairing error.
         case openPoki
         /// The setup steps: done, the current one, the rest.
         case segments(number: Int, count: Int)
     }
     enum Thumbnail: Hashable { case none, large, small }
-    /// What the compact island's right side shows while Poki works: the icon of the app the run is in
+    /// What the compact island's right side shows while Synapse works: the icon of the app the run is in
     /// (`.icon`, which falls back to the time where the app is not known), or always the run's time
     /// (`.time`). The design has both; until one is chosen, this line picks it.
     enum WorkingTrailing { case icon, time }
@@ -149,20 +149,20 @@ struct ActivityFace: Hashable {
     var stale = false
     /// Who is calling: the outside agent whose badge sits beside the meta value.
     var caller: String?
-    /// A talk with Poki is on: the card and the island carry End, which ends the talk (EndTalkIntent).
+    /// A talk with Synapse is on: the card and the island carry End, which ends the talk (EndTalkIntent).
     var endsTalk = false
-    /// A talk with Poki is on: the expanded island draws the brand band along its lower edge.
+    /// A talk with Synapse is on: the expanded island draws the brand band along its lower edge.
     var talkGlow = false
 }
 
 /// Where a tap on the Live Activity goes, handled by RootView's onOpenURL.
 enum ActivityLink {
     /// The chat that runs the agent (also approvals and handoffs, which the chat shows).
-    static let chat = URL(string: "poki://chat")!
+    static let chat = URL(string: "synapse://chat")!
     /// The Activity Log, where a problem's details are.
-    static let log = URL(string: "poki://log")!
+    static let log = URL(string: "synapse://log")!
     static func setup(_ step: String? = nil) -> URL {
-        URL(string: step.map { "poki://setup?step=\($0)" } ?? "poki://setup")!
+        URL(string: step.map { "synapse://setup?step=\($0)" } ?? "synapse://setup")!
     }
 }
 
@@ -181,8 +181,8 @@ extension PokiActivityAttributes.Event {
 extension PokiState {
     var hasThumbnail: Bool { thumbnailVersion > 0 }
 
-    /// Nothing to say: no work, nobody needed, no talk with Poki. Where something else already says
-    /// Poki is on, the Live Activity steps aside then.
+    /// Nothing to say: no work, nobody needed, no talk with Synapse. Where something else already says
+    /// Synapse is on, the Live Activity steps aside then.
     var isQuiet: Bool { phase == .idle && voice == nil }
 
     /// Where and how long a finished run took: "Done in Messages, took 1:24". Never a count of steps,
@@ -198,7 +198,7 @@ extension PokiState {
         }
     }
 
-    /// What a finished run did: the plan's title, else Poki's own line.
+    /// What a finished run did: the plan's title, else Synapse's own line.
     var doneTitle: String { plan?.title?.nonBlank ?? StatusWord.done.text }
 
     /// The plan's step under way, from 1.
@@ -209,11 +209,11 @@ extension PokiState {
 
     /// What the run is doing, worded so a glance at the island says which part of the task this is
     /// (ESP-467): the plan's step under way in the model's words, else the task's name, else a line of
-    /// Poki's own ("Thinking"). Never the action under it ("Tap “Send”"): on its own that says nothing
+    /// Synapse's own ("Thinking"). Never the action under it ("Tap “Send”"): on its own that says nothing
     /// about the task. nil when none of these is known.
     var doing: String? {
         if let words = taskWords { return words }
-        if let to = plan?.to?.nonBlank { return String(activity: "Poki’s messaging \(to)") }
+        if let to = plan?.to?.nonBlank { return String(activity: "Synapse’s messaging \(to)") }
         return ActivityWords.statusLines.contains(headline) ? ActivityWords.local(headline) : nil
     }
 
@@ -229,7 +229,7 @@ extension PokiState {
         return plan.steps[number - 1].nonBlank
     }
 
-    /// The compact island's right side while Poki works (`ActivityFace.workingTrailing`): the app's
+    /// The compact island's right side while Synapse works (`ActivityFace.workingTrailing`): the app's
     /// icon, or the run's time where the app is not known.
     private func workingCompact(app: String?) -> ActivityFace.Compact {
         if ActivityFace.workingTrailing == .icon, let app { return .app(app, since: since) }
@@ -243,7 +243,7 @@ extension PokiState {
     func face(stale: Bool) -> ActivityFace {
         var face = baseFace
         face.caller = caller
-        // During a talk the card and the island carry End, while Poki listens, speaks or works on a step
+        // During a talk the card and the island carry End, while Synapse listens, speaks or works on a step
         // of the talk. Anything that needs the person (an approval, a hand-off) or tells of a problem
         // keeps them to itself.
         face.endsTalk = voice != nil && (phase == .idle || phase == .working) && !stale
@@ -334,7 +334,7 @@ extension PokiState {
                     bear: .checking, size: .asking,
                     meta: .text(String(activity: "Settings")),
                     content: pin.count == 6 ? "\(pin.prefix(3)) \(pin.suffix(3))" : pin, contentIsCode: true,
-                    subtitle: String(activity: "Tap Pair with Poki, then enter this code."), subtitleLines: 2,
+                    subtitle: String(activity: "Tap Pair with Synapse, then enter this code."), subtitleLines: 2,
                     bottom: .none,
                     compact: .code(pin),
                     link: ActivityLink.setup("pairing"))
@@ -344,7 +344,7 @@ extension PokiState {
                 bear: .checking, size: .working,
                 meta: .text(String(activity: "Settings")),
                 content: String(activity: "Pair in Settings"),
-                subtitle: String(activity: "Open Pair with Poki there. The code shows up here."), subtitleLines: 2,
+                subtitle: String(activity: "Open Pair with Synapse there. The code shows up here."), subtitleLines: 2,
                 bottom: .none,
                 compact: .symbol("link", .accent),
                 link: ActivityLink.setup("pairing"))
@@ -374,9 +374,9 @@ extension PokiState {
         case .idle:
             if let voice {
                 let (line, hint, bear): (String, String, ActivityBear) = switch voice {
-                case .listening: (StatusWord.listening.text, String(activity: "Talk with Poki"), .ready)
+                case .listening: (StatusWord.listening.text, String(activity: "Talk with Synapse"), .ready)
                 case .thinking: (StatusWord.thinking.text, String(activity: "Working out the next step."), .thinking)
-                case .speaking: (StatusWord.speaking.text, String(activity: "Talk with Poki"), .ready)
+                case .speaking: (StatusWord.speaking.text, String(activity: "Talk with Synapse"), .ready)
                 }
                 return ActivityFace(
                     symbol: "waveform",
@@ -425,23 +425,23 @@ extension PokiState {
         case "Loopback Off", "Turn On Loopback", "Can’t Reach iPhone":
             return (String(activity: "Turn On Loopback"), String(activity: "In your proxy app, or connect LocalDevVPN."))
         case "No Internet", "Connect to the Internet":
-            return (String(activity: "Connect to the Internet"), String(activity: "Poki needs it once after each restart, then tries again."))
+            return (String(activity: "Connect to the Internet"), String(activity: "Synapse needs it once after each restart, then tries again."))
         case "Disk Image Outdated", "Update the Disk Image":
-            return (String(activity: "Update the Disk Image"), String(activity: "Open Poki's setup to download the latest one."))
+            return (String(activity: "Update the Disk Image"), String(activity: "Open Synapse's setup to download the latest one."))
         case "Fetching Disk Image", "Downloading the Disk Image":
-            return (String(activity: "Downloading the Disk Image"), String(activity: "Poki downloads it again by itself."))
+            return (String(activity: "Downloading the Disk Image"), String(activity: "Synapse downloads it again by itself."))
         case "Pairing Refused", "Pair Again":
-            return (String(activity: "Pair Again"), String(activity: "In Poki's setup."))
+            return (String(activity: "Pair Again"), String(activity: "In Synapse's setup."))
         case "Loopback or Pairing":
-            return (String(activity: "Turn On Loopback"), String(activity: "In your proxy app, or pair again in Poki's setup."))
+            return (String(activity: "Turn On Loopback"), String(activity: "In your proxy app, or pair again in Synapse's setup."))
         case "Developer Mode Off", "Check Developer Mode", "Turn On Developer Mode":
             return (String(activity: "Turn On Developer Mode"), String(activity: "Privacy & Security › Developer Mode, then restart."))
-        case "Poki Runner Missing", "Poki Runner Didn’t Start", "Install Poki Runner":
-            return (String(activity: "Install Poki Runner"), String(activity: "With the same signing tool and Apple ID as Poki."))
+        case "Synapse Runner Missing", "Synapse Runner Didn’t Start", "Install Synapse Runner":
+            return (String(activity: "Install Synapse Runner"), String(activity: "With the same signing tool and Apple ID as Synapse."))
         case "Update iOS":
             return (String(activity: "Update iOS"), String(activity: "This feature requires a newer version of iOS."))
         default:
-            return (ActivityWords.local(headline), String(activity: "Open Poki to fix it."))
+            return (ActivityWords.local(headline), String(activity: "Open Synapse to fix it."))
         }
     }
 
@@ -449,18 +449,18 @@ extension PokiState {
     /// matching ESP-139 final board 02.
     private static func setupPresentation(for title: String) -> (String, String?) {
         switch title {
-        case "Poki Runner", "Install Poki Runner":
-            return (String(activity: "Install Poki Runner"), String(activity: "General › VPN & Device Management. Trust Poki Runner's developer."))
+        case "Synapse Runner", "Install Synapse Runner":
+            return (String(activity: "Install Synapse Runner"), String(activity: "General › VPN & Device Management. Trust Synapse Runner's developer."))
         case "Developer Mode", "Turn On Developer Mode":
             return (String(activity: "Turn On Developer Mode"), String(activity: "Privacy & Security › Developer Mode. Restart, then tap Turn On."))
         case "Loopback", "Turn On Loopback":
-            return (String(activity: "Turn On Loopback"), String(activity: "In your proxy app, or connect LocalDevVPN. Then come back to Poki."))
+            return (String(activity: "Turn On Loopback"), String(activity: "In your proxy app, or connect LocalDevVPN. Then come back to Synapse."))
         case "Pairing", "Pair This iPhone":
-            return (String(activity: "Pair This iPhone"), String(activity: "Privacy & Security › Developer Mode › Pair with Poki."))
+            return (String(activity: "Pair This iPhone"), String(activity: "Privacy & Security › Developer Mode › Pair with Synapse."))
         case "UI Automation", "Allow UI Automation":
             return (String(activity: "Allow UI Automation"), String(activity: "Developer › Enable UI Automation."))
-        case "Background", "Let Poki Stay On":
-            return (String(activity: "Let Poki Stay On"), String(activity: "Allow location While Using the App, and keep Live Activities on."))
+        case "Background", "Let Synapse Stay On":
+            return (String(activity: "Let Synapse Stay On"), String(activity: "Allow location While Using the App, and keep Live Activities on."))
         default:
             return (ActivityWords.local(title), nil)
         }
@@ -493,7 +493,7 @@ extension PokiActivityAttributes.Handoff {
         if let text, !text.isEmpty { return text }
         switch kind {
         case .runnerPasscode: return String(activity: "iOS asks for it once after a restart. The agent waits.")
-        case .automationPasscode: return String(activity: "iOS asks after Poki restarts or 8 hours later. The agent waits.")
+        case .automationPasscode: return String(activity: "iOS asks after Synapse restarts or 8 hours later. The agent waits.")
         case .payment: return String(activity: "The agent does not pay for you. It waits, then carries on.")
         default: return String(activity: "The agent can't act on this screen. It waits for you.")
         }

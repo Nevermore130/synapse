@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// check-testing-options.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Poki on a simulator through Poki MCP and
+// check-testing-options.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP and
 // checks that General › Testing Options still has 752's Diagnostics tools: the automation path switch with its
-// probes and the Background Hold experiment, and that the switch moves Poki to Poki Runner after a restart.
+// probes and the Background Hold experiment, and that the switch moves Synapse to Synapse Runner after a restart.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -12,10 +12,10 @@ assert(clientRoot && device && output, 'Usage: check-testing-options.mjs POKI_MC
 assert(device.startsWith('ESP-460 '), 'Use the dedicated ESP-460 simulator');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });
-const bundle = 'nz.zheha.poki';
+const bundle = 'com.jettzhang.synapse';
 
 const pause = ms => execFileSync('sleep', [String(ms / 1000)]);
-/// One Poki MCP call. A read can fail while a menu is still closing, so reads try again twice.
+/// One Synapse MCP call. A read can fail while a menu is still closing, so reads try again twice.
 function call(name, args = {}) {
   const tries = ['list_elements', 'save_screenshot'].includes(name) ? 3 : 1;
   for (let attempt = 1; ; attempt++) {
@@ -38,16 +38,16 @@ const devices = JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', '
 const udid = Object.values(devices).flat().find(d => d.name === device && d.state === 'Booted')?.udid;
 assert(udid, `${device} must be booted`);
 // The simulator's preferences daemon keeps the app's own view of its settings, so changing the plist from
-// outside does not reach Poki. The check reads the saved value and sets the path through the app itself.
+// outside does not reach Synapse. The check reads the saved value and sets the path through the app itself.
 const preferences = join(execFileSync('xcrun', ['simctl', 'get_app_container', udid, bundle, 'data'], { encoding: 'utf8' }).trim(),
   'Library/Preferences', bundle);
 const savedPath = () => {
   try { return execFileSync('xcrun', ['simctl', 'spawn', udid, 'defaults', 'read', preferences, 'automationPath'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
   catch { return null; }
 };
-// Quits Poki and waits for it, so the next launch reads the path afresh.
+// Quits Synapse and waits for it, so the next launch reads the path afresh.
 const quit = () => { try { execFileSync('xcrun', ['simctl', 'terminate', udid, bundle], { stdio: 'ignore' }); } catch {} pause(1000); };
-const note = 'Takes effect when Poki starts again.';
+const note = 'Takes effect when Synapse starts again.';
 const pickerText = () => { const p = named(elements(), 'actions go through'); return `${p?.label ?? ''} ${p?.value ?? ''}`; };
 /// Chooses a path on the open Testing Options page.
 function choose(label) {
@@ -58,12 +58,12 @@ function choose(label) {
   assert(item, `The switch must offer ${label}`);
   tap(item);
 }
-/// Starts Poki on its own path, as a new install does, whatever an earlier run left.
+/// Starts Synapse on its own path, as a new install does, whatever an earlier run left.
 function startOnPokiItself() {
   quit();
   openTestingOptions();
-  if (/Poki itself/.test(pickerText())) return;
-  choose('Poki itself');
+  if (/Synapse itself/.test(pickerText())) return;
+  choose('Synapse itself');
   quit();
   openTestingOptions();
 }
@@ -102,8 +102,8 @@ const evidence = {};
 try {
   startOnPokiItself();
   evidence.pickerBefore = pickerText();
-  assert.match(evidence.pickerBefore, /Poki itself/, 'Poki must start on its own path');
-  assert(!named(elements(), note), 'Poki must be running on the path the switch shows');
+  assert.match(evidence.pickerBefore, /Synapse itself/, 'Synapse must start on its own path');
+  assert(!named(elements(), note), 'Synapse must be running on the path the switch shows');
   shot('testing-options');
   const tools = ['actions go through', 'Port 8100', 'Compare both paths (5 rounds)', 'Self test', 'Background Hold', 'Start Hold'];
   const found = find(tools);
@@ -114,19 +114,19 @@ try {
   // Back to the top by opening the page again: a downward swipe on this sheet would close it.
   quit();
   openTestingOptions();
-  choose('Poki Runner');
+  choose('Synapse Runner');
   shot('switched-to-runner');
   evidence.savedAfterTap = savedPath();
-  assert.equal(evidence.savedAfterTap, 'runner', 'Choosing Poki Runner must save it');
+  assert.equal(evidence.savedAfterTap, 'runner', 'Choosing Synapse Runner must save it');
   assert(named(elements(), note), 'The switch must say it takes effect on the next start');
 
   quit();
   openTestingOptions();
   evidence.pickerAfterRestart = pickerText();
-  assert.match(evidence.pickerAfterRestart, /Poki Runner/, 'After a restart the switch must read Poki Runner');
-  assert(!named(elements(), note), 'After a restart Poki must run on Poki Runner');
+  assert.match(evidence.pickerAfterRestart, /Synapse Runner/, 'After a restart the switch must read Synapse Runner');
+  assert(!named(elements(), note), 'After a restart Synapse must run on Synapse Runner');
   shot('runner-after-restart');
-  console.log('PASS: Testing Options has the path switch, its probes and Background Hold; Poki Runner takes over after a restart');
+  console.log('PASS: Testing Options has the path switch, its probes and Background Hold; Synapse Runner takes over after a restart');
 } catch (error) {
   console.error(error.message.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, '<device>'));
   process.exitCode = 1;

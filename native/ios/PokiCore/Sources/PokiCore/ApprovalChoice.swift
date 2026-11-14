@@ -1,7 +1,7 @@
 import Foundation
 
 /// How the owner answers a step the rules hold back that is not a payment, a deletion or Wallet:
-/// in words in Poki's chat, on an Allow card, or not at all (the app's Approvals page).
+/// in words in Synapse's chat, on an Allow card, or not at all (the app's Approvals page).
 public enum ApprovalMode: String, CaseIterable, Identifiable, Sendable {
     case reply, confirm, off
     public var id: String { rawValue }

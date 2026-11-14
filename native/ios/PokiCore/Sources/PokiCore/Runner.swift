@@ -161,7 +161,7 @@ public final class Runner: @unchecked Sendable {
     /// Settings for every session. WDA waits after each gesture until the app has been still for up
     /// to `animationCoolOffTimeout` (2 s) and before each event until it is idle for up to
     /// `waitForIdleTimeout` (10 s); an app that never stops animating (a feed with videos) used all of
-    /// both on every drag. Poki pauses briefly itself and the model reads the screen after.
+    /// both on every drag. Synapse pauses briefly itself and the model reads the screen after.
     ///
     /// `accessibilityDeadline` (WDA #1210, off by default): before reading an app's tree WDA checks
     /// that the app's event loop answers within this time, and fails the read if not. Without it a
@@ -242,7 +242,7 @@ public final class Runner: @unchecked Sendable {
         state.update { $0.misses = 0 }
         let parsed = (try? JSON.parse(result.body)) ?? (result.body.isEmpty ? .object([:]) : ["value": .string(String(decoding: result.body, as: UTF8.self))])
         let value = parsed["value"] ?? parsed
-        // An answer is the runner through with what it was finishing, unless Poki's own process still
+        // An answer is the runner through with what it was finishing, unless Synapse's own process still
         // holds that request (it answers others beside it).
         if queued, (transport as? LocalRunner)?.holdsARequest != true { stall.value = nil }
         if let code = value["error"]?.string {
@@ -288,7 +288,7 @@ public final class Runner: @unchecked Sendable {
             guard let wedgedAfter = self?.wedgedAfter else { return }
             try? await Task.sleep(nanoseconds: UInt64(max(0, wedgedAfter) * 1_000_000_000))
             guard let self, let s = self.stall.value, s.since == stalled.since else { return }
-            // Poki's own process says in its status what its queue is serving (WDA's status does not):
+            // Synapse's own process says in its status what its queue is serving (WDA's status does not):
             // a request within the time testmanagerd itself gives one is busy, not wedged, and a
             // restart would bring nothing back (ESP-464: a chat app that did not answer for 38 s). It
             // is watched again. A status that says nothing of it (WDA's) leads to the probe of the queue

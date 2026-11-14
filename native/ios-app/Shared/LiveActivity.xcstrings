@@ -361,19 +361,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki’s carrying on"
+            "value" : "Synapse’s carrying on"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 接着办"
+            "value" : "Synapse 接着办"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 接著辦"
+            "value" : "Synapse 接著辦"
           }
         }
       }
@@ -493,19 +493,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki’s carrying on"
+            "value" : "Synapse’s carrying on"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 接着办"
+            "value" : "Synapse 接着办"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 接著辦"
+            "value" : "Synapse 接著辦"
           }
         }
       }
@@ -1070,7 +1070,7 @@
         }
       }
     },
-    "General › VPN & Device Management. Trust Poki Runner's developer." : {
+    "General › VPN & Device Management. Trust Synapse Runner's developer." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1133,7 +1133,7 @@
         }
       }
     },
-    "In Poki's setup." : {
+    "In Synapse's setup." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1145,7 +1145,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pair again in Poki Setup."
+            "value" : "Pair again in Synapse Setup."
           }
         },
         "zh-Hant" : {
@@ -1179,7 +1179,7 @@
         }
       }
     },
-    "In your proxy app, or connect LocalDevVPN. Then come back to Poki." : {
+    "In your proxy app, or connect LocalDevVPN. Then come back to Synapse." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1202,7 +1202,7 @@
         }
       }
     },
-    "In your proxy app, or pair again in Poki's setup." : {
+    "In your proxy app, or pair again in Synapse's setup." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1225,30 +1225,30 @@
         }
       }
     },
-    "Install Poki Runner" : {
+    "Install Synapse Runner" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安装 Poki Runner"
+            "value" : "安装 Synapse Runner"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Install Poki Runner"
+            "value" : "Install Synapse Runner"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安裝 Poki Runner"
+            "value" : "安裝 Synapse Runner"
           }
         }
       }
     },
-    "Let Poki Stay On" : {
+    "Let Synapse Stay On" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1260,7 +1260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let Poki Stay On"
+            "value" : "Let Synapse Stay On"
           }
         },
         "zh-Hant" : {
@@ -1505,76 +1505,76 @@
         }
       }
     },
-    "Open Pair with Poki there. The code shows up here." : {
+    "Open Pair with Synapse there. The code shows up here." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点“与 Poki 配对”看配对码"
+            "value" : "点“与 Synapse 配对”看配对码"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Pair with Poki there. Code appears here."
+            "value" : "Tap Pair with Synapse there. Code appears here."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點「與 Poki 配對」看配對碼"
+            "value" : "點「與 Synapse 配對」看配對碼"
           }
         }
       }
     },
-    "Open Poki" : {
+    "Open Synapse" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Poki"
+            "value" : "打开 Synapse"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Poki"
+            "value" : "Open Synapse"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟 Poki"
+            "value" : "開啟 Synapse"
           }
         }
       }
     },
-    "Open Poki to fix it." : {
+    "Open Synapse to fix it." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Poki 处理"
+            "value" : "打开 Synapse 处理"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Poki to fix it."
+            "value" : "Open Synapse to fix it."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟 Poki 處理"
+            "value" : "開啟 Synapse 處理"
           }
         }
       }
     },
-    "Open Poki's setup to download the latest one." : {
+    "Open Synapse's setup to download the latest one." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1586,7 +1586,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Setup in Poki to download the latest image."
+            "value" : "Open Setup in Synapse to download the latest image."
           }
         },
         "zh-Hant" : {
@@ -1923,24 +1923,24 @@
         }
       }
     },
-    "Poki Runner" : {
+    "Synapse Runner" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki Runner"
+            "value" : "Synapse Runner"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki Runner"
+            "value" : "Synapse Runner"
           }
         }
       }
     },
-    "Poki Runner Didn’t Start" : {
+    "Synapse Runner Didn’t Start" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -1958,52 +1958,52 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki Runner Didn’t Start"
+            "value" : "Synapse Runner Didn’t Start"
           }
         }
       }
     },
-    "Poki Runner Missing" : {
+    "Synapse Runner Missing" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少 Poki Runner"
+            "value" : "缺少 Synapse Runner"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少 Poki Runner"
+            "value" : "缺少 Synapse Runner"
           }
         }
       }
     },
-    "Poki downloads it again by itself." : {
+    "Synapse downloads it again by itself." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 会自动重下"
+            "value" : "Synapse 会自动重下"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki retries the download automatically."
+            "value" : "Synapse retries the download automatically."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 會自動重下"
+            "value" : "Synapse 會自動重下"
           }
         }
       }
     },
-    "Poki needs it once after each restart, then tries again." : {
+    "Synapse needs it once after each restart, then tries again." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -2015,7 +2015,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki needs internet once after each restart, then retries automatically."
+            "value" : "Synapse needs internet once after each restart, then retries automatically."
           }
         },
         "zh-Hant" : {
@@ -2026,7 +2026,7 @@
         }
       }
     },
-    "Poki’s messaging %@" : {
+    "Synapse’s messaging %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2049,7 +2049,7 @@
         }
       }
     },
-    "Poki’s paired" : {
+    "Synapse’s paired" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2203,7 +2203,7 @@
         }
       }
     },
-    "Privacy & Security › Developer Mode › Pair with Poki." : {
+    "Privacy & Security › Developer Mode › Pair with Synapse." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -2215,7 +2215,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privacy & Security › Developer Mode › Pair with Poki."
+            "value" : "Privacy & Security › Developer Mode › Pair with Synapse."
           }
         },
         "zh-Hant" : {
@@ -2679,19 +2679,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki skipped this step"
+            "value" : "Synapse skipped this step"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 跳过了这一步"
+            "value" : "Synapse 跳过了这一步"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 跳過了這一步"
+            "value" : "Synapse 跳過了這一步"
           }
         }
       }
@@ -2719,19 +2719,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki stopped"
+            "value" : "Synapse stopped"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 停下了"
+            "value" : "Synapse 停下了"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki 停下了"
+            "value" : "Synapse 停下了"
           }
         }
       }
@@ -2821,19 +2821,19 @@
         }
       }
     },
-    "Talk with Poki" : {
+    "Talk with Synapse" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "和 Poki 对话"
+            "value" : "和 Synapse 对话"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "和 Poki 對話"
+            "value" : "和 Synapse 對話"
           }
         }
       }
@@ -2861,25 +2861,25 @@
         }
       }
     },
-    "Tap Pair with Poki, then enter this code." : {
+    "Tap Pair with Synapse, then enter this code." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点“与 Poki 配对”输配对码"
+            "value" : "点“与 Synapse 配对”输配对码"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Pair with Poki, then enter this code."
+            "value" : "Tap Pair with Synapse, then enter this code."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點「與 Poki 配對」輸配對碼"
+            "value" : "點「與 Synapse 配對」輸配對碼"
           }
         }
       }
@@ -3073,25 +3073,25 @@
         }
       }
     },
-    "This iPhone is ready for Poki" : {
+    "This iPhone is ready for Synapse" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ready for Poki"
+            "value" : "Ready for Synapse"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 iPhone 已可供 Poki 使用"
+            "value" : "此 iPhone 已可供 Synapse 使用"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 iPhone 已可供 Poki 使用"
+            "value" : "此 iPhone 已可供 Synapse 使用"
           }
         }
       }
@@ -3239,7 +3239,7 @@
         }
       }
     },
-    "Type it on the Pair with Poki screen in Settings" : {
+    "Type it on the Pair with Synapse screen in Settings" : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -3257,7 +3257,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter code in Settings › Pair with Poki"
+            "value" : "Enter code in Settings › Pair with Synapse"
           }
         }
       }
@@ -3445,7 +3445,7 @@
         }
       }
     },
-    "With the same signing tool and Apple ID as Poki." : {
+    "With the same signing tool and Apple ID as Synapse." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -3457,7 +3457,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use the same signing tool and Apple Account as Poki."
+            "value" : "Use the same signing tool and Apple Account as Synapse."
           }
         },
         "zh-Hant" : {
@@ -3588,7 +3588,7 @@
         }
       }
     },
-    "iOS asks after Poki restarts or 8 hours later. The agent waits." : {
+    "iOS asks after Synapse restarts or 8 hours later. The agent waits." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
@@ -3696,7 +3696,7 @@
         }
       }
     },
-    "Setting up Poki" : {
+    "Setting up Synapse" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -3713,7 +3713,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setting up Poki"
+            "value" : "Setting up Synapse"
           }
         }
       }

@@ -1,11 +1,11 @@
-Poki/Assets.xcassets/
-PokiWidgets/Assets.xcassets/
+Synapse/Assets.xcassets/
+SynapseWidgets/Assets.xcassets/
 *.xcodeproj/
 # Written by xcodegen from project.yml.
-Poki/Info.plist
-Poki/Poki.entitlements
-Poki/PokiLocal.entitlements
-PokiWidgets/Info.plist
-PokiWidgets/PokiWidgets.entitlements
-PokiTunnel/Info.plist
-PokiTunnel/PokiTunnel.entitlements
+Synapse/Info.plist
+Synapse/Synapse.entitlements
+Synapse/SynapseLocal.entitlements
+SynapseWidgets/Info.plist
+SynapseWidgets/SynapseWidgets.entitlements
+SynapseTunnel/Info.plist
+SynapseTunnel/SynapseTunnel.entitlements

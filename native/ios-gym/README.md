@@ -1,7 +1,7 @@
-# Poki Gym
+# Synapse Gym
 
 A small iPhone app for the iOS Simulator with one screen per case that trips UI automation. The
-look/do scenarios in `native/ios/PokiCore` run against it (bundle id `nz.zheha.poki.gym`).
+look/do scenarios in `native/ios/PokiCore` run against it (bundle id `com.jettzhang.synapse.gym`).
 
 Open a scenario with `xcrun simctl openurl <udid> pokigym://<scenario>`, or from the menu:
 
@@ -37,9 +37,9 @@ does not move the screen. It runs on both automation paths in `.github/workflows
 - job `scorecard` (the runner path): `check/main.swift` builds it as one more executable of the
   PokiCore package from the same branch and calls PokiCore's MCP handler against a real
   WebDriverAgent on the simulator. Table in the job summary and the `gym-scorecard` artifact.
-- job `scorecard-inprocess` (the in-process path, the app's default): Poki itself, built Debug for
+- job `scorecard-inprocess` (the in-process path, the app's default): Synapse itself, built Debug for
   the simulator, runs it through its own PokiCore and in-process session when launched with
-  `-pokiInProcess gym` (`Poki/Debug/InProcessProbe.swift`); approvals are answered as the owner
+  `-pokiInProcess gym` (`Synapse/Debug/InProcessProbe.swift`); approvals are answered as the owner
   would on the Live Activity. Table in the job summary and the `gym-scorecard-inprocess` artifact,
   with `Documents/gym-scorecard.txt` and the pictures. The faults that kill the runner from outside
   are the runner path's only.

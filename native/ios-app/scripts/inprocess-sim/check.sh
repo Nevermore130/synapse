@@ -1,11 +1,11 @@
 #!/bin/bash
 # check.sh [--apps|--cycle] [NATIVE_DIR]
-# On a new simulator, Poki's in-process code (NATIVE_DIR, default this checkout's Poki/Native) reads the
+# On a new simulator, Synapse's in-process code (NATIVE_DIR, default this checkout's Synapse/Native) reads the
 # fixture app's element tree, taps its text field, types, and reads the value and keyboard focus back.
 # The tree must hold every labelled element that the simulator's own accessibility reader
 # (native/simulator.m) reports for the same screen. With --apps it instead launches the fixture, launches
 # Settings, activates the fixture (the same process returns), launches it again (a new process) and
-# terminates it. With --cycle the field check runs after the session was closed and opened again, as Poki
+# terminates it. With --cycle the field check runs after the session was closed and opened again, as Synapse
 # does when it is idle. POKI_CHECK_IPAD=1 runs the same check on an iPad. (An iPhone-only app on iPad reports
 # its elements in its own scaled coordinates with the origin at 0,0, so taps from its tree miss: not handled yet); a touch sent while closed must not use the closed session (refused, or a new one). The simulator is deleted afterwards.
 set -euo pipefail
@@ -14,7 +14,7 @@ MODE=field
 if [ "${1:-}" = "--apps" ]; then MODE=apps; shift; fi
 if [ "${1:-}" = "--cycle" ]; then MODE=cycle; shift; fi
 REPO="$(cd "$HERE/../../../.." && pwd)"
-NATIVE="$(cd "${1:-$REPO/native/ios-app/Poki/Native}" && pwd)"
+NATIVE="$(cd "${1:-$REPO/native/ios-app/Synapse/Native}" && pwd)"
 X="$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer"
 TEXT="${POKI_CHECK_TEXT:-ESP173 读屏}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/poki-inprocess.XXXXXX")"
@@ -52,7 +52,7 @@ xcrun simctl install "$UDID" "$FIXTURE"
 export SIMCTL_CHILD_POKI_SIMULATOR_DEVELOPER_DIR="$X"
 export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$X/Library/Frameworks:$X/Library/PrivateFrameworks"
 export SIMCTL_CHILD_DYLD_LIBRARY_PATH="$X/usr/lib"
-# POKI_INPROCESS_OWNED_SESSION=1 makes Poki open its own daemon session instead of XCTest's shared one.
+# POKI_INPROCESS_OWNED_SESSION=1 makes Synapse open its own daemon session instead of XCTest's shared one.
 [ -n "${POKI_INPROCESS_OWNED_SESSION:-}" ] && export SIMCTL_CHILD_POKI_INPROCESS_OWNED_SESSION=1
 DOCS="$(xcrun simctl get_app_container "$UDID" local.poki.inprocess-check data)/Documents"
 if [ "$MODE" = apps ]; then

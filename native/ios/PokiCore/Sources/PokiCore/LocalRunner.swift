@@ -13,7 +13,7 @@ import FoundationNetworking
 /// and half a second, as `Runner` waits). Seen on the phone (ESP-464): a chat app did not answer for
 /// 38 s, the read that asked it held the queue all that time, and the watchdog restarted the session,
 /// which brought nothing back. The request goes on on its own thread and is *held*: the phone's
-/// testmanagerd serves one request at a time (its log: nothing else of Poki's was taken while that
+/// testmanagerd serves one request at a time (its log: nothing else of Synapse's was taken while that
 /// snapshot waited 37 s), so until the held one is through, anything that needs testmanagerd is
 /// answered at once, not sent, rather than waiting behind it and landing after the agent was told it
 /// failed. What needs only this process (the screen size, the clipboard, settings) is answered as usual.
