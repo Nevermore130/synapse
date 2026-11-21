@@ -95,7 +95,19 @@ native/ios-app/scripts/dev-shots.sh build/shots
 
 ### 装到真机
 
-这一步还没有验证过。应用需要用你自己的 Apple 账户签名：付费开发者账户用 `native/ios-app/project.yml`；免费账户不能使用网络扩展，要用 `native/ios-app/project-external.yml`，并在手机上另装一个能把 `10.7.0.1` 连回本机的 VPN 应用（例如 LocalDevVPN）。免费账户的签名 7 天后过期。细节见 [native/ios-app/README.md](native/ios-app/README.md)。
+```sh
+# 真机用的 PokiLauncher 库。dev-sim.sh 只建模拟器的那一份；
+# 少了这一份，Xcode 在链接时报 Library 'poki_launcher' not found
+native/launcher/fetch-idevice.sh
+CARGO_TARGET_DIR=native/launcher/target mise exec -- cargo build --release --locked \
+  --target aarch64-apple-ios --manifest-path native/launcher/Cargo.toml
+
+open native/ios-app/Synapse.xcodeproj
+```
+
+在 Xcode 的 Signing & Capabilities 里给 Synapse、SynapseWidgets 和 SynapseTunnel 选自己的 Team，运行目标选手机，然后运行。工程文件是 XcodeGen 生成的，`dev-sim.sh` 每次都会重新生成它，在 Xcode 里选的 Team 随之清空，要再选一次。
+
+验证过的只到这里：真机版本在不签名时能构建通过。装到手机上之后的步骤还没有验证过。应用需要用你自己的 Apple 账户签名：付费开发者账户用 `native/ios-app/project.yml`；免费账户不能使用网络扩展，要用 `native/ios-app/project-external.yml`，并在手机上另装一个能把 `10.7.0.1` 连回本机的 VPN 应用（例如 LocalDevVPN）。免费账户的签名 7 天后过期。细节见 [native/ios-app/README.md](native/ios-app/README.md)。
 
 ## 测试
 
