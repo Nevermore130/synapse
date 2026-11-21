@@ -62,6 +62,9 @@ iPhone 之所以能操作自己，是因为应用借用了 Xcode 做 UI 测试�
 ```sh
 mise install
 
+# xcode-select -p 指向的不是 Xcode 时，先让这个终端里的 xcrun 用 Xcode
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+
 # 建一台专用的模拟器，只需做一次。可用的机型见 xcrun simctl list devicetypes
 mkdir -p build
 xcrun simctl create "Synapse Dev" "iPhone 18 Pro" > build/sim-udid
@@ -69,10 +72,12 @@ xcrun simctl create "Synapse Dev" "iPhone 18 Pro" > build/sim-udid
 # 构建并装进模拟器。第一次要下载依赖、编译 Rust，会慢一些；之后大约 20 秒
 native/ios-app/scripts/dev-sim.sh
 
-# 打开看看
-open -a Simulator
+# 启动应用，再打开模拟器的窗口
 xcrun simctl launch "$(cat build/sim-udid)" com.jettzhang.synapse
+open -a DeviceHub   # Xcode 27；Xcode 26 是 open -a Simulator
 ```
+
+Xcode 27 里没有 Simulator 这个应用了，模拟器的画面在 Device Hub 里，按名字找 Synapse Dev。不开窗口也能看到画面：`xcrun simctl io "$(cat build/sim-udid)" screenshot build/now.png`。
 
 模拟器上没有真实的开发者服务，所以应用不会真的去操作别的应用。想看各种状态下的界面，用启动参数打开示例场景：
 
