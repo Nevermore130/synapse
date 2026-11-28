@@ -1,10 +1,39 @@
+# What the scripts download: npm packages and the idevice checkout (native/launcher/fetch-idevice.sh)
 node_modules/
-build/
 .deps/
+mise.local.toml
+
+# Build output: Xcode and the dev scripts (build/), Cargo (target/), SwiftPM (.build/), bundlers (dist/)
+build/
+target/
+.build/
+dist/
+DerivedData/
+*.xcarchive/
+*.xcresult/
+*.ipa
+__pycache__/
+*.pyc
+
+# Xcode: the project XcodeGen writes from native/ios-gym/project.yml (native/ios-app has its own
+# .gitignore), and what Xcode keeps for each person
+native/ios-gym/*.xcodeproj/
+xcuserdata/
+.swiftpm/
+
+# What the tools write while they run
 .runtime/
 *.log
-.DS_Store
+
+# Secrets: environment files, iPhone pairing files and signing material
 .env
 .env.*
-native/launcher/target/
-.swiftpm/
+!.env.example
+*.mobiledevicepairing
+*.mobileprovision
+*.p12
+
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
