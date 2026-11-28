@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Publishes one already-built Poki under a name that installed clients can install, next to the
-# releases the workflows make. Poki offers an update by the build number in the IPA's
+# Publishes one already-built Synapse under a name that installed clients can install, next to the
+# releases the workflows make. Synapse offers an update by the build number in the IPA's
 # file name and installs it only when the signed copy reports the same number, so a Beta named
-# Poki-external-0.4.0-beta.1.ipa never installs from the iPhone; and both Poki and Poki Setup keep
-# one Poki-signing.zip per release tag, so a rolling tag can pair a new build with an old zip.
+# Synapse-external-0.4.0-beta.1.ipa never installs from the iPhone; and both Synapse and Synapse Setup keep
+# one Synapse-signing.zip per release tag, so a rolling tag can pair a new build with an old zip.
 # See docs/release-channels.md, "Installed clients".
 #
 #   publish-compat.sh alpha <version> <build> [check|draft|public] [--confirm <tag>]
@@ -33,17 +33,17 @@ while [ $# -gt 0 ]; do
     *) usage ;;
   esac
 done
-REPO="${GH_REPO:-JosssphZhou/poki}"
+REPO="${GH_REPO:-Nevermore130/synapse}"
 # The external entitlements of builds 752, 1130 and 1174, as old clients read them from the zip.
 KNOWN_ENTITLEMENTS="c38bcbe3e3e0915c27edc11f8ab59a4fcf7b995b0b78f6ed0195d439a0b5de93"
 ALPHA_TAG="app-$VERSION-alpha.$BUILD"
 case "$KIND" in
-  alpha) TAG="$ALPHA_TAG"; TITLE="Poki v$VERSION ($BUILD) Alpha"; WHAT="Alpha build $BUILD" ;;
-  beta) TAG="ios-beta-$VERSION-$BUILD"; TITLE="Poki v$VERSION Beta (build $BUILD)"; WHAT="the Beta of Poki $VERSION, build $BUILD" ;;
+  alpha) TAG="$ALPHA_TAG"; TITLE="Synapse v$VERSION ($BUILD) Alpha"; WHAT="Alpha build $BUILD" ;;
+  beta) TAG="ios-beta-$VERSION-$BUILD"; TITLE="Synapse v$VERSION Beta (build $BUILD)"; WHAT="the Beta of Synapse $VERSION, build $BUILD" ;;
   *) usage ;;
 esac
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$BUILD" =~ ^[0-9]+$ ]] || usage
-IPA="Poki-external-$VERSION-$BUILD.ipa"
+IPA="Synapse-external-$VERSION-$BUILD.ipa"
 commit_of() { gh api "repos/$REPO/commits/$1" --jq .sha 2>/dev/null; }
 
 # ---- The four files, rebuilt from the Pre-alpha run every time, whatever the mode. ----
@@ -53,29 +53,29 @@ if ! SHA="$(commit_of "$ALPHA_TAG")"; then
   [ "$MODE" = check ] || { echo "No $ALPHA_TAG yet: promote the build to Alpha first"; exit 1; }
   ROLLING=app-prealpha-latest
   SHA="$(commit_of "app-$VERSION-prealpha.$BUILD")" || { echo "Neither $ALPHA_TAG nor app-$VERSION-prealpha.$BUILD exists: is $BUILD the build?"; exit 1; }
-  echo "Not promoted to Alpha yet: this checks the Pre-alpha build, so a changed Poki-signing.zip shows before Alpha users get it."
+  echo "Not promoted to Alpha yet: this checks the Pre-alpha build, so a changed Synapse-signing.zip shows before Alpha users get it."
 fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 RUN="$(gh run list -R "$REPO" --workflow prealpha.yml --commit "$SHA" --status success --json databaseId --jq '.[0].databaseId')"
 [ -n "$RUN" ] || { echo "No successful Pre-alpha run built $SHA"; exit 1; }
-gh run download "$RUN" -R "$REPO" --name Poki-unsigned --dir "$WORK/src"
+gh run download "$RUN" -R "$REPO" --name Synapse-unsigned --dir "$WORK/src"
 mkdir "$WORK/dist"
-cp "$WORK/src/Poki-external-unsigned.ipa" "$WORK/dist/$IPA"
-cp "$WORK/src/Poki-signing.zip" "$WORK/dist/"
-git show "$SHA:deploy/cf-relay/worker.js" > "$WORK/dist/poki-relay-worker.js"
-(cd "$WORK/dist" && shasum -a 256 "$IPA" poki-relay-worker.js > SHA256SUMS)
+cp "$WORK/src/Synapse-external-unsigned.ipa" "$WORK/dist/$IPA"
+cp "$WORK/src/Synapse-signing.zip" "$WORK/dist/"
+git show "$SHA:deploy/cf-relay/worker.js" > "$WORK/dist/synapse-relay-worker.js"
+(cd "$WORK/dist" && shasum -a 256 "$IPA" synapse-relay-worker.js > SHA256SUMS)
 
 # The file name has to say what the IPA says about itself.
 inside="$(unzip -p "$WORK/dist/$IPA" 'Payload/*.app/Info.plist' | python3 -c 'import plistlib, sys; p = plistlib.loads(sys.stdin.buffer.read()); print(p["CFBundleShortVersionString"], p["CFBundleVersion"])')"
-[ "$inside" = "$VERSION $BUILD" ] || { echo "The IPA is Poki $inside, not $VERSION $BUILD"; exit 1; }
+[ "$inside" = "$VERSION $BUILD" ] || { echo "The IPA is Synapse $inside, not $VERSION $BUILD"; exit 1; }
 
 # The same bytes the channel already carries, so this is a second name, not a second build.
 sum="$(shasum -a 256 "$WORK/dist/$IPA" | cut -d' ' -f1)"
 rolling="$(gh api "repos/$REPO/releases/tags/$ROLLING" --jq ".assets[] | select(.name == \"$IPA\") | .digest")"
 [ "$rolling" = "sha256:$sum" ] || { echo "$ROLLING does not carry $IPA with sha256 $sum (it has: ${rolling:-another build})"; exit 1; }
 
-zip="$WORK/dist/Poki-signing.zip"
+zip="$WORK/dist/Synapse-signing.zip"
 entitlements="$(unzip -Z1 "$zip" | grep -E '(^|/)external/[^/]+\.entitlements$' | LC_ALL=C sort | while read -r f; do printf '%s ' "$(basename "$f")"; unzip -p "$zip" "$f" | shasum -a 256 | cut -d' ' -f1; done | shasum -a 256 | cut -d' ' -f1)"
 
 # One line per file, as GitHub has to report it for the release to be what was checked here.
@@ -83,14 +83,14 @@ entitlements="$(unzip -Z1 "$zip" | grep -E '(^|/)external/[^/]+\.entitlements$' 
 [ "$(wc -l < "$WORK/expected" | tr -d ' ')" -eq 4 ] || { echo "Expected four files to publish, have: $(ls "$WORK/dist" | tr '\n' ' ')"; exit 1; }
 
 cat > "$WORK/notes.md" <<EOF
-This is $WHAT (commit ${SHA:0:7}), the same file as on the Alpha channel, published under its build number so that a Poki that is already installed can update to it from the iPhone.
+This is $WHAT (commit ${SHA:0:7}), the same file as on the Alpha channel, published under its build number so that a Synapse that is already installed can update to it from the iPhone.
 
-If Poki stays on "Finishing the update" after it installs, swipe Poki away in the app switcher and open it again, then read the version in Settings. If the version did not change, update from Poki Setup on your computer. Do not delete Poki: deleting it removes your chats.
+If Synapse stays on "Finishing the update" after it installs, swipe Synapse away in the app switcher and open it again, then read the version in Settings. If the version did not change, update from Synapse Setup on your computer. Do not delete Synapse: deleting it removes your chats.
 EOF
 
 echo "Release: $TAG ($TITLE), prerelease, at $SHA"
 echo "Files:"; (cd "$WORK/dist" && ls -l | sed 1d | awk '{print "  " $NF " (" $5 " bytes)"}')
-echo "IPA: Poki $inside, sha256 $sum, the same as on $ROLLING"
+echo "IPA: Synapse $inside, sha256 $sum, the same as on $ROLLING"
 echo "Entitlements digest: $entitlements$([ "$entitlements" = "$KNOWN_ENTITLEMENTS" ] && echo ' (unchanged since builds 752, 1130 and 1174)' || echo ' (CHANGED: pass it to first-hop-check.mjs --entitlements, and tell the owner before Alpha moves)')"
 [ "$MODE" != check ] || { echo "Notes:"; sed 's/^/  /' "$WORK/notes.md"; echo "Checked only; nothing was uploaded."; exit 0; }
 

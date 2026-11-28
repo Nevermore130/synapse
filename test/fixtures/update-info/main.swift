@@ -1,25 +1,25 @@
 import Foundation
 
 let root = URL(fileURLWithPath: CommandLine.arguments[1])
-let appURL = root.appendingPathComponent("Poki.bundle")
+let appURL = root.appendingPathComponent("Synapse.bundle")
 let contents = appURL.appendingPathComponent("Contents")
 let resources = contents.appendingPathComponent("Resources")
-let plugins = contents.appendingPathComponent("PlugIns/PokiWidgets.appex/Contents")
+let plugins = contents.appendingPathComponent("PlugIns/SynapseWidgets.appex/Contents")
 try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
 try FileManager.default.createDirectory(at: plugins, withIntermediateDirectories: true)
 func plist(_ value: Any) throws -> Data {
     try PropertyListSerialization.data(fromPropertyList: value, format: .xml, options: 0)
 }
 try plist([
-    "CFBundleIdentifier": "nz.zheha.poki.TESTTEAM", "CFBundleVersion": "100",
-    "CFBundleShortVersionString": "0.4.0", "PokiAppGroup": "group.nz.zheha.poki.TESTTEAM",
+    "CFBundleIdentifier": "com.jettzhang.synapse.TESTTEAM", "CFBundleVersion": "100",
+    "CFBundleShortVersionString": "0.4.0", "PokiAppGroup": "group.com.jettzhang.synapse.TESTTEAM",
 ]).write(to: contents.appendingPathComponent("Info.plist"))
-try plist(["CFBundleIdentifier": "nz.zheha.poki.TESTTEAM.widgets"]).write(to: plugins.appendingPathComponent("Info.plist"))
+try plist(["CFBundleIdentifier": "com.jettzhang.synapse.TESTTEAM.widgets"]).write(to: plugins.appendingPathComponent("Info.plist"))
 let profileURL = resources.appendingPathComponent("embedded.mobileprovision")
 func profile(_ certs: [Data]) throws {
     try plist([
         "TeamIdentifier": ["TESTTEAM"], "DeveloperCertificates": certs,
-        "Entitlements": ["application-identifier": "TESTTEAM.nz.zheha.poki.TESTTEAM", "com.apple.security.application-groups": ["group.nz.zheha.poki.TESTTEAM"]],
+        "Entitlements": ["application-identifier": "TESTTEAM.com.jettzhang.synapse.TESTTEAM", "com.apple.security.application-groups": ["group.com.jettzhang.synapse.TESTTEAM"]],
     ]).write(to: profileURL)
 }
 try profile([Data("abc".utf8)])
@@ -34,7 +34,7 @@ precondition(first["version"] as? String == "0.4.0")
 precondition(first["build"] as? String == "100")
 precondition(first["channel"] as? String == "alpha")
 precondition(first["nonce"] as? String == "first-request")
-precondition(first["extensions"] as? [String] == ["nz.zheha.poki.TESTTEAM.widgets"])
+precondition(first["extensions"] as? [String] == ["com.jettzhang.synapse.TESTTEAM.widgets"])
 precondition(first["certificate_sha256"] as? String == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
 precondition(first["key_pkcs8_pem"] == nil)
 try Data(#"{"nonce":"second-request"}"#.utf8).write(to: request)

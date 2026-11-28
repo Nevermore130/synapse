@@ -1,10 +1,10 @@
 name: Feature request
-description: Ask for a task or capability Poki does not handle yet, or propose a design change.
+description: Ask for a task or capability Synapse does not handle yet, or propose a design change.
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
-      value: Open an issue before a large pull request. Agents filing for a user read [AGENTS.md](https://github.com/JosssphZhou/poki/blob/main/AGENTS.md#file-an-issue).
+      value: Open an issue before a large pull request. Agents filing for a user read [docs/agent-guide.md](https://github.com/Nevermore130/synapse/blob/main/docs/agent-guide.md#file-an-issue).
   - type: textarea
     id: task
     attributes:
@@ -16,7 +16,7 @@ body:
     id: today
     attributes:
       label: What happens today
-      description: How Poki handles the task now, or where it stops. Include measurements if this is about speed.
+      description: How Synapse handles the task now, or where it stops. Include measurements if this is about speed.
     validations:
       required: true
   - type: dropdown
@@ -24,10 +24,10 @@ body:
     attributes:
       label: Area
       options:
-        - Poki MCP
-        - Poki Agent
+        - Synapse MCP
+        - Synapse Agent
         - iMessage or Telegram channel
-        - Poki iPhone app or Poki Setup
+        - Synapse iPhone app or Synapse Setup
         - Connection (USB, LAN, Tailscale, relay)
         - Docs
     validations:

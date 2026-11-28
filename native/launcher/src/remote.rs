@@ -281,7 +281,7 @@ mod tests {
         plist::to_writer_xml(&mut file, &dict).unwrap();
         assert_eq!(sending_host(&file).as_deref(), Some("pairing-mac"));
 
-        let path = std::env::temp_dir().join(format!("poki-rp-{}.plist", std::process::id()));
+        let path = std::env::temp_dir().join(format!("synapse-rp-{}.plist", std::process::id()));
         std::fs::write(&path, &file).unwrap();
         let (_, name) = read_pairing_file(&path, Some("flag-name")).unwrap();
         assert_eq!(name, "pairing-mac");

@@ -1,11 +1,11 @@
-# Production bar for Poki (iPhone app, runner, relay)
+# Production bar for Synapse (iPhone app, runner, relay)
 
 Pass or fail, with evidence. "Phone" means a check that needs the owner's iPhone; everything else is
 checked on CI or by reading the code. Updated each round with the commit that shows it.
 
 | # | Item | How it is checked | State |
 |---|------|-------------------|-------|
-| 1 | Fresh user to a working Claude connector in under 5 min using only Poki's screens (install and trust, Developer Mode, loopback, pairing, disk image, connector); every failure screen names its own fix | Phone; failure screens on CI (home Issue cards, Setup steps) | Failure screens done; flow needs the phone |
+| 1 | Fresh user to a working Claude connector in under 5 min using only Synapse's screens (install and trust, Developer Mode, loopback, pairing, disk image, connector); every failure screen names its own fix | Phone; failure screens on CI (home Issue cards, Setup steps) | Failure screens done; flow needs the phone |
 | 2 | No hangs: every tool call answers within 25 s (46 s while an approval waits); a 200-call soak with runner kills, lock, Wi-Fi toggles and backgrounding needs no manual recovery | PokiCore soak test (server session); phone soak | Soak test being added; phone soak open |
 | 3 | Speed: a first-time agent does the screenshot task under 20 s and the note task under 10 s, no task-specific hints | Phone | Open |
 | 4 | Real life: background 10 min, lock 5 min, reboot (disk image remounts by itself), Wi-Fi to cellular; each recovers alone or says the one thing to do | Phone; recovery texts on CI | Open |

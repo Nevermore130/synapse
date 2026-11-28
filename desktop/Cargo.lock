@@ -4478,108 +4478,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "poki-setup-app"
-version = "0.2.2"
-dependencies = [
- "log",
- "poki-setup-core",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-dialog",
- "tauri-plugin-log",
- "tauri-plugin-opener",
- "tokio",
- "tracing",
- "window-vibrancy 0.6.0",
-]
-
-[[package]]
-name = "poki-setup-bridge"
-version = "0.2.2"
-dependencies = [
- "base64 0.22.1",
- "poki-setup-core",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "poki-setup-cli"
-version = "0.2.2"
-dependencies = [
- "anyhow",
- "clap",
- "poki-setup-core",
- "qrcode",
- "rpassword",
- "serde",
- "serde_json",
- "tokio",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "poki-setup-core"
-version = "0.2.2"
-dependencies = [
- "aes",
- "aes-gcm",
- "apple-codesign",
- "base64 0.22.1",
- "cbc",
- "cms",
- "der",
- "directories",
- "ed25519-dalek",
- "futures-util",
- "hex",
- "hmac",
- "idevice",
- "keyring",
- "libloading 0.8.9",
- "local-ip-address",
- "num-bigint",
- "num-traits",
- "objc2",
- "objc2-foundation",
- "pbkdf2",
- "pkcs8",
- "plist",
- "qrcode",
- "rand 0.8.8",
- "rcgen",
- "reqwest 0.12.28",
- "rsa",
- "rustls",
- "rustls-pemfile",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "spki",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tokio-tungstenite",
- "tracing",
- "uuid",
- "walkdir",
- "webpki-roots 1.0.11",
- "x509-cert",
- "x509-certificate",
- "zip",
-]
-
-[[package]]
 name = "polling"
 version = "3.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6070,6 +5968,108 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "synapse-setup-app"
+version = "0.2.2"
+dependencies = [
+ "log",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "synapse-setup-core",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-dialog",
+ "tauri-plugin-log",
+ "tauri-plugin-opener",
+ "tokio",
+ "tracing",
+ "window-vibrancy 0.6.0",
+]
+
+[[package]]
+name = "synapse-setup-bridge"
+version = "0.2.2"
+dependencies = [
+ "base64 0.22.1",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "synapse-setup-core",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "synapse-setup-cli"
+version = "0.2.2"
+dependencies = [
+ "anyhow",
+ "clap",
+ "qrcode",
+ "rpassword",
+ "serde",
+ "serde_json",
+ "synapse-setup-core",
+ "tokio",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "synapse-setup-core"
+version = "0.2.2"
+dependencies = [
+ "aes",
+ "aes-gcm",
+ "apple-codesign",
+ "base64 0.22.1",
+ "cbc",
+ "cms",
+ "der",
+ "directories",
+ "ed25519-dalek",
+ "futures-util",
+ "hex",
+ "hmac",
+ "idevice",
+ "keyring",
+ "libloading 0.8.9",
+ "local-ip-address",
+ "num-bigint",
+ "num-traits",
+ "objc2",
+ "objc2-foundation",
+ "pbkdf2",
+ "pkcs8",
+ "plist",
+ "qrcode",
+ "rand 0.8.8",
+ "rcgen",
+ "reqwest 0.12.28",
+ "rsa",
+ "rustls",
+ "rustls-pemfile",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "spki",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+ "uuid",
+ "walkdir",
+ "webpki-roots 1.0.11",
+ "x509-cert",
+ "x509-certificate",
+ "zip",
 ]
 
 [[package]]

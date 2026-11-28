@@ -88,8 +88,8 @@ final class SoakTests: XCTestCase {
     /// Hundreds of mixed calls against a misbehaving runner: every call answers within its deadline,
     /// one call never blocks the next, and once the runner behaves again everything works.
     func testNoCallOutlivesItsDeadlineAgainstAMisbehavingRunner() async throws {
-        let seed = UInt64(ProcessInfo.processInfo.environment["POKI_SOAK_SEED"] ?? "") ?? 20261106
-        let calls = Int(ProcessInfo.processInfo.environment["POKI_SOAK_CALLS"] ?? "") ?? 120
+        let seed = UInt64(ProcessInfo.processInfo.environment["SYNAPSE_SOAK_SEED"] ?? "") ?? 20261106
+        let calls = Int(ProcessInfo.processInfo.environment["SYNAPSE_SOAK_CALLS"] ?? "") ?? 120
         let wda = FakeWDA()
         wda.source([("Button", "General"), ("Button", "Privacy"), ("TextField", "Search"), ("Cell", "Wi-Fi"), ("Cell", "Bluetooth"), ("Cell", "Battery")])
         let chaos = ChaosRunner(base: wda, seed: seed)

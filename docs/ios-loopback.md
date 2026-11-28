@@ -1,33 +1,33 @@
 # Local developer connection
 
-Poki must work without Shadowrocket or another paid proxy app. The default build embeds a local
+Synapse must work without Shadowrocket or another paid proxy app. The default build embeds a local
 packet tunnel. The owner opens Setup, enables the local connection, and approves iOS's VPN prompt.
-Poki then checks the phone's developer services before marking this setup step complete. Cloudflare
+Synapse then checks the phone's developer services before marking this setup step complete. Cloudflare
 remains the MCP relay; it cannot provide the phone's local developer connection.
 
 ## Design
 
 Two shapes were considered: require every user to install a helper such as LocalDevVPN, or embed
-the connection in Poki. The embedded connection is the default because it keeps setup in one app.
+the connection in Synapse. The embedded connection is the default because it keeps setup in one app.
 An external-connection build remains necessary for signing without Network Extensions and users
 who need to keep a compatible existing VPN. No VPN profile is changed, and no tunnel started, automatically on app launch.
 Setup offers the external connection first when a supported VPN app is installed, including Karing.
 The user can explicitly choose the built-in fallback. Karing's own `loopback_address` can supply
-the reflection while continuing to proxy internet traffic; Poki must keep its tunnel off in this mode.
+the reflection while continuing to proxy internet traffic; Synapse must keep its tunnel off in this mode.
 This shares one VPN rather than trying to run two packet tunnels at once.
 
 The app calls `LoopbackTunnel.connect()` only after the owner enables the built-in connection or
 explicitly starts a session with that method selected. While a session is on, `LoopbackTunnel` also
 dials its own tunnel again after it failed or dropped (`ReconnectPlan`: 1, 2, 4, 8, 16, 30, 30, 30 s,
 then it stops). It never does so after the owner ended it, after another VPN took the packet tunnel,
-or while another VPN is detected (`OtherVPN`, best effort: a VPN that sets no proxy, such as Tailscale, may not be detected); it says so in the app instead. `refresh()` only reads Poki's saved profile;
+or while another VPN is detected (`OtherVPN`, best effort: a VPN that sets no proxy, such as Tailscale, may not be detected); it says so in the app instead. `refresh()` only reads Synapse's saved profile;
 `disconnect()` only stops that profile. Its provider id is read from the embedded extension, so a
 signing tool's rewritten identifiers are used. Switching methods is disabled during pairing, an
 active session, or a pending configuration change. Errors give the owner an external fallback.
 
 The extension calls `LoopbackNetworkSettings.make()` and passes packets through
 `LoopbackPacket.reflect(Data) -> Data?`. These are production interfaces in the small `PokiLoopback`
-package, also exercised directly on macOS. `PokiTunnel` owns the serial packet read/write lifetime.
+package, also exercised directly on macOS. `SynapseTunnel` owns the serial packet read/write lifetime.
 PokiCore and the Rust launcher retain their existing interfaces.
 
 The route contract is:
@@ -47,7 +47,7 @@ lockdown (`62078`) accepts a TCP connection through `10.7.0.1`.
 
 ## Signing and distribution
 
-`native/ios-app/project.yml` includes `project-base.yml` and adds `PokiTunnel`. Both the app and
+`native/ios-app/project.yml` includes `project-base.yml` and adds `SynapseTunnel`. Both the app and
 tunnel require `com.apple.developer.networking.networkextension = [packet-tunnel-provider]` in
 matching provisioning profiles. The app and widget also require matching App Groups for approvals.
 Do not remove these capabilities to make a build sign and then describe it as equivalent.
@@ -70,8 +70,8 @@ in Apple's configuration model; compatibility must be measured for the actual co
 
 The Setup item is named "Set Up the Local Connection". It shows whether 10.7.0.1 answers (two
 ports are tried together, and a second 3 s round runs before the state leaves Working), a "Check
-Again" button, and one row per proxy app that says only what Poki can know: Chosen or Installed.
-Which app the loopback comes from cannot be told from inside Poki, so no per-app working state is
+Again" button, and one row per proxy app that says only what Synapse can know: Chosen or Installed.
+Which app the loopback comes from cannot be told from inside Synapse, so no per-app working state is
 shown.
 
 ### Shadowrocket
@@ -133,7 +133,7 @@ For a failed local connection, connect to Wi-Fi, reconnect the selected local co
 retry. Test Wi-Fi enabled without an associated network separately; enabling the radio alone is
 not a verified workaround. [SideStore's JIT guide](https://docs.sidestore.io/docs/advanced/jit)
 describes starting a VPN, using Airplane Mode, and returning to cellular. That is an upstream
-workaround, not verified Poki support. It can interrupt internet access needed for a relay or
+workaround, not verified Synapse support. It can interrupt internet access needed for a relay or
 Apple signing. The earlier Shadowrocket test did not succeed with cellular temporarily disabled.
 
 ## Acceptance

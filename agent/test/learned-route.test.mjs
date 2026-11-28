@@ -44,7 +44,7 @@ async function phone(directory, stack) {
   const dispatch = async (name, args) => {
     calls.push(name);
     let result;
-    if (name === 'poki_mcp_status') result = { connected: 1, selected: 'synthetic-device' };
+    if (name === 'synapse_mcp_status') result = { connected: 1, selected: 'synthetic-device' };
     else if (name === 'get_foreground_app') result = app;
     else if (name === 'launch_app') result = { ...app, launched: true, foreground_verified: true };
     else if (['acquire_device', 'renew_device', 'release_device'].includes(name)) result = { lease_id: 'fixture-lease', device: 'synthetic-device', released: true };
@@ -77,9 +77,9 @@ async function serve(directory, dispatch) {
 }
 
 async function poki(directory, prompt) {
-  const env = { ...process.env, IDEVICE_TOOLS: process.execPath, POKI_MCP_STATE_DIR: join(directory, 'mcp'), POKI_AGENT_AUTH: 'api-key' };
+  const env = { ...process.env, IDEVICE_TOOLS: process.execPath, SYNAPSE_MCP_STATE_DIR: join(directory, 'mcp'), SYNAPSE_AGENT_AUTH: 'api-key' };
   delete env.OPENAI_API_KEY; delete env.OPENAI_BASE_URL;
-  const child = spawn(join(root, 'bin/poki'), ['--device', 'synthetic-device', '--state', join(directory, 'state'), '--step-timeout', '5', prompt],
+  const child = spawn(join(root, 'bin/synapse'), ['--device', 'synthetic-device', '--state', join(directory, 'state'), '--step-timeout', '5', prompt],
     { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   child.stdout.on('data', data => { output += data; }); child.stderr.on('data', data => { output += data; });
@@ -89,11 +89,11 @@ async function poki(directory, prompt) {
 }
 
 for (const { name, stack, handoff } of [
-  { name: 'A taught route runs from the poki entry with no model access', stack: ['Home'] },
+  { name: 'A taught route runs from the synapse entry with no model access', stack: ['Home'] },
   { name: 'A taught route returns to its start page when the phone was left on another page', stack: ['Home', 'Other'] },
   { name: 'A taught route that cannot reach its start fails at once when no model is available', stack: ['Other'], handoff: true },
 ]) test(name, { timeout: 20000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'poki-taught-route-'));
+  const directory = await mkdtemp(join(tmpdir(), 'synapse-taught-route-'));
   const device = await phone(join(directory, 'mcp'), [...stack]);
   await mkdir(join(directory, 'state', 'routes'), { recursive: true });
   await writeFile(join(directory, 'state', 'routes', 'teach-fixture-route.json'), JSON.stringify(route));
@@ -103,7 +103,7 @@ for (const { name, stack, handoff } of [
     assert.equal(code, 1, output);
     assert.equal(record.failure.code, 'model_setup', record.result);
     assert.equal(record.execution.recovery.reason, 'step_precondition_failed');
-    assert.match(record.result, /OPENAI_API_KEY|poki login/);
+    assert.match(record.result, /OPENAI_API_KEY|synapse login/);
     assert.deepEqual(device.stack, ['Other'], 'No route action runs from a page it was not taught on');
     return;
   }
@@ -116,12 +116,12 @@ for (const { name, stack, handoff } of [
 });
 
 test('A route a model run taught opens Settings once and lets each next look confirm its actions', { timeout: 20000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'poki-model-route-'));
+  const directory = await mkdtemp(join(tmpdir(), 'synapse-model-route-'));
   const run = recorded.explorations.find(run => run.name === 'trust store version');
   assert.ok(await new RouteStore(join(directory, 'state', 'routes')).learn({ ...run, id: 'model-run', device: 'synthetic-device', verify: async () => true }));
   // The phone was left on About, two pages into the route, as the test iPhone reports Settings: by name, with no bundle identifier.
   const settings = settingsPhone({ open: ['top', 'scrolled', 'general', 'about'] });
-  const device = await serve(join(directory, 'mcp'), (name, args) => name === 'poki_mcp_status'
+  const device = await serve(join(directory, 'mcp'), (name, args) => name === 'synapse_mcp_status'
     ? { content: [{ type: 'text', text: JSON.stringify({ connected: 1, selected: 'synthetic-device' }) }] } : settings.call(name, args));
   t.after(async () => { await device.close(); await rm(directory, { recursive: true, force: true }); });
   const { code, output, record } = await poki(directory, run.prompt);

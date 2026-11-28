@@ -34,7 +34,7 @@ pub struct Prepared {
 fn stop(message: &'static str) -> Error { Error::UpdateCheck(message) }
 
 fn check_installed(installed: &Installed, app: &device::install::InstalledApp, record: &keeper::Record) -> Result<()> {
-    if installed.schema != "poki.update/1" || installed.version != app.version || installed.build != app.build || installed.bundle_id != app.bundle_id {
+    if installed.schema != "synapse.update/1" || installed.version != app.version || installed.build != app.build || installed.bundle_id != app.bundle_id {
         return Err(stop("Synapse's update information is missing or stale; open the installed Synapse and retry update-only."));
     }
     if installed.team.is_empty() || app.team.as_deref() != Some(installed.team.as_str()) || installed.team != record.team_id || installed.bundle_id != record.bundle_id {
@@ -71,23 +71,23 @@ pub async fn readback(udid: &str) -> Result<device::install::InstalledApp> {
 }
 
 async fn installed_app(phone: &device::Phone, record: &keeper::Record) -> Result<device::install::InstalledApp> {
-    device::install::find_apps(phone, crate::POKI_BUNDLE_ID).await?.into_iter().find(|app| app.bundle_id == record.bundle_id)
+    device::install::find_apps(phone, crate::SYNAPSE_BUNDLE_ID).await?.into_iter().find(|app| app.bundle_id == record.bundle_id)
         .ok_or_else(|| stop("The recorded Synapse is not installed on this iPhone; check the selected phone and use first-install only if it has no existing Synapse data."))
 }
 
 async fn public_snapshot(phone: &device::Phone, bundle: &str) -> Result<Installed> {
-    const HELLO: &str = "Documents/PokiSetup/poki-hello.json";
+    const HELLO: &str = "Documents/SynapseSetup/synapse-hello.json";
     let read = async || -> Result<serde_json::Value> {
         let bytes = device::container::read_file(phone, bundle, HELLO).await?;
         Ok(serde_json::from_slice(&bytes)?)
     };
     let before = read().await.map_err(|_| stop("Synapse has no public update information; open a Synapse build with update-only support and retry without reinstalling it."))?;
-    if before["update"]["schema"] != "poki.update/1" {
+    if before["update"]["schema"] != "synapse.update/1" {
         return Err(stop("This Synapse build cannot report its signing identity and extensions; keep it installed and use its existing update method."));
     }
     let nonce = uuid::Uuid::new_v4().to_string();
     let request = serde_json::to_vec(&serde_json::json!({"nonce": nonce}))?;
-    device::container::write_file(phone, bundle, "Documents/PokiSetup/update-request.json", &request).await?;
+    device::container::write_file(phone, bundle, "Documents/SynapseSetup/update-request.json", &request).await?;
     let wait = async {
         loop {
             if let Ok(hello) = read().await {
@@ -168,7 +168,7 @@ mod tests {
 
     fn installed() -> Installed {
         Installed {
-            schema: "poki.update/1".into(), nonce: "fresh-request".into(), version: "0.4.0".into(), build: "100".into(),
+            schema: "synapse.update/1".into(), nonce: "fresh-request".into(), version: "0.4.0".into(), build: "100".into(),
             channel: release::Channel::Alpha, team: "TESTTEAM".into(), bundle_id: "com.jettzhang.synapse.TESTTEAM".into(),
             app_group: "group.com.jettzhang.synapse.TESTTEAM".into(), certificate_sha256: "a".repeat(64),
             extensions: vec!["com.jettzhang.synapse.TESTTEAM.widgets".into()],
@@ -213,7 +213,7 @@ mod tests {
         changed.app_group = "group.custom".into();
         assert!(check_target(&changed, &target, release::Channel::Beta).unwrap_err().to_string().contains("app group"));
         let mut changed = installed;
-        changed.bundle_id = "custom.poki".into();
+        changed.bundle_id = "custom.synapse".into();
         assert!(check_target(&changed, &target, release::Channel::Beta).unwrap_err().to_string().contains("app identifier"));
     }
 

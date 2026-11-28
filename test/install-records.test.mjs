@@ -10,12 +10,12 @@ import { root } from '../src/config.mjs';
 const exec = promisify(execFile);
 const cli = join(root, 'bin/install-iphone.mjs');
 const UDID = '00008140-000000000000001E';
-const BUNDLE = 'nz.zheha.poki.TEAM000001';
+const BUNDLE = 'com.jettzhang.synapse.TEAM000001';
 // Swift's JSONEncoder (.deferredToDate) writes seconds since 2001-01-01.
 const swiftDate = iso => (Date.parse(iso) - Date.UTC(2001, 0, 1)) / 1000;
 const entry = (kind, at) => ({ id: crypto.randomUUID(), kind, at: swiftDate(at) });
 
-// An xcrun whose devicectl answers from a folder laid out like Poki's app container, the way
+// An xcrun whose devicectl answers from a folder laid out like Synapse's app container, the way
 // devicectl does: JSON in --json-output, a file or a folder's contents copied to --destination.
 const fakeXcrun = `#!/usr/bin/env node
 const { cpSync, writeFileSync, appendFileSync, existsSync, statSync } = require('node:fs');
@@ -27,8 +27,8 @@ const out = result => writeFileSync(get('--json-output'), JSON.stringify({ info:
 const cmd = a.slice(1, 4).join(' ');
 if (cmd.startsWith('list devices')) out({ devices: [{ hardwareProperties: { udid: '${UDID}', platform: 'iOS' }, connectionProperties: { transportType: 'wired' } }] });
 else if (cmd === 'device info apps') out({ apps: [
-  { bundleIdentifier: '${BUNDLE}', name: 'Poki', version: '0.2.8', bundleVersion: '501' },
-  { bundleIdentifier: '${BUNDLE}.PokiWidgets', name: 'PokiWidgets', version: '0.2.8', bundleVersion: '501' },
+  { bundleIdentifier: '${BUNDLE}', name: 'Synapse', version: '0.2.8', bundleVersion: '501' },
+  { bundleIdentifier: '${BUNDLE}.SynapseWidgets', name: 'SynapseWidgets', version: '0.2.8', bundleVersion: '501' },
 ] });
 else if (cmd === 'device copy from') {
   const source = join(process.env.FAKE_CONTAINER, get('--source'));
@@ -39,11 +39,11 @@ else if (cmd === 'device copy from') {
 `;
 
 async function fakePhone(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'poki-records-test-'));
+  const dir = await mkdtemp(join(tmpdir(), 'synapse-records-test-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const bin = join(dir, 'bin');
   const container = join(dir, 'container');
-  const sessions = join(container, 'Library/Application Support/Poki/Sessions');
+  const sessions = join(container, 'Library/Application Support/Synapse/Sessions');
   await mkdir(bin, { recursive: true });
   await mkdir(sessions, { recursive: true });
   await mkdir(join(container, 'Library/Caches'), { recursive: true });
@@ -67,13 +67,13 @@ async function fakePhone(t) {
       entry({ you: { _0: '用微信给小明发消息', delivered: true } }, '2026-11-09T02:00:05Z'),
       entry({ step: { _0: 'Using the phone', ok: true } }, '2026-11-09T02:00:06Z'),
       entry({ poki: { _0: '微信还在打开中。' } }, '2026-11-09T02:00:09Z'),
-      entry({ note: { _0: { problem: { _0: 'The relay https://poki-relay.someone.workers.dev/r/abc did not answer' } } } }, '2026-11-09T02:00:10Z'),
+      entry({ note: { _0: { problem: { _0: 'The relay https://synapse-relay.someone.workers.dev/r/abc did not answer' } } } }, '2026-11-09T02:00:10Z'),
     ],
   };
   await writeFile(join(sessions, 'b-chat.json'), JSON.stringify(later));
   await writeFile(join(sessions, 'a-voice.json'), JSON.stringify(earlier));
-  await writeFile(join(container, 'Library/Caches/poki-log.txt'), [
-    '10:00:01.000 [app] Poki started (0.2.8 build 501)',
+  await writeFile(join(container, 'Library/Caches/synapse-log.txt'), [
+    '10:00:01.000 [app] Synapse started (0.2.8 build 501)',
     '10:00:06.120 [voice] tool do {"actions":[{"launch":"com.tencent.xin"}]}',
     `10:00:06.200 [background] iOS would not register ${BUNDLE}.run.*`,
     '10:00:07.300 [model] OpenAI key sk-proj-abcdefghijklmnopqrstuvwxyz0123456789 rejected',
@@ -90,29 +90,29 @@ test('records copies the chats, voice turns and log off the phone into one reada
   const { stdout } = await exec(process.execPath, [cli, 'records', '--state', state], { env: phone.env });
   const file = stdout.match(/ to (\/.+\.txt)$/m)?.[1];
   assert.ok(file?.startsWith(join(state, 'records')), `prints where the file went: ${stdout}`);
-  assert.match(stdout, /^Wrote 2 conversations and 4 log lines from Poki 0\.2\.8 \(501\)/);
+  assert.match(stdout, /^Wrote 2 conversations and 4 log lines from Synapse 0\.2\.8 \(501\)/);
   assert.doesNotMatch(stdout, /小明|weather/i, 'the conversation itself is in the file, not on the terminal');
   assert.equal((await stat(file)).mode & 0o777, 0o600);
 
   const text = await readFile(file, 'utf8');
-  const order = ['10:00:05  You: 用微信给小明发消息', '10:00:06    · Using the phone', '10:00:09  Poki: 微信还在打开中。', '11:10:01  You: What is the weather?', '11:10:30  Poki: Sunny, 21°.', '== Poki log', '10:00:06.120 [voice] tool do'];
+  const order = ['10:00:05  You: 用微信给小明发消息', '10:00:06    · Using the phone', '10:00:09  Synapse: 微信还在打开中。', '11:10:01  You: What is the weather?', '11:10:30  Synapse: Sunny, 21°.', '== Synapse log', '10:00:06.120 [voice] tool do'];
   let at = -1;
   for (const line of order) {
     const next = text.indexOf(line);
     assert.ok(next > at, `"${line}" comes after the line before it in:\n${text}`);
     at = next;
   }
-  assert.match(text, /== 2026-11-09 11:10:00 {2}Chat with Poki: Check the weather {2}\[done\]/);
+  assert.match(text, /== 2026-11-09 11:10:00 {2}Chat with Synapse: Check the weather {2}\[done\]/);
   assert.match(text, /- do \{"actions":\[\{"launch":"com\.apple\.weather"\}\]\} → ok in 900 ms/);
   assert.doesNotMatch(text, /sk-proj-|workers\.dev|f{64}/, 'no key, relay address or connector hash');
   assert.ok(![UDID, BUNDLE].some(id => text.includes(id) || stdout.includes(id)), 'no UDID or team bundle id');
 
   const devicectl = (await readFile(phone.calls, 'utf8')).trim().split('\n');
   assert.ok(devicectl.every(line => /^devicectl (list devices|device info apps|device copy from) /.test(line)), `only reads the phone:\n${devicectl.join('\n')}`);
-  assert.ok(devicectl.filter(l => l.includes('copy from')).every(l => l.includes(`--domain-identifier ${BUNDLE} `)), 'copies from Poki itself, not its widget extension');
+  assert.ok(devicectl.filter(l => l.includes('copy from')).every(l => l.includes(`--domain-identifier ${BUNDLE} `)), 'copies from Synapse itself, not its widget extension');
 });
 
-test('records on a phone where Poki never saved anything says so instead of failing', async t => {
+test('records on a phone where Synapse never saved anything says so instead of failing', async t => {
   const phone = await fakePhone(t);
   await rm(join(phone.container, 'Library'), { recursive: true, force: true });
   const out = join(phone.dir, 'empty.txt');

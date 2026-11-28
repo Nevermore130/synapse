@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-shortcut-editor-language.mjs POKI_MCP_ROOT SIMULATOR POKI_APP OUTPUT_DIR: installs a Debug Synapse on a
+// check-shortcut-editor-language.mjs SYNAPSE_MCP_ROOT SIMULATOR SYNAPSE_APP OUTPUT_DIR: installs a Debug Synapse on a
 // simulator and, through Synapse MCP, opens a home pill's Edit popup with Synapse set to one language and the
 // iPhone to another. The app row's choices begin with None in Synapse's language, and picking None shows
 // that word on the row. The popup is cancelled, so no shortcut changes.
@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [clientRoot, device, app, output] = process.argv.slice(2);
-assert(clientRoot && device && app && output, 'Usage: check-shortcut-editor-language.mjs POKI_MCP_ROOT SIMULATOR POKI_APP OUTPUT_DIR');
+assert(clientRoot && device && app && output, 'Usage: check-shortcut-editor-language.mjs SYNAPSE_MCP_ROOT SIMULATOR SYNAPSE_APP OUTPUT_DIR');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });
 const bundle = 'com.jettzhang.synapse';

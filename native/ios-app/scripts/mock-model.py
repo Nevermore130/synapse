@@ -53,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.rstrip("/").endswith("/models"):
-            self.reply_json({"object": "list", "data": [{"id": "poki-mock", "object": "model"}]})
+            self.reply_json({"object": "list", "data": [{"id": "synapse-mock", "object": "model"}]})
         else:
             self.reply_json({"ok": True})
 
@@ -64,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
         with open(self.log_path, "a") as f:
             f.write(json.dumps(line) + "\n")
         step = line["tool_results"]
-        model = body.get("model") or "poki-mock"
+        model = body.get("model") or "synapse-mock"
         if step < len(SCRIPT):
             name, arguments = SCRIPT[step]
             call = {"index": 0, "id": f"call_{int(time.time() * 1000)}_{step}", "type": "function",

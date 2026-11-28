@@ -156,7 +156,7 @@ final class SelfSigner {
 
     /// Where Synapse Setup leaves its team key for Synapse (see the desktop core's signing-identity.json).
     static var handedIdentity: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("PokiSetup/signing-identity.json")
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("SynapseSetup/signing-identity.json")
     }
 
     func start() {

@@ -1,12 +1,12 @@
-name: iPhone app bug (Poki app or Poki Setup)
-description: The standalone Poki iPhone app (Alpha or Pre-alpha), or Poki Setup on Mac or Windows, does not work.
+name: iPhone app bug (Synapse app or Synapse Setup)
+description: The standalone Synapse iPhone app (Alpha or Pre-alpha), or Synapse Setup on Mac or Windows, does not work.
 labels: [bug, ios-app]
 body:
   - type: markdown
     attributes:
       value: |
         Remove passcodes, Apple account details, tokens, pairing files, and private screen contents.
-        In the app, **Settings > Diagnostics > Copy Log** gives the log this form asks for. Agents filing for a user: read [AGENTS.md](https://github.com/JosssphZhou/poki/blob/main/AGENTS.md#file-an-issue).
+        In the app, **Settings > Diagnostics > Copy Log** gives the log this form asks for. Agents filing for a user: read [docs/agent-guide.md](https://github.com/Nevermore130/synapse/blob/main/docs/agent-guide.md#file-an-issue).
   - type: textarea
     id: what
     attributes:
@@ -26,7 +26,7 @@ body:
     attributes:
       label: Area
       options:
-        - Install or signing (Poki Setup, iLoader, refresh)
+        - Install or signing (Synapse Setup, iLoader, refresh)
         - Pairing or Developer Mode
         - Automation on the phone (reads, taps, typing)
         - Chat, voice, or sessions
@@ -41,7 +41,7 @@ body:
     attributes:
       label: App version
       description: As shown in Settings, including the build number and channel.
-      placeholder: Poki 0.2.8 (501) Alpha
+      placeholder: Synapse 0.2.8 (501) Alpha
     validations:
       required: true
   - type: input
@@ -49,7 +49,7 @@ body:
     attributes:
       label: Installed with
       description: Installer and its version, the computer's OS, and the Apple account type (free or paid developer).
-      placeholder: Poki Setup 0.2.1 (319) on Windows 11, free Apple account
+      placeholder: Synapse Setup 0.2.1 (319) on Windows 11, free Apple account
     validations:
       required: true
   - type: input

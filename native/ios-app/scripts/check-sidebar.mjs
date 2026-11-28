@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-sidebar.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP and
+// check-sidebar.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP and
 // checks that the conversation drawer holds only Synapse's name, the day headings, the conversations, New Conversation
 // and Settings, and that switching, renaming and deleting (from the long-press menu) and starting a conversation
 // still work from it.
@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [clientRoot, device, output] = process.argv.slice(2);
-assert(clientRoot && device && output, 'Usage: check-sidebar.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
+assert(clientRoot && device && output, 'Usage: check-sidebar.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
 assert(device.startsWith('ESP-'), 'Use a dedicated task simulator (named ESP-…): the check deletes and renames conversations');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });

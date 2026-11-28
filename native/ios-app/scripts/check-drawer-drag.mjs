@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-drawer-drag.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP with
+// check-drawer-drag.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP with
 // real touches and checks the conversation drawer's gestures: a short drag from the leading edge that is let go
 // early falls back closed; a full drag opens it; a conversation picked from it opens with its messages and
 // closes the drawer; a drag back on the uncovered strip closes it again.
@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [clientRoot, device, output] = process.argv.slice(2);
-assert(clientRoot && device && output, 'Usage: check-drawer-drag.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
+assert(clientRoot && device && output, 'Usage: check-drawer-drag.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });
 

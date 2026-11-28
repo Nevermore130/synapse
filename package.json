@@ -1,5 +1,5 @@
 {
-  "name": "poki-mcp",
+  "name": "synapse-mcp",
   "version": "0.1.1",
   "private": true,
   "type": "module",
@@ -24,13 +24,13 @@
   "description": "Local MCP tools for iPhone and iOS Simulator automation on macOS.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JosssphZhou/poki.git"
+    "url": "https://github.com/Nevermore130/synapse.git"
   },
-  "homepage": "https://github.com/JosssphZhou/poki",
+  "homepage": "https://github.com/Nevermore130/synapse",
   "bugs": {
-    "url": "https://github.com/JosssphZhou/poki/issues"
+    "url": "https://github.com/Nevermore130/synapse/issues"
   },
   "bin": {
-    "poki-mcp": "bin/poki-mcp"
+    "synapse-mcp": "bin/synapse-mcp"
   }
 }

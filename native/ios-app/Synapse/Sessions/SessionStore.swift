@@ -494,7 +494,7 @@ final class SessionStore {
                                  PlanStep(AppLocalization.text(LocalizedStringResource("Type “On my way”")), state: .done), PlanStep(AppLocalization.text(LocalizedStringResource("Tap Send")), state: .waiting)]))),
                 ChatEntry(.note(.waiting)),
             ], calls: []),
-            SavedSession(id: "sample-poki", kind: .poki, client: nil, title: AppLocalization.text(LocalizedStringResource("What iOS version is this?")), started: at(32), updated: at(31), live: false, outcome: .done, entries: [
+            SavedSession(id: "sample-synapse", kind: .poki, client: nil, title: AppLocalization.text(LocalizedStringResource("What iOS version is this?")), started: at(32), updated: at(31), live: false, outcome: .done, entries: [
                 ChatEntry(.time(at(32))),
                 ChatEntry(.you(AppLocalization.text(LocalizedStringResource("What iOS version is this?")), delivered: true)),
                 // Settings has no icon in Synapse/AppIcons: this row shows the placeholder tile.

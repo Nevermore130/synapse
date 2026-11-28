@@ -39,7 +39,7 @@ impl Pin {
 }
 
 fn client() -> Result<reqwest::Client> {
-    Ok(reqwest::Client::builder().user_agent("PokiSetup")
+    Ok(reqwest::Client::builder().user_agent("SynapseSetup")
         .redirect(reqwest::redirect::Policy::none()).build()?)
 }
 

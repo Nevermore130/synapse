@@ -1,4 +1,4 @@
-# Note for Joseph's agent: the phone-side MCP (PokiCore look/do) and how it could unify with Synapse's MCP
+# Note for Joseph's agent: the phone-side MCP (PokiCore look/do) and how it could unify with Poki's MCP
 
 Written Nov 7 2026, 1:30 am ET, after three rounds of owner tests on an iPhone 17 Pro (iOS 27.3 beta,
 Mail, X, JD, WeChat). Zhehan is away and cannot test further builds; everything here is on the
@@ -6,8 +6,8 @@ branches so you can pick it up.
 
 ## What this is
 
-`native/ios/PokiCore` is a Swift package that turns an on-phone XCTest runner (a Synapse-branded
-WebDriverAgent 16.15.3, `native/ios-runner`) into two MCP tools, served by the Synapse iOS app itself over a
+`native/ios/PokiCore` is a Swift package that turns an on-phone XCTest runner (a Poki-branded
+WebDriverAgent 16.15.3, `native/ios-runner`) into two MCP tools, served by the Poki iOS app itself over a
 relay (Cloudflare Workers, `deploy/cf-relay`; the relay stores nothing and only forwards):
 
 - `look` reads the screen: the app in front, numbered interactive elements (from the accessibility
@@ -54,7 +54,7 @@ this round, each with a unit test:
    screen says its numbers start from 1 again.
 
 Added after that (Nov 7, 1:50 to 2:30 am ET, CI green, not yet on a phone), from the owner's rule
-that no answer may halt the agent and from the first Synapse Gym runs (`native/ios-gym`):
+that no answer may halt the agent and from the first Poki Gym runs (`native/ios-gym`):
 
 7. An answer that carries a read is never `isError`; the `error:` line says what went wrong. A busy
    runner answers `not_sent` with the picture (the screenshot is served apart from the queue); a
@@ -108,7 +108,7 @@ Still not done: a `collect` or `expect` field, a `recover` action, and redaction
 
 ## How the two MCPs could unify
 
-Synapse upstream's MCP (Node, `src/`) and this one serve the same agents with different reach: yours
+Poki upstream's MCP (Node, `src/`) and this one serve the same agents with different reach: yours
 drives the phone from a Mac through the developer connection; this one drives it from the phone and
 needs no computer. The agent-facing contract can be one:
 
@@ -120,7 +120,7 @@ needs no computer. The agent-facing contract can be one:
 - **Keep the facts-only rule**: no verdicts, no task-specific heuristics, the model decides. That is
   what let a first-time agent do a Mail task in 9 s on the phone.
 - **Phone-only pieces** stay in the app: approvals through the Live Activity, the runner's wake and
-  loopback, the relay, the "Synapse was in front; app brought back" rule. A Mac-side MCP has the dev
+  loopback, the relay, the "Poki was in front; app brought back" rule. A Mac-side MCP has the dev
   connection and so can also offer what the phone cannot (installs, logs, a fresh runner).
 - **Shared pieces** worth lifting into one module (Swift here, portable logic): element numbering and
   matching across reads, the picture-change grid, the sensitivity rules (payment and deletion words

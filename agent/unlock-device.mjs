@@ -2,13 +2,13 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export async function unlockDevice(device, signal) {
-  const passcode = process.env.POKI_IPHONE_PASSCODE;
+  const passcode = process.env.SYNAPSE_IPHONE_PASSCODE;
   if (!passcode) throw new Error('No iPhone passcode is configured locally. Unlock input was not sent.');
   if (!/^\d{6}$/.test(passcode)) throw new Error('The configured passcode does not match the six-digit keypad helper.');
   const env = { ...process.env };
-  delete env.POKI_IPHONE_PASSCODE;
+  delete env.SYNAPSE_IPHONE_PASSCODE;
   const args = [fileURLToPath(new URL('./skills/iphone-unlock/scripts/unlock.py', import.meta.url)), '--device', device, '--stdin'];
-  if (process.env.POKI_UNLOCK_NATIVE) args.push('--native', process.env.POKI_UNLOCK_NATIVE);
+  if (process.env.SYNAPSE_UNLOCK_NATIVE) args.push('--native', process.env.SYNAPSE_UNLOCK_NATIVE);
   await new Promise((resolve, reject) => {
     const child = spawn('python3', args, { env, signal, timeout: 30000, stdio: ['pipe', 'ignore', 'ignore'] });
     child.on('error', () => reject(new Error('Unlock helper could not run. Inspect the current screen before continuing.')));

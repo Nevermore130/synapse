@@ -1,13 +1,13 @@
-name: Bug report (Poki MCP or Poki Agent on a computer)
-description: Poki MCP, Poki Agent, or a messaging channel does not work as documented.
+name: Bug report (Synapse MCP or Synapse Agent on a computer)
+description: Synapse MCP, Synapse Agent, or a messaging channel does not work as documented.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Remove passcodes, tokens, pairing records, and private screen contents. To report a vulnerability, use [private reporting](https://github.com/JosssphZhou/poki/security/advisories/new).
-        Search [existing issues](https://github.com/JosssphZhou/poki/issues?q=is%3Aissue) first. Agents filing for a user: read [AGENTS.md](https://github.com/JosssphZhou/poki/blob/main/AGENTS.md#file-an-issue).
-        For the Poki iPhone app or Poki Setup, use the **iPhone app bug** form instead.
+        Remove passcodes, tokens, pairing records, and private screen contents. To report a vulnerability, use [private reporting](https://github.com/Nevermore130/synapse/security/advisories/new).
+        Search [existing issues](https://github.com/Nevermore130/synapse/issues?q=is%3Aissue) first. Agents filing for a user: read [docs/agent-guide.md](https://github.com/Nevermore130/synapse/blob/main/docs/agent-guide.md#file-an-issue).
+        For the Synapse iPhone app or Synapse Setup, use the **iPhone app bug** form instead.
   - type: textarea
     id: what
     attributes:
@@ -27,11 +27,11 @@ body:
     attributes:
       label: Component
       options:
-        - Poki MCP
-        - Poki Agent
+        - Synapse MCP
+        - Synapse Agent
         - iMessage or Telegram channel
-        - Setup or update (bin/setup, poki update)
-        - Native helper (poki-native)
+        - Setup or update (bin/setup, synapse update)
+        - Native helper (synapse-native)
         - Relay or remote MCP (deploy/)
     validations:
       required: true
@@ -51,7 +51,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Poki version and commit (from poki_mcp_status), macOS or Linux, Xcode, iPhone model, and iOS.
+      description: Synapse version and commit (from synapse_mcp_status), macOS or Linux, Xcode, iPhone model, and iOS.
       placeholder: 0.1.1 f4fd51e, macOS 27.2, Xcode 27.2, iPhone 17 Pro, iOS 27.3
     validations:
       required: true

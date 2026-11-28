@@ -115,8 +115,8 @@ struct MemoryFile: Codable {
 
 /// The agent's memory: thread-safe, saved to one file after every change.
 public final class RoutineStore: @unchecked Sendable {
-    public static let schema = "poki.agent-backup/1"
-    public static let backupName = "poki-agent-backup.json"
+    public static let schema = "synapse.agent-backup/1"
+    public static let backupName = "synapse-agent-backup.json"
     static let maxNotes = 50, maxRoutines = 200, maxRuns = 50, maxNoteLength = 300
 
     private let lock = NSLock()
@@ -319,7 +319,7 @@ public final class RoutineStore: @unchecked Sendable {
         let incoming: MemoryFile
         do { incoming = try Self.decoder.decode(MemoryFile.self, from: data) }
         catch { throw ImportError("not a Synapse agent backup: \(error)") }
-        guard incoming.schema.hasPrefix("poki.agent-backup/") else { throw ImportError("not a Synapse agent backup (schema \(incoming.schema))") }
+        guard incoming.schema.hasPrefix("synapse.agent-backup/") else { throw ImportError("not a Synapse agent backup (schema \(incoming.schema))") }
         guard incoming.schema == Self.schema else { throw ImportError("a backup of a newer Synapse (\(incoming.schema)); update Synapse to import it") }
         var added = 0, replaced = 0, kept = 0, notes = 0
         withFile(true) { f in
@@ -347,7 +347,7 @@ public final class RoutineStore: @unchecked Sendable {
     public func debugBundle(extra: [String: JSON] = [:]) -> Data {
         let snapshot = withFile { $0 }
         var bundle: [String: JSON] = extra
-        bundle["schema"] = "poki.agent-debug/1"
+        bundle["schema"] = "synapse.agent-debug/1"
         bundle["made"] = .string(ISO8601DateFormatter().string(from: Date()))
         bundle["routines"] = .array(snapshot.routines.map { r in
             ["name": .string(r.name), "app": r.app.map(JSON.string) ?? .null, "steps": .array(r.steps.map { s in

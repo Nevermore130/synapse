@@ -1,4 +1,4 @@
-//! Poki Setup's core behind a pipe, for the native macOS app (SwiftUI).
+//! Synapse Setup's core behind a pipe, for the native macOS app (SwiftUI).
 //!
 //! One JSON object per line on stdin: `{"id": 1, "cmd": "account", "args": {...}}`.
 //! One JSON object per line on stdout:
@@ -45,19 +45,19 @@ impl From<serde_json::Error> for Failure {
 
 type R = Result<Value, Failure>;
 
-/// Where Poki keeps its agent backup, inside its container.
-const AGENT_BACKUP: &str = "Documents/AgentBackup/poki-agent-backup.json";
+/// Where Synapse keeps its agent backup, inside its container.
+const AGENT_BACKUP: &str = "Documents/AgentBackup/synapse-agent-backup.json";
 
-/// The files Poki and the installer (bin/install-iphone.mjs) hand each other in Poki's container:
-/// Poki's hello (its version, a public key and how its connection is) and a model key sealed to that
-/// key. Only these names, so the commands cannot reach anything else in Poki's sandbox.
-const HANDOFF_FILES: [&str; 2] = ["poki-hello.json", "model-key.json"];
+/// The files Synapse and the installer (bin/install-iphone.mjs) hand each other in Synapse's container:
+/// Synapse's hello (its version, a public key and how its connection is) and a model key sealed to that
+/// key. Only these names, so the commands cannot reach anything else in Synapse's sandbox.
+const HANDOFF_FILES: [&str; 2] = ["synapse-hello.json", "model-key.json"];
 
 fn handoff_path(name: &str) -> Result<String, Failure> {
     if !HANDOFF_FILES.contains(&name) {
-        return Err(Failure { kind: "bad_request", message: format!("not a Poki hand-off file: {name}") });
+        return Err(Failure { kind: "bad_request", message: format!("not a Synapse hand-off file: {name}") });
     }
-    Ok(format!("Documents/PokiSetup/{name}"))
+    Ok(format!("Documents/SynapseSetup/{name}"))
 }
 
 fn time_stamp() -> String {
@@ -110,7 +110,7 @@ async fn with_signer<T>(state: &Shared, f: impl AsyncFnOnce(&mut setup::Signer) 
 #[tokio::main]
 async fn main() {
     // Log to stderr (the app's Helper Log) and to the log file the Support Bundle collects.
-    let file = poki_setup_core::paths::log_dir().ok().and_then(|d| std::fs::OpenOptions::new().create(true).append(true).open(d.join("poki-setup.log")).ok());
+    let file = poki_setup_core::paths::log_dir().ok().and_then(|d| std::fs::OpenOptions::new().create(true).append(true).open(d.join("synapse-setup.log")).ok());
     use tracing_subscriber::fmt::writer::MakeWriterExt;
     let writer = std::io::stderr.and(std::sync::Mutex::new(FileOrSink(file)));
     tracing_subscriber::fmt().with_writer(writer).with_ansi(false).with_env_filter(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "poki_setup_core=info".into())).init();
@@ -289,7 +289,7 @@ async fn dispatch(state: &Shared, out: &Out, cmd: &str, a: &Value) -> R {
             let ipa: Option<String> = arg(a, "ipa")?;
             let hand_off: bool = arg::<Option<bool>>(a, "hand_off")?.unwrap_or(false);
             let r = out.reporter("install");
-            // Poki counts pairing as done only with the disk image in place, so it goes in with the pairing file.
+            // Synapse counts pairing as done only with the disk image in place, so it goes in with the pairing file.
             let seed_ddi: bool = arg::<Option<bool>>(a, "seed_ddi")?.unwrap_or(true);
             let opts = setup::Options { udid, ipa: ipa.map(Into::into), signing_zip: None, wait: None, hand_off, seed_ddi };
             let result = with_signer(state, async |s| setup::run(s, opts, &r).await).await;
@@ -312,7 +312,7 @@ async fn dispatch(state: &Shared, out: &Out, cmd: &str, a: &Value) -> R {
             let r = out.reporter("sign");
             let built = with_signer(state, async |s| {
                 let team = s.team().await?;
-                let beside = std::path::Path::new(&ipa).with_file_name("Poki-signing.zip");
+                let beside = std::path::Path::new(&ipa).with_file_name("Synapse-signing.zip");
                 let zipp = beside.is_file().then_some(beside);
                 setup::sign_for_team(s, &team, None, std::path::Path::new(&ipa), zipp.as_deref(), std::path::Path::new(&out_path), &r).await
             })
@@ -354,26 +354,26 @@ async fn dispatch(state: &Shared, out: &Out, cmd: &str, a: &Value) -> R {
             keeper::remove(&udid)?;
             ok(true)
         }
-        // The agent's memory (routines, notes, non-secret settings) as Poki exports it.
+        // The agent's memory (routines, notes, non-secret settings) as Synapse exports it.
         "backup_agent" => {
             let udid: String = arg(a, "udid")?;
             let out_dir: String = arg(a, "out_dir")?;
-            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Poki on this iPhone with Poki Setup first."))?;
+            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Synapse on this iPhone with Synapse Setup first."))?;
             let phone = setup::pick_phone(Some(&udid)).await?;
-            let bytes = device::container::read_file(&phone, &rec.bundle_id, AGENT_BACKUP).await.map_err(|e| Error::msg(format!("Poki has not exported a backup yet. Open Poki once, then try again. ({e})")))?;
+            let bytes = device::container::read_file(&phone, &rec.bundle_id, AGENT_BACKUP).await.map_err(|e| Error::msg(format!("Synapse has not exported a backup yet. Open Synapse once, then try again. ({e})")))?;
             let stamp = time_stamp();
-            let path = std::path::Path::new(&out_dir).join(format!("poki-agent-backup-{}-{stamp}.json", rec.phone_name.replace(['/', ':'], "-")));
+            let path = std::path::Path::new(&out_dir).join(format!("synapse-agent-backup-{}-{stamp}.json", rec.phone_name.replace(['/', ':'], "-")));
             std::fs::write(&path, &bytes).map_err(Error::from)?;
             ok(json!({ "path": path.display().to_string(), "bytes": bytes.len() }))
         }
         "restore_agent" => {
             let udid: String = arg(a, "udid")?;
             let file: String = arg(a, "file")?;
-            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Poki on this iPhone with Poki Setup first."))?;
+            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Synapse on this iPhone with Synapse Setup first."))?;
             let bytes = std::fs::read(&file).map_err(Error::from)?;
-            let v: Value = serde_json::from_slice(&bytes).map_err(|e| Error::msg(format!("That file is not a Poki agent backup: {e}")))?;
-            if !v.get("schema").and_then(|s| s.as_str()).map(|s| s.starts_with("poki.agent-backup/")).unwrap_or(false) {
-                return Err("That file is not a Poki agent backup (no poki.agent-backup schema).".into());
+            let v: Value = serde_json::from_slice(&bytes).map_err(|e| Error::msg(format!("That file is not a Synapse agent backup: {e}")))?;
+            if !v.get("schema").and_then(|s| s.as_str()).map(|s| s.starts_with("synapse.agent-backup/")).unwrap_or(false) {
+                return Err("That file is not a Synapse agent backup (no synapse.agent-backup schema).".into());
             }
             let phone = setup::pick_phone(Some(&udid)).await?;
             device::container::write_file(&phone, &rec.bundle_id, AGENT_BACKUP, &bytes).await?;
@@ -383,7 +383,7 @@ async fn dispatch(state: &Shared, out: &Out, cmd: &str, a: &Value) -> R {
             use base64::Engine;
             let udid: String = arg(a, "udid")?;
             let path = handoff_path(&arg::<String>(a, "name")?)?;
-            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Poki on this iPhone with Poki Setup first."))?;
+            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Synapse on this iPhone with Synapse Setup first."))?;
             let phone = setup::pick_phone(Some(&udid)).await?;
             let bytes = device::container::read_file(&phone, &rec.bundle_id, &path).await?;
             ok(base64::engine::general_purpose::STANDARD.encode(bytes))
@@ -393,7 +393,7 @@ async fn dispatch(state: &Shared, out: &Out, cmd: &str, a: &Value) -> R {
             let udid: String = arg(a, "udid")?;
             let path = handoff_path(&arg::<String>(a, "name")?)?;
             let bytes = base64::engine::general_purpose::STANDARD.decode(arg::<String>(a, "data")?).map_err(|e| Failure { kind: "bad_request", message: format!("data: {e}") })?;
-            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Poki on this iPhone with Poki Setup first."))?;
+            let rec = keeper::get(&udid)?.ok_or_else(|| Error::msg("Set up Synapse on this iPhone with Synapse Setup first."))?;
             let phone = setup::pick_phone(Some(&udid)).await?;
             device::container::write_file(&phone, &rec.bundle_id, &path, &bytes).await?;
             ok(true)
@@ -478,7 +478,7 @@ async fn dispatch(state: &Shared, out: &Out, cmd: &str, a: &Value) -> R {
                     out2.send(json!({ "event": "log_lines", "data": batch }));
                 }
                 if let Ok(Err(e)) = stream.await {
-                    out2.send(json!({ "event": "log_lines", "data": [format!("[Poki Setup] The log stream ended: {e}")] }));
+                    out2.send(json!({ "event": "log_lines", "data": [format!("[Synapse Setup] The log stream ended: {e}")] }));
                 }
             });
             *state.logs.lock().await = Some(handle);
@@ -541,9 +541,9 @@ mod tests {
 
     #[test]
     fn the_container_commands_reach_only_the_two_hand_off_files() {
-        assert_eq!(handoff_path("poki-hello.json").ok().as_deref(), Some("Documents/PokiSetup/poki-hello.json"));
-        assert_eq!(handoff_path("model-key.json").ok().as_deref(), Some("Documents/PokiSetup/model-key.json"));
-        for name in ["signing-identity.json", "../Library/Application Support/Poki/pairing.plist", "/etc/passwd", "", "poki-hello.json/.."] {
+        assert_eq!(handoff_path("synapse-hello.json").ok().as_deref(), Some("Documents/SynapseSetup/synapse-hello.json"));
+        assert_eq!(handoff_path("model-key.json").ok().as_deref(), Some("Documents/SynapseSetup/model-key.json"));
+        for name in ["signing-identity.json", "../Library/Application Support/Synapse/pairing.plist", "/etc/passwd", "", "synapse-hello.json/.."] {
             assert!(handoff_path(name).is_err(), "{name} is refused");
         }
     }

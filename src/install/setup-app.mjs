@@ -1,6 +1,6 @@
-// Finds or installs Poki Setup for Mac: the newest PokiSetup-<version>-<build>-macos.dmg on the
+// Finds or installs Synapse Setup for Mac: the newest SynapseSetup-<version>-<build>-macos.dmg on the
 // channel (same channel rule as desktop/core/src/release.rs), checked against SHA256SUMS-desktop.txt,
-// Poki's Developer ID team and Apple's notarization before anything in it runs.
+// Synapse's Developer ID team and Apple's notarization before anything in it runs.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
@@ -11,10 +11,10 @@ import { promisify } from 'node:util';
 import { releaseCatalog, downloadCatalogAsset, ReleaseUnavailable } from './release-catalog.mjs';
 
 const exec = promisify(execFile);
-export const REPO = 'JosssphZhou/poki';
+export const REPO = 'Nevermore130/synapse';
 export const TEAM_ID = 'Q64ZL36CJN';
 const ORDER = ['stable', 'beta', 'alpha', 'pre-alpha'];
-const BRIDGE = 'Contents/MacOS/poki-setup-bridge';
+const BRIDGE = 'Contents/MacOS/synapse-setup-bridge';
 
 export class SetupError extends Error {
   constructor(code, message) {
@@ -23,7 +23,7 @@ export class SetupError extends Error {
   }
 }
 
-// ios-* and desktop-* tags, and Poki's app-* tags (app-0.2.9-prealpha.640, app-prealpha-latest,
+// ios-* and desktop-* tags, and Synapse's app-* tags (app-0.2.9-prealpha.640, app-prealpha-latest,
 // app-0.2.9-alpha.640, app-alpha-latest, app-0.3.0-beta.1, app-0.3.0).
 export function channelOf(tag, prerelease) {
   const app = /^app-(.+)$/.exec(tag);
@@ -69,14 +69,14 @@ export async function latestSetup(channel = 'beta', onNote = () => {}) {
   for (const release of catalog.list) {
     if (release.draft || channelOf(release.tag_name, release.prerelease) !== 'beta') continue;
     for (const asset of release.assets) {
-      const match = /^PokiSetup-(.+)-(\d+)-macos\.dmg$/.exec(asset.name);
+      const match = /^SynapseSetup-(.+)-(\d+)-macos\.dmg$/.exec(asset.name);
       if (!match || (best && Number(match[2]) <= best.build)) continue;
       const sums = release.assets.find(a => a.name === 'SHA256SUMS-desktop.txt');
       best = { tag: release.tag_name, name: asset.name, version: match[1], build: Number(match[2]), url: asset.browser_download_url, apiUrl: asset.url, sums: sums?.browser_download_url, sumsApiUrl: sums?.url,
         source: catalog.source, source_notice: catalog.source_notice, asset: catalog.source === 'r2' ? asset : null };
     }
   }
-  if (!best) throw new SetupError('setup_download_failed', 'No Poki Setup for macOS on the Beta channel');
+  if (!best) throw new SetupError('setup_download_failed', 'No Synapse Setup for macOS on the Beta channel');
   if (!best.asset && !best.sums) throw new SetupError('setup_download_failed', `${best.tag} has no SHA256SUMS-desktop.txt`);
   return best;
 }
@@ -101,7 +101,7 @@ async function request(url, accept, apiUrl, consume = response => response) {
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const response = await fetch(url, { headers: { Accept: accept, 'User-Agent': 'poki-install-iphone' }, signal: AbortSignal.timeout(120000) });
+      const response = await fetch(url, { headers: { Accept: accept, 'User-Agent': 'synapse-install-iphone' }, signal: AbortSignal.timeout(120000) });
       if (response.ok) return await consume(response);
       last = `${url} answered ${response.status}`;
       if (response.status < 500) break;
@@ -123,10 +123,10 @@ export async function downloadIpa(tag, downloads, ipaName, onNote = () => {}) {
   const catalog = await releases(onNote, tag);
   const release = catalog.list.find(r => !r.draft && r.tag_name === tag);
   if (!release) throw new SetupError('setup_download_failed', 'The selected release is no longer available. Check for updates again.');
-  const ipa = release.assets.find(a => ipaName ? a.name === ipaName : /^Poki-external-.+\.ipa$/.test(a.name));
-  const signing = release.assets.find(a => a.name === 'Poki-signing.zip');
+  const ipa = release.assets.find(a => ipaName ? a.name === ipaName : /^Synapse-external-.+\.ipa$/.test(a.name));
+  const signing = release.assets.find(a => a.name === 'Synapse-signing.zip');
   const sums = release.assets.find(a => a.name === 'SHA256SUMS');
-  if (!ipa || !signing || !sums) throw new SetupError('setup_download_failed', `${tag} needs an external IPA, Poki-signing.zip and SHA256SUMS`);
+  if (!ipa || !signing || !sums) throw new SetupError('setup_download_failed', `${tag} needs an external IPA, Synapse-signing.zip and SHA256SUMS`);
   await mkdir(downloads, { recursive: true });
   const dir = await mkdtemp(join(downloads, 'iphone-'));
   try {
@@ -198,28 +198,28 @@ async function buildOf(app) {
   return Number(stdout.trim()) || 0;
 }
 
-// Where an installed Poki Setup can be: the folder run installs into, then ~/Applications, then
+// Where an installed Synapse Setup can be: the folder run installs into, then ~/Applications, then
 // /Applications. run, phones and diagnose all look here, so they agree.
 export function setupAppRoots(into) {
   return [...new Set([into, join(homedir(), 'Applications'), '/Applications'].filter(Boolean))];
 }
 
-// The helper inside the Poki Setup that run used (recorded in run.json) or, failing that, the first
+// The helper inside the Synapse Setup that run used (recorded in run.json) or, failing that, the first
 // installed one. Throws setup_app_missing with every place it looked.
 export function findSetupBridge({ recorded, into, roots = setupAppRoots(into) } = {}) {
   if (recorded && existsSync(recorded)) return recorded;
   for (const dir of roots) {
-    const bridge = join(dir, 'Poki Setup.app', BRIDGE);
+    const bridge = join(dir, 'Synapse Setup.app', BRIDGE);
     if (existsSync(bridge)) return bridge;
   }
-  throw new SetupError('setup_app_missing', `Poki Setup.app is not in ${roots.join(', ')}${recorded ? ` and the helper the last run used (${recorded}) is gone` : ''}. Run \`node bin/install-iphone.mjs run\` to install it, or pass --app-dir or --bridge.`);
+  throw new SetupError('setup_app_missing', `Synapse Setup.app is not in ${roots.join(', ')}${recorded ? ` and the helper the last run used (${recorded}) is gone` : ''}. Run \`node bin/install-iphone.mjs run\` to install it, or pass --app-dir or --bridge.`);
 }
 
 // Returns { app, bridge, build, source }. An app already in /Applications or ~/Applications is used
 // when it is at least as new as the channel's; otherwise the release is installed into `into`.
 export async function ensureSetupApp({ channel, into = join(homedir(), 'Applications'), downloads, onNote = () => {} }) {
   const release = await latestSetup(channel, onNote);
-  for (const app of ['/Applications/Poki Setup.app', join(homedir(), 'Applications/Poki Setup.app'), join(into, 'Poki Setup.app')]) {
+  for (const app of ['/Applications/Synapse Setup.app', join(homedir(), 'Applications/Synapse Setup.app'), join(into, 'Synapse Setup.app')]) {
     if (!existsSync(join(app, BRIDGE))) continue;
     const build = await buildOf(app);
     if (build < release.build) { onNote(`${app} is build ${build}; the ${channel} channel has ${release.build}`); continue; }
@@ -230,11 +230,11 @@ export async function ensureSetupApp({ channel, into = join(homedir(), 'Applicat
   const mount = await mkdtemp(join(downloads, 'mount-'));
   await exec('hdiutil', ['attach', '-nobrowse', '-readonly', '-noautoopen', '-mountpoint', mount, dmg]);
   try {
-    const source = join(mount, 'Poki Setup.app');
+    const source = join(mount, 'Synapse Setup.app');
     await verifyApp(source);
     onNote(`Signed by Developer ID team ${TEAM_ID} and notarized`);
     await mkdir(into, { recursive: true });
-    const app = join(into, 'Poki Setup.app');
+    const app = join(into, 'Synapse Setup.app');
     await rm(app, { recursive: true, force: true });
     await exec('ditto', [source, app]);
     return { app, bridge: join(app, BRIDGE), build: release.build, version: release.version, source: release.tag };

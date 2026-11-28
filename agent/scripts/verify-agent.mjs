@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { watch } from 'node:fs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { PokiClient } from '../poki-client.mjs';
+import { PokiClient } from '../synapse-client.mjs';
 import { MessageSource } from '../message-source.mjs';
 import { makeMessages, addMessage } from '../test/fixtures/messages.mjs';
 
@@ -17,10 +17,10 @@ const root = resolve(import.meta.dirname, '../..');
 const output = resolve(destination);
 await mkdir(output, { recursive: true, mode: 0o700 });
 assert.equal((await readdir(output)).length, 0, 'Use a new evidence directory');
-const env = { ...process.env, POKI_MCP_STATE_DIR: join(output, 'mcp'), POKI_AGENT_AUTH: 'chatgpt' };
+const env = { ...process.env, SYNAPSE_MCP_STATE_DIR: join(output, 'mcp'), SYNAPSE_AGENT_AUTH: 'chatgpt' };
 delete env.OPENAI_BASE_URL;
-delete env.POKI_AGENT_SERVICE_TIER;
-process.env.POKI_MCP_STATE_DIR = env.POKI_MCP_STATE_DIR;
+delete env.SYNAPSE_AGENT_SERVICE_TIER;
+process.env.SYNAPSE_MCP_STATE_DIR = env.SYNAPSE_MCP_STATE_DIR;
 const daemon = spawn(process.execPath, ['src/daemon.mjs', '--port', '0'], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
 const daemonExit = once(daemon, 'exit');
 let daemonLog = '';
@@ -135,7 +135,7 @@ try {
   assert.equal(returned.result.phase, 'completed', returned.result.result);
   assert.ok(returned.screen.elements.some(e => e.label === '已完成模拟登录'));
   await writeFile(join(output, 'acceptance.json'), JSON.stringify({ ...checks, systemPromptHandled: true,
-    real: ['ChatGPT via pi', 'Poki MCP', 'dedicated simulator'], fake: ['BlueBubbles HTTP service', 'reply outbox', 'fictional sign-in app'], device }, null, 2));
+    real: ['ChatGPT via pi', 'Synapse MCP', 'dedicated simulator'], fake: ['BlueBubbles HTTP service', 'reply outbox', 'fictional sign-in app'], device }, null, 2));
 } finally {
   if (worker) { worker.kill('SIGTERM'); await once(worker, 'exit').catch(() => {}); }
   if (recorder) { recorder.kill('SIGINT'); await once(recorder, 'exit').catch(() => {}); }

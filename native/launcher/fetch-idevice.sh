@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepares the idevice checkout PokiLauncher builds against: the revision bin/setup pins, with
 # native/patches/*.patch applied, in .deps/idevice-launcher. bin/setup's own .deps/idevice stays an
-# unmodified checkout, so setup and `poki update` keep working next to it. Safe to run again.
+# unmodified checkout, so setup and `synapse update` keep working next to it. Safe to run again.
 #   native/launcher/fetch-idevice.sh
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"

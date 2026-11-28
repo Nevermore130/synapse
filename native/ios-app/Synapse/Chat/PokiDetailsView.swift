@@ -480,7 +480,7 @@ struct AdvancedSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // The run log is written to tmp for the share sheet, as Memory did it.
-            let file = FileManager.default.temporaryDirectory.appendingPathComponent("poki-agent-debug.json")
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("synapse-agent-debug.json")
             if (try? RoutineStore.shared.debugBundle().write(to: file, options: .atomic)) != nil { runLog = file }
         }
     }

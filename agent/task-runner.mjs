@@ -1,4 +1,4 @@
-// Source: poki-app gateway/task-runner.mjs at 9972d34.
+// Source: synapse-app gateway/task-runner.mjs at 9972d34.
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -9,7 +9,7 @@ import { PiSession } from './pi-session.mjs';
 import { modelConfig, safeModelError } from './model-config.mjs';
 import { verifyResult } from './verify-result.mjs';
 import { answerCurrentScreen } from './answer-current-screen.mjs';
-import { PokiClient } from './poki-client.mjs';
+import { PokiClient } from './synapse-client.mjs';
 import { openingSentence, openingFromPrompt } from './opening.mjs';
 import { unlockDevice } from './unlock-device.mjs';
 import { StepDeadline } from './step-deadline.mjs';
@@ -17,14 +17,14 @@ import { checkDeviceTools } from './device-preflight.mjs';
 import { reusableActionObservation, receiptForModel } from './post-action-observation.mjs';
 
 const terminal = new Set(['completed', 'failed', 'stopped']);
-const allowedTools = new Set(['poki_mcp_status', 'get_foreground_app', 'list_apps', 'launch_app', 'take_screenshot', 'observe_device', 'list_elements', 'tap', 'tap_text', 'fill', 'type_text', 'press_key', 'hide_keyboard', 'scroll', 'swipe', 'go_back', 'handle_alert', 'batch_commands']);
+const allowedTools = new Set(['synapse_mcp_status', 'get_foreground_app', 'list_apps', 'launch_app', 'take_screenshot', 'observe_device', 'list_elements', 'tap', 'tap_text', 'fill', 'type_text', 'press_key', 'hide_keyboard', 'scroll', 'swipe', 'go_back', 'handle_alert', 'batch_commands']);
 const object = (properties, required) => ({ type: 'object', properties, required, additionalProperties: false });
 const string = { type: 'string' };
 const textResult = text => ({ success: true, contentItems: [{ type: 'inputText', text }] });
 const structuredObservations = new Set(['observe_device', 'list_elements', 'post_action_observation']);
 const reusableInputTools = new Set(['tap', 'double_tap', 'long_press', 'tap_text', 'swipe', 'drag', 'scroll', 'pinch', 'type_text', 'fill', 'press_key', 'press_button', 'go_back', 'handle_alert']);
-const tracePassive = new Set(['poki_mcp_status', 'list_apps', 'get_foreground_app', 'take_screenshot', 'acquire_device', 'renew_device', 'release_device']);
-const observations = new Set(['take_screenshot', 'observe_device', 'list_elements', 'get_foreground_app', 'list_apps', 'poki_mcp_status']);
+const tracePassive = new Set(['synapse_mcp_status', 'list_apps', 'get_foreground_app', 'take_screenshot', 'acquire_device', 'renew_device', 'release_device']);
+const observations = new Set(['take_screenshot', 'observe_device', 'list_elements', 'get_foreground_app', 'list_apps', 'synapse_mcp_status']);
 
 const resultText = result => result.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
 function resultData(result) {
@@ -78,7 +78,7 @@ export class PhoneTask extends EventEmitter {
     super();
     this.device = device;
     this.options = options;
-    this.stepTimeoutSeconds = Number(options.stepTimeout ?? process.env.POKI_AGENT_STEP_TIMEOUT ?? 60);
+    this.stepTimeoutSeconds = Number(options.stepTimeout ?? process.env.SYNAPSE_AGENT_STEP_TIMEOUT ?? 60);
     this.deadline = new StepDeadline(this.stepTimeoutSeconds, () => this.fail(Object.assign(new Error(`Step timed out after ${this.stepTimeoutSeconds} seconds.`), { code: 'step_timeout' })), timing => this.snapshot.metrics.steps.push(timing));
     this.modelConfig = modelConfig(options);
     this.codex = new PiSession(this.modelConfig);
@@ -97,7 +97,7 @@ export class PhoneTask extends EventEmitter {
     this.abort = new AbortController();
     this.trace = [];
     this.bundleId = null;
-    this.stateDirectory = resolve(options.stateDirectory ?? process.env.POKI_AGENT_STATE ?? 'agent/.runtime');
+    this.stateDirectory = resolve(options.stateDirectory ?? process.env.SYNAPSE_AGENT_STATE ?? 'agent/.runtime');
     this.routes = new RouteStore(join(this.stateDirectory, 'routes'));
     this.snapshot.execution = { mode: 'explore', routeId: null, learned: null };
     this.calls = [];
@@ -133,13 +133,13 @@ export class PhoneTask extends EventEmitter {
     try {
       await checkDeviceTools();
       const mcpStarted = performance.now();
-      const definitions = await this.poki.open(`poki-agent-${this.snapshot.id}`);
+      const definitions = await this.poki.open(`synapse-agent-${this.snapshot.id}`);
       if (this.finished) { await this.poki.close(); return; }
       this.snapshot.metrics.mcpSetupMilliseconds = performance.now() - mcpStarted;
       const statusStarted = performance.now();
-      const status = await this.#call('poki_mcp_status', {});
+      const status = await this.#call('synapse_mcp_status', {});
       this.snapshot.metrics.mcpStatusMilliseconds = performance.now() - statusStarted;
-      if (status.isError) throw Object.assign(new Error('Poki is unavailable. No phone action has run.'), { code: 'phone' });
+      if (status.isError) throw Object.assign(new Error('Synapse is unavailable. No phone action has run.'), { code: 'phone' });
       if (!this.device) {
         const report = JSON.parse(status.content.find(item => item.type === 'text')?.text ?? '{}');
         this.device = report.selected ?? null;
@@ -222,7 +222,7 @@ export class PhoneTask extends EventEmitter {
     this.modelStarted = performance.now();
     this.modelToolMilliseconds = this.snapshot.metrics.toolMilliseconds;
     const instructions = [this.poki.instructions, await readFile(new URL('./skills/iphone-unlock/SKILL.md', import.meta.url), 'utf8'), await readFile(new URL('./prompts/call-draft.md', import.meta.url), 'utf8'), await readFile(new URL('./prompts/pi-app.md', import.meta.url), 'utf8')].join('\n\n');
-    const dynamicTools = definitions.filter(tool => allowedTools.has(tool.name) && !['poki_mcp_status', 'get_foreground_app'].includes(tool.name)).map(tool => ({
+    const dynamicTools = definitions.filter(tool => allowedTools.has(tool.name) && !['synapse_mcp_status', 'get_foreground_app'].includes(tool.name)).map(tool => ({
       type: 'function', name: tool.name, description: tool.description + (!observations.has(tool.name) ? '\nA successful action also returns a fresh structured observation, including foreground and element refs. Use it before requesting another observation.' : ''), inputSchema: tool.inputSchema,
     }));
     const apps = dynamicTools.find(tool => tool.name === 'list_apps');
@@ -266,7 +266,7 @@ export class PhoneTask extends EventEmitter {
       catch (error) { result = { success: false, contentItems: [{ type: 'inputText', text: safeModelError(error) }] }; }
       if (result) this.codex.send({ id, result: this.#withSteering(result) });
     } else if (id !== undefined) {
-      this.codex.send({ id, error: { code: -32601, message: 'Poki only supports its registered phone tools' } });
+      this.codex.send({ id, error: { code: -32601, message: 'Synapse only supports its registered phone tools' } });
     } else if (method === 'item/completed' && params.item.type === 'agentMessage') {
       this.snapshot.messages.push(params.item.text);
       this.#say('assistant', params.item.text);
@@ -464,7 +464,7 @@ export class PhoneTask extends EventEmitter {
   async #call(name, args) {
     const started = performance.now();
     this.snapshot.metrics.toolCalls += 1;
-    if (['take_screenshot', 'observe_device', 'list_elements', 'get_foreground_app', 'poki_mcp_status'].includes(name)) this.snapshot.metrics.observations += 1;
+    if (['take_screenshot', 'observe_device', 'list_elements', 'get_foreground_app', 'synapse_mcp_status'].includes(name)) this.snapshot.metrics.observations += 1;
     const { query, ...deviceArgs } = args;
     let result;
     try { result = await this.poki.call(name, name === 'list_apps' ? deviceArgs : args); }
@@ -519,12 +519,12 @@ export class PhoneTask extends EventEmitter {
     if (!allowedTools.has(name)) throw new Error('Tool is not authorized for this task');
     if (name === 'list_apps' && (typeof args.query !== 'string' || !args.query.trim())) throw new Error('list_apps requires a specific app name or bundle identifier in query.');
     if (name === 'batch_commands') return { commands: args.commands.map(command => {
-      const tool = command.tool.replace(/^mcp__poki-mcp__/, '');
+      const tool = command.tool.replace(/^mcp__synapse-mcp__/, '');
       if (tool === 'batch_commands') throw new Error('Nested batches are not allowed');
       if (tool === 'list_apps') throw new Error('Call list_apps separately with a specific query.');
       return { tool, arguments: this.#validate(tool, command.arguments ?? {}) };
     }), stop_on_error: true };
-    return name === 'poki_mcp_status' ? {} : { ...args, device: this.device,
+    return name === 'synapse_mcp_status' ? {} : { ...args, device: this.device,
       ...(reusableInputTools.has(name) ? { return_observation: true } : {}) };
   }
 

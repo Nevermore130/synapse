@@ -2540,69 +2540,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "poki-launcher"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "idevice",
- "plist",
- "poki-setup-core",
- "rustls",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "poki-setup-core"
-version = "0.2.2"
-dependencies = [
- "aes",
- "aes-gcm",
- "apple-codesign",
- "base64 0.22.1",
- "cbc",
- "cms",
- "der",
- "directories",
- "ed25519-dalek",
- "futures-util",
- "hex",
- "hmac",
- "libloading",
- "num-bigint",
- "num-traits",
- "objc2",
- "objc2-foundation",
- "pbkdf2",
- "pkcs8",
- "plist",
- "rand 0.8.8",
- "rcgen",
- "reqwest",
- "rsa",
- "rustls",
- "rustls-pemfile",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "spki",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tokio-tungstenite",
- "tracing",
- "uuid",
- "walkdir",
- "webpki-roots 1.0.11",
- "x509-cert",
- "x509-certificate",
- "zip",
-]
-
-[[package]]
 name = "poly1305"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3597,6 +3534,69 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "synapse-launcher"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "idevice",
+ "plist",
+ "rustls",
+ "serde",
+ "serde_json",
+ "synapse-setup-core",
+ "tokio",
+]
+
+[[package]]
+name = "synapse-setup-core"
+version = "0.2.2"
+dependencies = [
+ "aes",
+ "aes-gcm",
+ "apple-codesign",
+ "base64 0.22.1",
+ "cbc",
+ "cms",
+ "der",
+ "directories",
+ "ed25519-dalek",
+ "futures-util",
+ "hex",
+ "hmac",
+ "libloading",
+ "num-bigint",
+ "num-traits",
+ "objc2",
+ "objc2-foundation",
+ "pbkdf2",
+ "pkcs8",
+ "plist",
+ "rand 0.8.8",
+ "rcgen",
+ "reqwest",
+ "rsa",
+ "rustls",
+ "rustls-pemfile",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "spki",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+ "uuid",
+ "walkdir",
+ "webpki-roots 1.0.11",
+ "x509-cert",
+ "x509-certificate",
+ "zip",
 ]
 
 [[package]]

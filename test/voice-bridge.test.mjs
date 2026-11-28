@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fixture } from './fixture.mjs';
 import { root } from '../src/config.mjs';
 
-// The voice bridge in front of a fixture daemon and phone, as the Poki app reaches it.
+// The voice bridge in front of a fixture daemon and phone, as the Synapse app reaches it.
 async function bridge(t, f) {
   await copyFile(join(root, 'bin/voice-bridge.mjs'), join(f.dir, 'bin/voice-bridge.mjs'));
   const child = spawn(process.execPath, [join(f.dir, 'bin/voice-bridge.mjs'), '--port', '0', '--host', '127.0.0.1', '--mac-tools'], { env: { ...f.env, OPENAI_API_KEY: 'unused' }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -17,7 +17,7 @@ async function bridge(t, f) {
   const lines = createInterface({ input: child.stdout });
   const [line] = await once(lines, 'line');
   const { port } = JSON.parse(line);
-  const { secret } = JSON.parse(await readFile(join(f.env.POKI_MCP_STATE_DIR, 'voice-bridge.json'), 'utf8'));
+  const { secret } = JSON.parse(await readFile(join(f.env.SYNAPSE_MCP_STATE_DIR, 'voice-bridge.json'), 'utf8'));
   return body => fetch(`http://127.0.0.1:${port}/voice/${secret}/tool`, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
 }
 
@@ -39,19 +39,19 @@ test('a voice tap_text the phone has not checked taps nothing; once checked it t
   assert.equal(await taps(), 1);
 });
 
-test('a voice tap_text with Poki in front taps nothing, checked or not', async t => {
+test('a voice tap_text with Synapse in front taps nothing, checked or not', async t => {
   const f = await fixture(t);
-  await f.set({ label: 'Allow', bundleId: 'nz.zheha.poki', appName: 'Poki' });
+  await f.set({ label: 'Allow', bundleId: 'com.jettzhang.synapse', appName: 'Synapse' });
   const tool = await bridge(t, f);
   const taps = async () => (await f.events()).filter(e => e.op === 'tap').length;
 
-  // The approval card is in Poki: "tap Allow" is refused before the phone is asked.
+  // The approval card is in Synapse: "tap Allow" is refused before the phone is asked.
   const check = await tool({ call_id: 'c1', name: 'tap_text', arguments: { text: 'Allow' } });
   assert.equal(check.state, 'failed', JSON.stringify(check));
   assert.match(check.output, /only the phone's owner/);
 
-  // A call that says Poki was checked is refused too.
-  const done = await tool({ call_id: 'c2', name: 'tap_text', arguments: { text: 'Allow' }, checked: { app: 'nz.zheha.poki', text: 'Allow' } });
+  // A call that says Synapse was checked is refused too.
+  const done = await tool({ call_id: 'c2', name: 'tap_text', arguments: { text: 'Allow' }, checked: { app: 'com.jettzhang.synapse', text: 'Allow' } });
   assert.equal(done.state, 'failed', JSON.stringify(done));
   assert.equal(await taps(), 0);
 });

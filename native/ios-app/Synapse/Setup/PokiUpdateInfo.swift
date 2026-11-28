@@ -36,7 +36,7 @@ enum PokiUpdateInfo {
         let data = try? Data(contentsOf: requestFile)
         let object = data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]
         return [
-            "schema": "poki.update/1", "nonce": object?["nonce"] as? String ?? "",
+            "schema": "synapse.update/1", "nonce": object?["nonce"] as? String ?? "",
             "version": info["CFBundleShortVersionString"] as? String ?? "",
             "build": info["CFBundleVersion"] as? String ?? "", "channel": channel,
             "team": teams[0], "bundle_id": bundleID, "app_group": group,

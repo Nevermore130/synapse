@@ -44,9 +44,9 @@ public final class LocalRunner: HTTPTransport, @unchecked Sendable {
         var heldPicture: (key: String, since: Double)?
     }
     private let state = LockedBox(Lanes())
-    private let queue = DispatchQueue(label: "poki.inprocess.wda", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "synapse.inprocess.wda", qos: .userInitiated)
     /// Screenshots are answered beside the queue, as WDA does.
-    private let pictures = DispatchQueue(label: "poki.inprocess.screenshot", qos: .userInitiated)
+    private let pictures = DispatchQueue(label: "synapse.inprocess.screenshot", qos: .userInitiated)
     /// testmanagerd itself waits 60 s for one request's work to complete. The phone side's own unanswered
     /// request counts for that long. A request held on the queue counts until it is through: its age
     /// reaches `Runner`'s watchdog through /status, which restarts the runner past this time, and the

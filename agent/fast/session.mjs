@@ -1,5 +1,5 @@
-// Source: poki-app gateway/fast/session.mjs at 9972d34.
-// Source: poki-mcp/client/fast/session.mjs. App owns the MCP connection and cancellation.
+// Source: synapse-app gateway/fast/session.mjs at 9972d34.
+// Source: synapse-mcp/client/fast/session.mjs. App owns the MCP connection and cancellation.
 export class FastSession {
   constructor(call, stats, signal) {
     this.invoke = call;

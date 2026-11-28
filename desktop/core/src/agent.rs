@@ -1,10 +1,10 @@
 //! For agents on this computer (Claude Code, Codex and the like): the prompt a person hands them,
 //! and `next`, which reads this computer's state and says what is done, what comes next and who
-//! has to act. The command line (`poki-setup next`), the bridge and the app all use it.
+//! has to act. The command line (`synapse-setup next`), the bridge and the app all use it.
 use crate::{device, keeper, release, setup};
 use serde::Serialize;
 
-/// The prompt people paste into their agent. `poki-setup` paths in it are the default install
+/// The prompt people paste into their agent. `synapse-setup` paths in it are the default install
 /// places; [`prompt_for`] puts the real path of this copy in.
 pub const PROMPT: &str = include_str!("../../AGENT-PROMPT.md");
 
@@ -17,10 +17,10 @@ pub fn prompt_for(cli: Option<&std::path::Path>) -> String {
 }
 
 /// The command line tool that ships next to this program (the app bundle's or the install
-/// folder's `poki-setup`), when there is one.
+/// folder's `synapse-setup`), when there is one.
 pub fn cli_path() -> Option<std::path::PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let name = if cfg!(windows) { "poki-setup.exe" } else { "poki-setup" };
+    let name = if cfg!(windows) { "synapse-setup.exe" } else { "synapse-setup" };
     if exe.file_name().map(|n| n == name).unwrap_or(false) {
         return Some(exe);
     }
@@ -88,7 +88,7 @@ fn cmd(cli: &str, rest: &str) -> Option<String> { Some(format!("\"{cli}\" {rest}
 /// Reads this computer's state (account, phones, what it installed, updates) without changing
 /// anything, and lists what is left. `udid` narrows it to one phone.
 pub async fn next(udid: Option<&str>) -> Next {
-    let cli = cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "poki-setup".into());
+    let cli = cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "synapse-setup".into());
     let signer = setup::Signer::open().ok();
     let signed_in = signer.as_ref().map(|s| s.signed_in()).unwrap_or(false);
     let account = signer.as_ref().and_then(|s| s.account.apple_id().map(str::to_string));
@@ -171,14 +171,14 @@ mod tests {
         assert_eq!(ids(plan("p", true, &[phone(true, Some(true), Some((2, true)))], None)), ["renew"]);
         assert!(plan("p", true, &[phone(true, Some(true), Some((6, false)))], None).is_empty());
         assert_eq!(ids(plan("p", true, &[phone(true, Some(true), Some((6, false)))], Some("0.2.1-320"))), ["update"]);
-        let s = plan("/A B/poki-setup", true, &[phone(true, Some(false), None)], None);
-        assert_eq!(s[0].command.as_deref(), Some("\"/A B/poki-setup\" devmode --udid U1 --json"));
+        let s = plan("/A B/synapse-setup", true, &[phone(true, Some(false), None)], None);
+        assert_eq!(s[0].command.as_deref(), Some("\"/A B/synapse-setup\" devmode --udid U1 --json"));
         assert_eq!(s[0].who, Who::Agent);
     }
 
     #[test]
     fn prompt_names_the_tool() {
-        assert!(PROMPT.contains("poki-setup next --json"));
-        assert!(prompt_for(Some(std::path::Path::new("/x/poki-setup"))).ends_with("\"/x/poki-setup\"\n"));
+        assert!(PROMPT.contains("synapse-setup next --json"));
+        assert!(prompt_for(Some(std::path::Path::new("/x/synapse-setup"))).ends_with("\"/x/synapse-setup\"\n"));
     }
 }

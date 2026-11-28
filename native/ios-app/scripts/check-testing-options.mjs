@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-testing-options.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP and
+// check-testing-options.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR: drives Synapse on a simulator through Synapse MCP and
 // checks that General › Testing Options still has 752's Diagnostics tools: the automation path switch with its
 // probes and the Background Hold experiment, and that the switch moves Synapse to Synapse Runner after a restart.
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [clientRoot, device, output] = process.argv.slice(2);
-assert(clientRoot && device && output, 'Usage: check-testing-options.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
+assert(clientRoot && device && output, 'Usage: check-testing-options.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
 assert(device.startsWith('ESP-460 '), 'Use the dedicated ESP-460 simulator');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });

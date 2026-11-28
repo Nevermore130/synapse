@@ -116,7 +116,7 @@ keeps the key and gives the phone a client secret that expires after 60 seconds:
    once with "Local Synapse MCP is not running" without it. Then, with the same state directory:
 
    ```sh
-   POKI_MCP_STATE_DIR=... node bin/voice-bridge.mjs --device <iPhone id>
+   SYNAPSE_MCP_STATE_DIR=... node bin/voice-bridge.mjs --device <iPhone id>
    ```
 
 The bridge listens on every network interface (`--host 0.0.0.0`), because the phone reaches it over
@@ -177,8 +177,8 @@ Extensions (including properly provisioned paid-team development/ad-hoc distribu
 Team signing cannot provision this capability. Re-signing must preserve the entitlement in both the
 app and its extension. CI includes the generated entitlements in `Synapse-signing.zip`.
 
-For a team that does not own the default identifiers, set `POKI_BUNDLE_ID`, `POKI_APP_GROUP` and
-optionally `POKI_DISPLAY_NAME` in Xcode or the `xcodebuild` invocation. Register the App Group and
+For a team that does not own the default identifiers, set `SYNAPSE_BUNDLE_ID`, `SYNAPSE_APP_GROUP` and
+optionally `SYNAPSE_DISPLAY_NAME` in Xcode or the `xcodebuild` invocation. Register the App Group and
 associate it with both the app and widget identifiers in the developer portal before provisioning.
 The app and widget read that same group from their built Info.plist; approval notifications are
 namespaced to it. Do not reuse another app's group just to make signing pass.

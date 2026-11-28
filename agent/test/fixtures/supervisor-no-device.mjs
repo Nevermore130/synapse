@@ -5,12 +5,12 @@ const replacement = `
     async open() { return [{ name: 'observe_device' }]; }
     async close() {}
     async call(name) {
-      appendFileSync(process.env.POKI_TEST_DEVICE_CALLS, name + '\\n');
+      appendFileSync(process.env.SYNAPSE_TEST_DEVICE_CALLS, name + '\\n');
       throw new Error('Device calls are forbidden in this idle supervisor test.');
     }
   }
 `;
 registerHooks({ load(url, context, nextLoad) {
-  if (url.endsWith('/agent/poki-client.mjs')) return { format: 'module', source: replacement, shortCircuit: true };
+  if (url.endsWith('/agent/synapse-client.mjs')) return { format: 'module', source: replacement, shortCircuit: true };
   return nextLoad(url, context);
 } });

@@ -54,7 +54,7 @@ enum ModelProvider: String, CaseIterable, Identifiable, Sendable {
         case .deepseek: "deepseek"
         case .gemini: "google"
         case .openrouter: "openrouter"
-        case .custom: "poki-custom"
+        case .custom: "synapse-custom"
         }
     }
 

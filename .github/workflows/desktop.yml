@@ -1,4 +1,4 @@
-# Builds Poki Setup (desktop/) for Windows (NSIS setup.exe) with the Tauri shell, after the core tests.
+# Builds Synapse Setup (desktop/) for Windows (NSIS setup.exe) with the Tauri shell, after the core tests.
 # The macOS app is native SwiftUI and builds in desktop-mac.yml. Runs on demand, on a desktop-vX.Y.Z
 # tag, or on dev/desktop-* branch pushes on the fork only.
 name: desktop
@@ -35,8 +35,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: desktop }
       - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
-      - run: cargo test -p poki-setup-core -p poki-setup-cli --manifest-path desktop/Cargo.toml
-        env: { POKI_SETUP_FILE_SECRETS: "1" }
+      - run: cargo test -p synapse-setup-core -p synapse-setup-cli --manifest-path desktop/Cargo.toml
+        env: { SYNAPSE_SETUP_FILE_SECRETS: "1" }
 
   build:
     name: ${{ matrix.name }}
@@ -56,7 +56,7 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Build number
         shell: bash
-        run: echo "POKI_SETUP_BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+        run: echo "SYNAPSE_SETUP_BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: desktop/app/package-lock.json }
       - uses: dtolnay/rust-toolchain@stable
@@ -73,14 +73,14 @@ jobs:
           restore-keys: tauri-tools-
       - run: npm ci --no-audit --no-fund --prefer-offline
         working-directory: desktop/app
-      # poki-setup.exe, the command line tool for agents and scripts, installs next to the app
+      # synapse-setup.exe, the command line tool for agents and scripts, installs next to the app
       # (tauri.windows.conf.json lists it as a resource).
       - name: Command line tool
         shell: bash
         run: |
-          cargo build --release -p poki-setup-cli --manifest-path desktop/Cargo.toml
-          desktop/target/release/poki-setup.exe --version
-          desktop/target/release/poki-setup.exe prompt | grep -q "next --json"
+          cargo build --release -p synapse-setup-cli --manifest-path desktop/Cargo.toml
+          desktop/target/release/synapse-setup.exe --version
+          desktop/target/release/synapse-setup.exe prompt | grep -q "next --json"
       # Only the NSIS setup.exe is built: it is what people and the self-update download (it
       # carries English and Chinese). The MSIs doubled the bundling time and needed WiX.
       - name: Build the installer
@@ -101,7 +101,7 @@ jobs:
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
-          name: poki-setup-${{ runner.os }}-${{ matrix.os }}
+          name: synapse-setup-${{ runner.os }}-${{ matrix.os }}
           path: out/*
           if-no-files-found: error
           compression-level: 0

@@ -1,12 +1,12 @@
 name: Install failure
-description: Installing Poki on the iPhone stopped at a step and did not get past it.
+description: Installing Synapse on the iPhone stopped at a step and did not get past it.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        If an agent installed Poki for you, `node bin/install-iphone.mjs issue` fills this in. Read it before you submit.
-        Remove passcodes, passwords, tokens, API keys, your device's name and its UDID. `node bin/install-iphone.mjs diagnose` removes them for you. To report a vulnerability, use [private reporting](https://github.com/JosssphZhou/poki/security/advisories/new).
+        If an agent installed Synapse for you, `node bin/install-iphone.mjs issue` fills this in. Read it before you submit.
+        Remove passcodes, passwords, tokens, API keys, your device's name and its UDID. `node bin/install-iphone.mjs diagnose` removes them for you. To report a vulnerability, use [private reporting](https://github.com/Nevermore130/synapse/security/advisories/new).
   - type: textarea
     id: what
     attributes:
@@ -19,14 +19,14 @@ body:
     attributes:
       label: Step it stopped at
       options:
-        - Get Poki Setup
-        - Start Poki Setup
+        - Get Synapse Setup
+        - Start Synapse Setup
         - Sign in with the Apple Account
         - Find the iPhone
         - Pair (Trust This Computer)
         - Developer Mode
-        - Sign and install Poki
-        - Trust the developer and open Poki
+        - Sign and install Synapse
+        - Trust the developer and open Synapse
         - Relay
         - Self-check
         - Don't know
@@ -36,16 +36,16 @@ body:
     id: code
     attributes:
       label: Error code
-      description: The `code` the installer printed, for example `trust_not_answered`. Leave empty if you used the Poki Setup window.
+      description: The `code` the installer printed, for example `trust_not_answered`. Leave empty if you used the Synapse Setup window.
   - type: dropdown
     id: path
     attributes:
       label: Install path
       options:
         - Agent installer (node bin/install-iphone.mjs)
-        - Poki Setup for Mac (window)
-        - Poki Setup for Windows (window)
-        - poki-setup command line
+        - Synapse Setup for Mac (window)
+        - Synapse Setup for Windows (window)
+        - synapse-setup command line
     validations:
       required: true
   - type: textarea
@@ -56,7 +56,7 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics
-      description: The output of `node bin/install-iphone.mjs diagnose`, or the Poki Setup log with identifiers removed.
+      description: The output of `node bin/install-iphone.mjs diagnose`, or the Synapse Setup log with identifiers removed.
       render: json
     validations:
       required: true
@@ -64,6 +64,6 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Poki Setup, Poki, macOS or Windows, Xcode (if installed), iPhone model and iOS.
+      description: Synapse Setup, Synapse, macOS or Windows, Xcode (if installed), iPhone model and iOS.
     validations:
       required: true

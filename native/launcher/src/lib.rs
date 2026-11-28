@@ -35,7 +35,7 @@ pub(crate) fn runtime() -> &'static tokio::runtime::Runtime {
     RUNTIME.get_or_init(|| {
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .thread_name("poki-launcher")
+            .thread_name("synapse-launcher")
             .enable_all()
             .build()
             .expect("the launcher's runtime")
@@ -48,7 +48,7 @@ fn pair_runtime() -> &'static tokio::runtime::Runtime {
     RUNTIME.get_or_init(|| {
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(1)
-            .thread_name("poki-pairing")
+            .thread_name("synapse-pairing")
             .enable_all()
             .build()
             .expect("the pairing runtime")

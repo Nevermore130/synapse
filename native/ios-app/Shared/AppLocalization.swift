@@ -34,7 +34,7 @@ import Observation
     private static let cache = LocalizationCache(supported: languages)
 
     private static var resolved: LocalizationCache.Value {
-        #if POKI_APP
+        #if SYNAPSE_APP
         let preference = shared.preference // Keep SwiftUI's Observation dependency.
         #else
         // Re-read this cheap key: defaults notifications do not reliably cross process boundaries.

@@ -151,7 +151,7 @@ struct PokiFlight: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: "Synapse, " + PokiStatusCopy.word(status)))
-            .accessibilityIdentifier("home.poki")
+            .accessibilityIdentifier("home.synapse")
             .accessibilityHidden(!home)
             .onGeometryChange(for: CGFloat?.self) { home ? $0.frame(in: .global).maxY : nil } action: {
                 if let bottom = $0 { landed(bottom) }

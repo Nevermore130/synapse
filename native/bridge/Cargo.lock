@@ -1027,20 +1027,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "poki-native"
-version = "0.1.0"
-dependencies = [
- "futures-util",
- "idevice",
- "libc",
- "plist",
- "serde",
- "serde_json",
- "tokio",
- "uuid",
-]
-
-[[package]]
 name = "poly1305"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1453,6 +1439,20 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "synapse-native"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "idevice",
+ "libc",
+ "plist",
+ "serde",
+ "serde_json",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]

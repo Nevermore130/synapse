@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [clientRoot, device, output] = process.argv.slice(2);
-assert(clientRoot && device && output, 'Usage: check-home-keyboard.mjs POKI_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
+assert(clientRoot && device && output, 'Usage: check-home-keyboard.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME OUTPUT_DIR');
 assert(device.startsWith('ESP-447 '), 'Use the dedicated ESP-447 simulator');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });

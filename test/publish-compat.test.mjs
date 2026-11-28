@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const script = process.env.PUBLISH_COMPAT_SCRIPT ?? join(root, 'scripts/release/publish-compat.sh');
 const TAG = 'ios-beta-0.4.0-1175';
-const IPA = 'Poki-external-0.4.0-1175.ipa';
+const IPA = 'Synapse-external-0.4.0-1175.ipa';
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const digest = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 
@@ -51,20 +51,20 @@ function setUp(t) {
   chmodSync(join(dir, 'bin/gh'), 0o755);
   execFileSync('python3', ['-c', `
 import plistlib, sys, zipfile
-with zipfile.ZipFile(sys.argv[1] + "/Poki-external-unsigned.ipa", "w") as z:
-    z.writestr("Payload/Poki.app/Info.plist", plistlib.dumps({"CFBundleShortVersionString": "0.4.0", "CFBundleVersion": "1175"}))
-with zipfile.ZipFile(sys.argv[1] + "/Poki-signing.zip", "w") as z:
-    z.writestr("external/Poki.entitlements", "<plist/>")
+with zipfile.ZipFile(sys.argv[1] + "/Synapse-external-unsigned.ipa", "w") as z:
+    z.writestr("Payload/Synapse.app/Info.plist", plistlib.dumps({"CFBundleShortVersionString": "0.4.0", "CFBundleVersion": "1175"}))
+with zipfile.ZipFile(sys.argv[1] + "/Synapse-signing.zip", "w") as z:
+    z.writestr("external/Synapse.entitlements", "<plist/>")
 `, join(dir, 'artifact')]);
-  const ipa = readFileSync(join(dir, 'artifact/Poki-external-unsigned.ipa'));
+  const ipa = readFileSync(join(dir, 'artifact/Synapse-external-unsigned.ipa'));
   const worker = execFileSync('git', ['show', `${sha}:deploy/cf-relay/worker.js`], { cwd: root });
-  const sums = `${digest(ipa).slice(7)}  ${IPA}\n${digest(worker).slice(7)}  poki-relay-worker.js\n`;
+  const sums = `${digest(ipa).slice(7)}  ${IPA}\n${digest(worker).slice(7)}  synapse-relay-worker.js\n`;
   writeFileSync(join(dir, 'commit-app-0.4.0-alpha.1175'), sha);
   writeFileSync(join(dir, 'rolling-digest'), digest(ipa));
   const asset = (name, bytes) => ({ name, state: 'uploaded', digest: digest(bytes) });
   const release = {
-    isDraft: true, isPrerelease: true, name: 'Poki v0.4.0 Beta (build 1175)', tagName: TAG, targetCommitish: sha,
-    assets: [asset(IPA, ipa), asset('Poki-signing.zip', readFileSync(join(dir, 'artifact/Poki-signing.zip'))), asset('poki-relay-worker.js', worker), asset('SHA256SUMS', sums)],
+    isDraft: true, isPrerelease: true, name: 'Synapse v0.4.0 Beta (build 1175)', tagName: TAG, targetCommitish: sha,
+    assets: [asset(IPA, ipa), asset('Synapse-signing.zip', readFileSync(join(dir, 'artifact/Synapse-signing.zip'))), asset('synapse-relay-worker.js', worker), asset('SHA256SUMS', sums)],
   };
   const save = () => writeFileSync(join(dir, `release-${TAG}.json`), JSON.stringify(release));
   save();
@@ -88,12 +88,12 @@ test('public publishes a draft that holds the four checked files, once confirmed
 
 test('public leaves a draft with a file missing as a draft', t => {
   const draft = setUp(t);
-  draft.release.assets = draft.release.assets.filter(asset => asset.name !== 'Poki-signing.zip');
+  draft.release.assets = draft.release.assets.filter(asset => asset.name !== 'Synapse-signing.zip');
   draft.save();
   const done = draft.run('--confirm', TAG);
   assert.notEqual(done.status, 0, done.output);
   assert.deepEqual(done.published, [], done.output);
-  assert.match(done.output, /Poki-signing\.zip/);
+  assert.match(done.output, /Synapse-signing\.zip/);
 });
 
 test('public leaves a draft whose IPA is not the Pre-alpha build as a draft', t => {
@@ -111,6 +111,6 @@ test('public without the confirmation names the tag and the files, and publishes
     const done = draft.run(...extra);
     assert.notEqual(done.status, 0, done.output);
     assert.deepEqual(done.published, [], done.output);
-    for (const shown of [TAG, IPA, 'Poki-signing.zip', 'poki-relay-worker.js', 'SHA256SUMS']) assert.ok(done.output.includes(shown), `${shown} is not shown:\n${done.output}`);
+    for (const shown of [TAG, IPA, 'Synapse-signing.zip', 'synapse-relay-worker.js', 'SHA256SUMS']) assert.ok(done.output.includes(shown), `${shown} is not shown:\n${done.output}`);
   }
 });

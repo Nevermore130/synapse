@@ -177,7 +177,7 @@ final class RoutineTests: XCTestCase {
         let remembered = await core.call("routines", ["action": "remember", "text": "Mom is the contact Mama"])
         XCTAssertTrue(remembered.text.contains("remembered"), remembered.text)
         let exported = await core.call("routines", ["action": "export"])
-        XCTAssertTrue(exported.text.contains("\"schema\" : \"poki.agent-backup/1\""), String(exported.text.prefix(200)))
+        XCTAssertTrue(exported.text.contains("\"schema\" : \"synapse.agent-backup/1\""), String(exported.text.prefix(200)))
 
         let b = RoutineStore(url: nil)
         let summary = try b.importData(Data(exported.text.utf8), by: "test")
@@ -192,11 +192,11 @@ final class RoutineTests: XCTestCase {
     }
 
     func testTheBackupCopyIsWrittenAndARestoredOneIsMergedIn() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("poki-routines-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("synapse-routines-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = RoutineStore(url: dir.appendingPathComponent("memory.json"), backupDirectory: dir.appendingPathComponent("AgentBackup"))
         store.remember("Use the work email", by: "owner")
-        let backup = dir.appendingPathComponent("AgentBackup/poki-agent-backup.json")
+        let backup = dir.appendingPathComponent("AgentBackup/synapse-agent-backup.json")
         XCTAssertTrue(FileManager.default.fileExists(atPath: backup.path))
         XCTAssertNil(store.importRestoredBackup(), "our own copy is not imported again")
         // Synapse Setup puts another phone's backup there.

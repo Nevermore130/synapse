@@ -1327,7 +1327,7 @@ struct ComposerInputView: View {
                 for _ in 0..<600 where voice.talkState != hold { try? await Task.sleep(for: .milliseconds(50)) }
                 voice.staged = hold
                 // The screenshot script waits for this line.
-                FileHandle.standardError.write(Data("POKI-TALK held\n".utf8))
+                FileHandle.standardError.write(Data("SYNAPSE-TALK held\n".utf8))
             case "ended":
                 openVoice()
                 try? await Task.sleep(for: .seconds(9))

@@ -121,9 +121,9 @@ pub async fn handle(request: Value, emit: impl Fn(Value) + Send + Sync + 'static
             std::fs::create_dir_all(&dir)?;
             // SAFETY: set once, before any request reads them; the app makes this call at launch.
             unsafe {
-                std::env::set_var("POKI_SETUP_HOME", &dir);
+                std::env::set_var("SYNAPSE_SETUP_HOME", &dir);
                 if let Some(name) = request["device_name"].as_str() {
-                    std::env::set_var("POKI_DEVICE_NAME", name);
+                    std::env::set_var("SYNAPSE_DEVICE_NAME", name);
                 }
             }
             *HOME.lock().unwrap() = Some(dir);
@@ -218,7 +218,7 @@ async fn udid(device: &mut Device) -> std::result::Result<String, Failure> {
     v.as_string().map(String::from).filter(|s| !s.is_empty()).ok_or_else(|| fail("the phone did not say its UDID", "device"))
 }
 
-/// Takes the signing key Synapse Setup left in the container (Documents/PokiSetup/signing-identity.json),
+/// Takes the signing key Synapse Setup left in the container (Documents/SynapseSetup/signing-identity.json),
 /// keeps it in the Keychain and deletes the file, so the phone and the computer share one
 /// certificate (a free team allows one).
 async fn import_identity(request: &Value) -> Out {
@@ -229,7 +229,7 @@ async fn import_identity(request: &Value) -> Out {
         Err(e) => return Err(e.into()),
     };
     let v: Value = serde_json::from_str(&text).map_err(|e| fail(format!("signing-identity.json: {e}"), "config"))?;
-    if v["schema"].as_str() != Some("poki.signing-identity/1") {
+    if v["schema"].as_str() != Some("synapse.signing-identity/1") {
         return Err(fail("signing-identity.json has an unknown schema", "config"));
     }
     let team = str_of(&v, "team_id")?.to_string();

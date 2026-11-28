@@ -1,6 +1,6 @@
-# Deploying your own Poki relay
+# Deploying your own Synapse relay
 
-Poki has no default relay. Each person deploys this Worker to their own Cloudflare account and enters its address in Poki on the iPhone, so screenshots and taps pass only through a Worker they control ([PRIVACY.md](PRIVACY.md)).
+Synapse has no default relay. Each person deploys this Worker to their own Cloudflare account and enters its address in Synapse on the iPhone, so screenshots and taps pass only through a Worker they control ([PRIVACY.md](PRIVACY.md)).
 
 ## Deploy with the script
 
@@ -9,11 +9,11 @@ You need Node.js 22 or later and a Cloudflare account.
 ```sh
 cd deploy/cf-relay
 npx wrangler login                        # once; or set CLOUDFLARE_API_TOKEN
-./deploy.sh                               # https://poki-relay.<your subdomain>.workers.dev
+./deploy.sh                               # https://synapse-relay.<your subdomain>.workers.dev
 ./deploy.sh --domain relay.example.com    # or a hostname on a zone in your account
 ```
 
-The script installs Wrangler from `package-lock.json`, makes `TOKEN_SECRET` on the first deploy (a later deploy keeps it, because changing it signs every MCP client out), deploys, and prints the relay address. In Poki, open **Connect**, tap **Relay address** and enter that address. `./deploy.sh --dry-run` builds and checks the Worker without uploading anything. After a deploy, `node test/phone-sim.mjs <relay address> --check` runs OAuth and an MCP call through it with a simulated phone.
+The script installs Wrangler from `package-lock.json`, makes `TOKEN_SECRET` on the first deploy (a later deploy keeps it, because changing it signs every MCP client out), deploys, and prints the relay address. In Synapse, open **Connect**, tap **Relay address** and enter that address. `./deploy.sh --dry-run` builds and checks the Worker without uploading anything. After a deploy, `node test/phone-sim.mjs <relay address> --check` runs OAuth and an MCP call through it with a simulated phone.
 
 The rest of this file describes what the Worker serves and the same settings for an upload through the Cloudflare API. `worker.js` is the bundled Worker, one ES module built from `src/index.js` with `npm run build`. Its only import is `cloudflare:workers`. `wrangler.toml` describes the same deployment for Wrangler.
 
@@ -68,7 +68,7 @@ Setting `ALLOW_SECRET_ONLY=1` also accepts MCP requests with no `Authorization` 
 **Compatibility date:** `2025-10-01`.
 **Observability:** off. Do not enable Logpush, Tail Workers or Workers Logs for this script.
 
-Script upload metadata for the API (`PUT /accounts/{account}/workers/scripts/poki-relay`, multipart, with `worker.js` as part `index.js`):
+Script upload metadata for the API (`PUT /accounts/{account}/workers/scripts/synapse-relay`, multipart, with `worker.js` as part `index.js`):
 
 ```json
 {
@@ -93,7 +93,7 @@ Script upload metadata for the API (`PUT /accounts/{account}/workers/scripts/pok
 
 ## Hostname
 
-`wrangler.toml` turns on the Worker's `workers.dev` address and names no hostname. `./deploy.sh --domain relay.example.com` attaches a Workers Custom Domain on a zone in your account instead. With routes on a zone you control, add both `<host>/v1/*` and `<host>/.well-known/*`, because OAuth metadata lives at the origin root, for example `/.well-known/oauth-protected-resource/v1/<label>/<secret>/mcp`. Anything that is not a relay path gets 404. The phone learns the address from the person, in Poki's **Connect** tab, and PokiCore dials it (`PokiCore.start(relay:)`).
+`wrangler.toml` turns on the Worker's `workers.dev` address and names no hostname. `./deploy.sh --domain relay.example.com` attaches a Workers Custom Domain on a zone in your account instead. With routes on a zone you control, add both `<host>/v1/*` and `<host>/.well-known/*`, because OAuth metadata lives at the origin root, for example `/.well-known/oauth-protected-resource/v1/<label>/<secret>/mcp`. Anything that is not a relay path gets 404. The phone learns the address from the person, in Synapse's **Connect** tab, and PokiCore dials it (`PokiCore.start(relay:)`).
 
 ## Cost model (Workers Paid)
 

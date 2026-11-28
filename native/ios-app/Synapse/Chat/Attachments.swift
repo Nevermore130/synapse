@@ -74,7 +74,7 @@ enum AttachmentReader {
 }
 
 #if DEBUG && targetEnvironment(simulator)
-/// Simulator test runs only: `SIMCTL_CHILD_POKI_TEST_ATTACHMENT=<file>` names a picture or a PDF that
+/// Simulator test runs only: `SIMCTL_CHILD_SYNAPSE_TEST_ATTACHMENT=<file>` names a picture or a PDF that
 /// the message field starts with, as if picked from the plus menu (the simulator has no camera and
 /// an empty photo library).
 @MainActor
@@ -82,7 +82,7 @@ enum TestAttachment {
     private static var taken = false
 
     static func take() -> ChatAttachment? {
-        guard !taken, let path = ProcessInfo.processInfo.environment["POKI_TEST_ATTACHMENT"] else { return nil }
+        guard !taken, let path = ProcessInfo.processInfo.environment["SYNAPSE_TEST_ATTACHMENT"] else { return nil }
         taken = true
         do {
             let item = try AttachmentReader.file(URL(fileURLWithPath: path))

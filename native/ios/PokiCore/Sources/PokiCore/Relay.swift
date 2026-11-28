@@ -42,7 +42,7 @@ final class URLSessionSocket: WebSocketConnection, @unchecked Sendable {
 }
 
 /// The person's own relay, as they enter it: the origin of the Worker they deployed, such as
-/// `https://poki-relay.you.workers.dev`. Synapse has no default relay.
+/// `https://synapse-relay.you.workers.dev`. Synapse has no default relay.
 public struct RelayAddress: Sendable, Equatable {
     /// `scheme://host[:port]`, no path.
     public let origin: URL
@@ -194,7 +194,7 @@ final class RelayClient: @unchecked Sendable {
         guard challenge["t"]?.string == "challenge", let nonce = challenge["nonce"]?.string.flatMap({ Data(base64Encoded: $0) }) else {
             throw RelayFailure("the relay sent no challenge")
         }
-        var signed = Data("poki-relay-v1:\(label):".utf8)
+        var signed = Data("synapse-relay-v1:\(label):".utf8)
         signed.append(nonce)
         let hello: JSON = ["t": "hello", "v": 1, "key": .string(key.publicKey.base64EncodedString()), "sig": .string(try key.sign(signed).base64EncodedString()), "access": .array(host.accessHashes().prefix(8).map(JSON.string)), "app": "1.0"]
         try await socket.send(hello.serialized())

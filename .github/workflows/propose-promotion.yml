@@ -3,8 +3,8 @@
 # sort above it). The PR runs promotion-gate.yml (the Gym for a beta, the wait for a stable); merging
 # it publishes the same IPA under the new name (publish-promotion.yml). Nothing is rebuilt.
 #
-# The PR is opened as the Poki Release Bot GitHub App (secrets POKI_BOT_APP_ID and
-# POKI_BOT_PRIVATE_KEY): a PR opened with the workflow's own token would start no checks.
+# The PR is opened as the Synapse Release Bot GitHub App (secrets SYNAPSE_BOT_APP_ID and
+# SYNAPSE_BOT_PRIVATE_KEY): a PR opened with the workflow's own token would start no checks.
 name: Propose promotion
 
 on:
@@ -35,8 +35,8 @@ jobs:
       - id: bot
         uses: actions/create-github-app-token@v1
         with:
-          app-id: ${{ secrets.POKI_BOT_APP_ID }}
-          private-key: ${{ secrets.POKI_BOT_PRIVATE_KEY }}
+          app-id: ${{ secrets.SYNAPSE_BOT_APP_ID }}
+          private-key: ${{ secrets.SYNAPSE_BOT_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -78,14 +78,14 @@ jobs:
             echo
             if [ "$channel" = beta ]; then
               echo "- Gate: the Gym on this commit, with no more failures than the last beta (promotion-gate.yml)."
-              echo "- Also moves \`native/ios-app/VERSION\` on (see the diff), so later alphas sort above this beta in Poki Setup."
+              echo "- Also moves \`native/ios-app/VERSION\` on (see the diff), so later alphas sort above this beta in Synapse Setup."
               echo "- Merging publishes the prerelease and creates \`release/X.Y\` on the first beta of a version."
             else
               echo "- Gate: the beta has been out for the wait in \`.github/channels.json\` (\`soak_days\`). Add the \`soak-override\` label to skip it."
               [ -n "$SKIP" ] && echo "- The wait was skipped when proposing: $SKIP"
-              echo "- Merging publishes the full release (not marked Latest, which stays on Poki MCP's v* release), after approval in the \`stable\` environment."
+              echo "- Merging publishes the full release (not marked Latest, which stays on Synapse MCP's v* release), after approval in the \`stable\` environment."
             fi
             echo
             echo "Requested by @$ACTOR."
           } > body.md
-          gh pr create --base main --head "$branch" --title "Promote Poki v${VERSION} to ${channel^}" --body-file body.md --label promotion
+          gh pr create --base main --head "$branch" --title "Promote Synapse v${VERSION} to ${channel^}" --body-file body.md --label promotion

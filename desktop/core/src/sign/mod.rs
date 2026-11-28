@@ -37,7 +37,7 @@ pub struct Unpacked {
 
 /// Bundle id for a team: the released id with the team id appended, extensions under it.
 pub fn team_bundle_id(released: &str, team: &str) -> String {
-    let base = crate::POKI_BUNDLE_ID;
+    let base = crate::SYNAPSE_BUNDLE_ID;
     // Already this team's (re-signing an installed copy): keep it.
     let teamed = format!("{base}.{team}");
     if released == teamed || released.starts_with(&format!("{teamed}.")) {
@@ -52,12 +52,12 @@ pub fn team_bundle_id(released: &str, team: &str) -> String {
     }
 }
 
-pub fn team_app_group(team: &str) -> String { format!("{}.{}", crate::POKI_APP_GROUP, team) }
+pub fn team_app_group(team: &str) -> String { format!("{}.{}", crate::SYNAPSE_APP_GROUP, team) }
 
 /// Unpacks and rewrites ids. `requested` maps a bundle name (Synapse, SynapseWidgets) to its built
 /// entitlements when Synapse-signing.zip is at hand.
 pub fn unpack(ipa: &Path, team: &str, requested: &std::collections::HashMap<String, plist::Dictionary>, reporter: &Reporter) -> Result<Unpacked> {
-    let work = tempfile::Builder::new().prefix("poki-sign-").tempdir()?;
+    let work = tempfile::Builder::new().prefix("synapse-sign-").tempdir()?;
     reporter.part("sign", 0.05, Some("Unpacking".into()));
     unzip(ipa, work.path())?;
     let payload = work.path().join("Payload");
@@ -116,7 +116,7 @@ pub fn unpack(ipa: &Path, team: &str, requested: &std::collections::HashMap<Stri
         write_info(&p, &info)?;
         let name = p.file_stem().unwrap().to_string_lossy().to_string();
         let rel = p.strip_prefix(&app_dir).map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
-        let mut req = requested.get(&name).cloned().unwrap_or_else(|| entitlements::poki_defaults(crate::POKI_APP_GROUP));
+        let mut req = requested.get(&name).cloned().unwrap_or_else(|| entitlements::poki_defaults(crate::SYNAPSE_APP_GROUP));
         if let Some(plist::Value::Array(groups)) = req.get_mut("com.apple.security.application-groups") {
             *groups = vec![group.clone().into()];
         }

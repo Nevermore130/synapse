@@ -69,7 +69,7 @@ async fn main() -> Result<()> {
 async fn unlock(udid: &str, pin: &str, keypad: &Keypad) -> Result<()> {
     let mut mux = UsbmuxdConnection::default().await?;
     let device = mux.get_device(udid).await?;
-    let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "poki-unlock-skill");
+    let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "synapse-unlock-skill");
     let proxy = CoreDeviceProxy::connect(&provider).await?;
     let port = proxy.tunnel_info().server_rsd_port;
     let mut adapter = proxy.create_software_tunnel()?.to_async_handle();

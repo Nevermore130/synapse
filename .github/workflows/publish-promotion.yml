@@ -1,9 +1,9 @@
 # Publishes a merged promotion (propose-promotion.yml, promotion-gate.yml): the record in
 # .github/channels.json whose tag does not exist yet. Beta keeps the numeric build in its IPA name:
-#   beta    Poki-external-0.3.0-712.ipa on app-0.3.0-beta.1, a prerelease, with the Gym scorecards
-#   stable  Poki-external-0.3.0.ipa on app-0.3.0, a full release (never marked Latest: GitHub's
-#           Latest is Poki MCP's v* release, which the Mac server's update check reads)
-# Poki Setup files come along from the source release. Created as a draft, checked, then published.
+#   beta    Synapse-external-0.3.0-712.ipa on app-0.3.0-beta.1, a prerelease, with the Gym scorecards
+#   stable  Synapse-external-0.3.0.ipa on app-0.3.0, a full release (never marked Latest: GitHub's
+#           Latest is Synapse MCP's v* release, which the Mac server's update check reads)
+# Synapse Setup files come along from the source release. Created as a draft, checked, then published.
 # A stable waits for approval in the "stable" environment (Settings > Environments > stable >
 # Required reviewers).
 name: Publish promotion
@@ -52,10 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.POKI_R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.POKI_R2_SECRET_ACCESS_KEY }}
-      POKI_R2_ENDPOINT: ${{ secrets.POKI_R2_ENDPOINT }}
-      POKI_R2_BUCKET: poki-releases
+      AWS_ACCESS_KEY_ID: ${{ secrets.SYNAPSE_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SYNAPSE_R2_SECRET_ACCESS_KEY }}
+      SYNAPSE_R2_ENDPOINT: ${{ secrets.SYNAPSE_R2_ENDPOINT }}
+      SYNAPSE_R2_BUCKET: synapse-releases
       AWS_EC2_METADATA_DISABLED: 'true'
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +64,7 @@ jobs:
           node-version: '24'
       - name: Upload and verify only an isolated signed catalog
         env:
-          POKI_RELEASE_SIGNING_KEY: ${{ secrets.POKI_RELEASE_SIGNING_KEY }}
+          SYNAPSE_RELEASE_SIGNING_KEY: ${{ secrets.SYNAPSE_RELEASE_SIGNING_KEY }}
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -109,8 +109,8 @@ jobs:
             run="$(gh run list --workflow prealpha.yml --commit "$SHA" --status success --json databaseId --jq '.[0].databaseId')"
             if [ -n "$run" ]; then
               echo "IPA source: Pre-alpha run $run ($SHA)"
-              gh run download "$run" --name Poki-unsigned --dir src
-              cp src/Poki-external-unsigned.ipa "dist/Poki-external-$BASE-$BUILD.ipa"
+              gh run download "$run" --name Synapse-unsigned --dir src
+              cp src/Synapse-external-unsigned.ipa "dist/Synapse-external-$BASE-$BUILD.ipa"
             else
               release="$SOURCE"
               if ! gh release view "$release" --json tagName >/dev/null; then
@@ -120,18 +120,18 @@ jobs:
               source_sha="$(gh api "repos/$GH_REPO/commits/$release" --jq .sha)"
               [ "$source_sha" = "$SHA" ] || { echo "::error::Alpha release $release is not the promoted commit"; exit 1; }
               echo "IPA source: Alpha release $release ($SOURCE, $SHA)"
-              ipa="Poki-external-$BASE-$BUILD.ipa"
-              gh release download "$release" --dir src --pattern "$ipa" --pattern Poki-signing.zip --pattern SHA256SUMS
+              ipa="Synapse-external-$BASE-$BUILD.ipa"
+              gh release download "$release" --dir src --pattern "$ipa" --pattern Synapse-signing.zip --pattern SHA256SUMS
               awk -v name="$ipa" '$2 == name { print; found=1 } END { exit !found }' src/SHA256SUMS > src/IPA-SHA256SUMS
               (cd src && sha256sum --check IPA-SHA256SUMS)
               # Older Alpha manifests omit the signing archive; GitHub supplies its digest.
-              signing_digest="$(gh api "repos/$GH_REPO/releases/tags/$release" --jq '.assets[] | select(.name == "Poki-signing.zip") | .digest')"
+              signing_digest="$(gh api "repos/$GH_REPO/releases/tags/$release" --jq '.assets[] | select(.name == "Synapse-signing.zip") | .digest')"
               [[ "$signing_digest" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "::error::missing signing archive SHA-256"; exit 1; }
-              (cd src && printf '%s  Poki-signing.zip\n' "${signing_digest#sha256:}" | sha256sum --check -)
+              (cd src && printf '%s  Synapse-signing.zip\n' "${signing_digest#sha256:}" | sha256sum --check -)
               cp "src/$ipa" "dist/$ipa"
             fi
-            cp src/Poki-signing.zip dist/
-            gh release download app-alpha-latest --dir dist --pattern 'PokiSetup-*' --pattern 'SHA256SUMS-desktop.txt' || echo "::warning::no Poki Setup files on app-alpha-latest"
+            cp src/Synapse-signing.zip dist/
+            gh release download app-alpha-latest --dir dist --pattern 'SynapseSetup-*' --pattern 'SHA256SUMS-desktop.txt' || echo "::warning::no Synapse Setup files on app-alpha-latest"
             # The Gym scorecards from the merged PR's gate, the baseline for the next beta.
             pr_head="$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" --jq '.[0].head.sha')"
             gate="$(gh run list --workflow promotion-gate.yml --commit "$pr_head" --json databaseId --jq '.[].databaseId' | while read -r id; do
@@ -147,12 +147,12 @@ jobs:
             fi
           else
             gh release download "$SOURCE" --dir src
-            cp src/Poki-external-*.ipa "dist/Poki-external-$LABEL.ipa"
-            cp src/Poki-signing.zip dist/
-            cp src/PokiSetup-* src/SHA256SUMS-desktop.txt dist/ 2>/dev/null || true
+            cp src/Synapse-external-*.ipa "dist/Synapse-external-$LABEL.ipa"
+            cp src/Synapse-signing.zip dist/
+            cp src/SynapseSetup-* src/SHA256SUMS-desktop.txt dist/ 2>/dev/null || true
           fi
-          cp deploy/cf-relay/worker.js dist/poki-relay-worker.js
-          (cd dist && sha256sum Poki-external-*.ipa poki-relay-worker.js > SHA256SUMS && cat SHA256SUMS)
+          cp deploy/cf-relay/worker.js dist/synapse-relay-worker.js
+          (cd dist && sha256sum Synapse-external-*.ipa synapse-relay-worker.js > SHA256SUMS && cat SHA256SUMS)
           ls -la dist
       - name: Notes
         run: |
@@ -161,12 +161,12 @@ jobs:
           {
             if [ "$CHANNEL" = beta ]; then
               n="${LABEL##*beta.}"
-              echo "Beta $n of Poki $BASE, for the Beta channel in Poki Setup. It is Alpha build $BUILD (\`$SOURCE\`), unchanged, after the Poki Gym."
+              echo "Beta $n of Synapse $BASE, for the Beta channel in Synapse Setup. It is Alpha build $BUILD (\`$SOURCE\`), unchanged, after the Synapse Gym."
             else
-              echo "Poki $BASE. It is \`$SOURCE\`, unchanged, after its time on the Beta channel."
+              echo "Synapse $BASE. It is \`$SOURCE\`, unchanged, after its time on the Beta channel."
             fi
             echo
-            echo "Install Poki-external with Poki Setup, or sign it with your own tool (entitlements in Poki-signing.zip). See native/ios-app/README.md."
+            echo "Install Synapse-external with Synapse Setup, or sign it with your own tool (entitlements in Synapse-signing.zip). See native/ios-app/README.md."
             echo
             if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD 2>/dev/null; then
               echo "### Changes since $prev"
@@ -178,9 +178,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$CHANNEL" = beta ]; then
-            title="Poki v$BASE Beta ${LABEL##*beta.}"; kind=(--prerelease --latest=false)
+            title="Synapse v$BASE Beta ${LABEL##*beta.}"; kind=(--prerelease --latest=false)
           else
-            title="Poki v$BASE"; kind=(--latest=false)
+            title="Synapse v$BASE"; kind=(--latest=false)
           fi
           gh release create "$TAG" dist/* --target "$SHA" --draft --title "$title" --notes-file notes.md "${kind[@]}"
           have="$(gh release view "$TAG" --json assets --jq '.assets | length')"

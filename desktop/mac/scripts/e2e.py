@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end check of the bridge on a Mac without an iPhone.
 
-Starts poki-setup-bridge, talks to it over its pipe as the app does, and checks:
+Starts synapse-setup-bridge, talks to it over its pipe as the app does, and checks:
 - it answers app_info and account;
 - sign-in reaches Apple and Apple judges the credentials (a made-up Apple Account must get
   "wrong Apple Account or password" (or "locked", once Apple locks the made-up account), not -80045, which means Apple refused our identity data);
@@ -11,8 +11,8 @@ Starts poki-setup-bridge, talks to it over its pipe as the app does, and checks:
 import json, os, subprocess, sys, tempfile, time
 
 bridge = sys.argv[1]
-home = tempfile.mkdtemp(prefix="poki-e2e-")
-env = dict(os.environ, HOME=home, POKI_SETUP_FILE_SECRETS="1", RUST_LOG="poki_setup_core=info")
+home = tempfile.mkdtemp(prefix="synapse-e2e-")
+env = dict(os.environ, HOME=home, SYNAPSE_SETUP_FILE_SECRETS="1", RUST_LOG="poki_setup_core=info")
 p = subprocess.Popen([bridge], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=sys.stderr, env=env, text=True, bufsize=1)
 
 def read_until(pred, timeout=120):
@@ -43,7 +43,7 @@ check("app_info", "ok" in r and r["ok"]["os"] == "macos", r)
 r = call(2, "account")
 check("account (signed out)", "ok" in r and r["ok"]["signed_in"] is False, r)
 for attempt in range(3):
-    r = call(3 + attempt, "sign_in", {"apple_id": "poki.setup.ci.nobody@example.com", "password": "not-a-real-password-1A", "keep_password": False}, 180)
+    r = call(3 + attempt, "sign_in", {"apple_id": "synapse.setup.ci.nobody@example.com", "password": "not-a-real-password-1A", "keep_password": False}, 180)
     msg = r.get("err", {}).get("message", "")
     if "cannot be completed" not in msg:
         break

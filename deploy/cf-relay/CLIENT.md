@@ -1,6 +1,6 @@
 # The phone's side of the relay
 
-This is how the Poki app talks to the relay Worker. The normative spec is relay frames v1 in `docs/ios-core.md`; this guide is the practical version. `test/phone-sim.mjs` is a working reference in about 150 lines.
+This is how the Synapse app talks to the relay Worker. The normative spec is relay frames v1 in `docs/ios-core.md`; this guide is the practical version. `test/phone-sim.mjs` is a working reference in about 150 lines.
 
 ## 1. Identity and connector secrets (made once, on the phone)
 
@@ -12,7 +12,7 @@ This is how the Poki app talks to the relay Worker. The normative spec is relay 
 Open `wss://<relay host>/v1/<label>/connect`.
 
 1. The relay sends `{"t":"challenge","nonce":"<base64>"}`.
-2. Sign the bytes `poki-relay-v1:<label>:` followed by the decoded nonce, and send:
+2. Sign the bytes `synapse-relay-v1:<label>:` followed by the decoded nonce, and send:
    `{"t":"hello","v":1,"key":"<base64 raw public key>","sig":"<base64>","access":["<sha256 hex>",...],"app":"<version>"}`
    `access` holds at most 8 hashes, one per secret that is not revoked.
 3. The relay answers `{"t":"ready","max_body":4194304,"req_timeout_ms":180000}`. Use these numbers rather than assuming them.
@@ -50,20 +50,20 @@ Answer each one exactly once:
 
 ## 4. The user's side
 
-1. In Poki, the user taps **Add connector** and copies the URL.
+1. In Synapse, the user taps **Add connector** and copies the URL.
 2. In claude.ai: Settings → Connectors → Add custom connector, paste the URL, Connect. ChatGPT works the same way in developer mode.
 3. The client runs OAuth on its own: it discovers the metadata, registers itself and opens the authorize page. The relay asks the connected phone whether it knows this secret and grants at once. There is no password and no page to click through, because the URL itself is the credential. The phone must be online, otherwise the page says so.
    Clients differ in what they register, so the relay accepts a callback on any https host (and on http only for localhost, 127.0.0.1 and [::1]). The user never sees an approval page or a consent step: pasting the URL is the whole authorization, and the phone checks it silently. If registration answers 400 `invalid_redirect_uri` with a description starting `callback address not allowed`, the client sent a callback the relay refuses ([DEPLOY.md](DEPLOY.md#oauth-design) lists the rules, including the optional `REDIRECT_HOSTS` list).
    The relay supports Streamable HTTP only. A client that probes for SSE with `GET` on the MCP URL gets 405 from the phone, and a client that follows the spec then falls back to `POST`. Do not answer that `GET` with a stream.
-4. The client now calls tools, and each call arrives at the phone as a `req`. To disconnect a client, the user revokes its secret in Poki.
+4. The client now calls tools, and each call arrives at the phone as a `req`. To disconnect a client, the user revokes its secret in Synapse.
 
 Approving each new client on the phone, with a prompt that names the client, would need a v2 frame pair. [APPROVAL-v2.md](APPROVAL-v2.md) has the proposal.
 
 ## Trying it without a phone
 
 ```sh
-node test/phone-sim.mjs https://poki-relay.you.workers.dev           # acts as a phone; prints the connector URL
-node test/phone-sim.mjs https://poki-relay.you.workers.dev --check   # also runs OAuth + initialize + tools/call; exit 0 = OK
+node test/phone-sim.mjs https://synapse-relay.you.workers.dev           # acts as a phone; prints the connector URL
+node test/phone-sim.mjs https://synapse-relay.you.workers.dev --check   # also runs OAuth + initialize + tools/call; exit 0 = OK
 ```
 
 The simulator keeps its key and secret in `./phone-sim.json`, or the file named by `PHONE_SIM_STATE`, so its URL stays the same between runs. It needs Node 22 or later. Locally, run it against `wrangler dev` with `TOKEN_SECRET` set in `.dev.vars`: `node test/phone-sim.mjs http://127.0.0.1:8787 --check`.

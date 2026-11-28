@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-home-shortcuts.mjs POKI_MCP_ROOT SIMULATOR_NAME POKI_APP OUTPUT_DIR: installs Synapse fresh on a
+// check-home-shortcuts.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME SYNAPSE_APP OUTPUT_DIR: installs Synapse fresh on a
 // simulator, runs made-up tasks against the scripted model (mock-model.py), and checks the home page's
 // quick actions through Synapse MCP: the examples for a new owner, the owner's repeated requests after,
 // Forget surviving a restart, and a tap on a quick action starting a task.
@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const [clientRoot, device, app, output] = process.argv.slice(2);
-assert(clientRoot && device && app && output, 'Usage: check-home-shortcuts.mjs POKI_MCP_ROOT SIMULATOR_NAME POKI_APP OUTPUT_DIR');
+assert(clientRoot && device && app && output, 'Usage: check-home-shortcuts.mjs SYNAPSE_MCP_ROOT SIMULATOR_NAME SYNAPSE_APP OUTPUT_DIR');
 assert(device.startsWith('ESP-447 '), 'Use the dedicated ESP-447 simulator');
 const directory = resolve(output);
 mkdirSync(directory, { recursive: true });
@@ -41,7 +41,7 @@ const shot = name => call('save_screenshot', { path: join(directory, `${name}.pn
 function launch(language = 'zh') {
   const locale = language === 'zh' ? ['-AppleLanguages', '(zh-Hans)', '-AppleLocale', 'zh_CN'] : ['-AppleLanguages', '(en)', '-AppleLocale', 'en_US'];
   const args = { bundle_id: bundle, arguments: ['-chat.provider', 'custom', '-chat.customURL', 'http://127.0.0.1:8765/v1',
-    '-chat.customModel', 'poki-mock', '-approvals.mode.v2', 'off', ...locale] };
+    '-chat.customModel', 'synapse-mock', '-approvals.mode.v2', 'off', ...locale] };
   // A launch while the simulator is still closing the last one can time out; one more try settles it.
   try { call('launch_app', args); } catch { pause(3000); call('launch_app', args); }
   pause(3000);

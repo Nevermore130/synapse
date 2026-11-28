@@ -19,9 +19,9 @@ packages:
     revision: f8696524cf41ca0a7f42f5b230eafa443daececd
 settings:
   base:
-    POKI_BUNDLE_ID: com.jettzhang.synapse
-    POKI_APP_GROUP: group.com.jettzhang.synapse
-    POKI_DISPLAY_NAME: Synapse
+    SYNAPSE_BUNDLE_ID: com.jettzhang.synapse
+    SYNAPSE_APP_GROUP: group.com.jettzhang.synapse
+    SYNAPSE_DISPLAY_NAME: Synapse
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
@@ -43,10 +43,10 @@ targets:
     info:
       path: Synapse/Info.plist
       properties:
-        CFBundleDisplayName: $(POKI_DISPLAY_NAME)
+        CFBundleDisplayName: $(SYNAPSE_DISPLAY_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        PokiAppGroup: $(POKI_APP_GROUP)
+        PokiAppGroup: $(SYNAPSE_APP_GROUP)
         # English, Simplified Chinese and Traditional Chinese (Shared/Localizable.xcstrings, Synapse/InfoPlist.xcstrings); Synapse
         # follows the iPhone's language.
         CFBundleDevelopmentRegion: en
@@ -72,7 +72,7 @@ targets:
         UIBackgroundModes: [location, audio, processing]
         # iOS 26: the continued processing task that keeps Synapse up while it is on (ContinuedRun). The
         # signer rewrites the com.jettzhang.synapse prefix to the signed bundle id.
-        BGTaskSchedulerPermittedIdentifiers: ["$(POKI_BUNDLE_ID).run.*"]
+        BGTaskSchedulerPermittedIdentifiers: ["$(SYNAPSE_BUNDLE_ID).run.*"]
         # Documents/AgentBackup holds the agent's memory backup, which Synapse Setup copies off and puts back.
         UIFileSharingEnabled: true
         NSLocationWhenInUseUsageDescription: Synapse keeps running in the background while it is on, so agents can reach this iPhone. Synapse does not record or send your location.
@@ -105,7 +105,7 @@ targets:
     entitlements:
       path: Synapse/Synapse.entitlements
       properties:
-        com.apple.security.application-groups: [$(POKI_APP_GROUP)]
+        com.apple.security.application-groups: [$(SYNAPSE_APP_GROUP)]
     dependencies:
       - target: SynapseWidgets
       - package: PokiCore
@@ -116,9 +116,9 @@ targets:
         product: PiSwiftAI
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(POKI_BUNDLE_ID)
+        PRODUCT_BUNDLE_IDENTIFIER: $(SYNAPSE_BUNDLE_ID)
         # The app draws with the system's colours; the Live Activity keeps the website's blue (Site).
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) POKI_APP
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SYNAPSE_APP
         # PokiLauncher: the Rust static library from native/launcher, built for aarch64-apple-ios
         # before this project (see .github/workflows/ios-app.yml).
         SWIFT_OBJC_BRIDGING_HEADER: Synapse/Runtime/Synapse-Bridging-Header.h
@@ -139,7 +139,7 @@ targets:
       - package: PokiCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(POKI_BUNDLE_ID).tests
+        PRODUCT_BUNDLE_IDENTIFIER: $(SYNAPSE_BUNDLE_ID).tests
         GENERATE_INFOPLIST_FILE: YES
         # @testable import Synapse re-reads the app's bridging header, which includes the launcher's C
         # header and Synapse/Native's headers.
@@ -156,7 +156,7 @@ targets:
         CFBundleDisplayName: Synapse
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        PokiAppGroup: $(POKI_APP_GROUP)
+        PokiAppGroup: $(SYNAPSE_APP_GROUP)
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, zh-Hans, zh-Hant]
         NSExtension:
@@ -164,10 +164,10 @@ targets:
     entitlements:
       path: SynapseWidgets/SynapseWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [$(POKI_APP_GROUP)]
+        com.apple.security.application-groups: [$(SYNAPSE_APP_GROUP)]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(POKI_BUNDLE_ID).widgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(SYNAPSE_BUNDLE_ID).widgets
 
 schemes:
   Synapse:

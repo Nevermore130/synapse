@@ -11,7 +11,7 @@ const resumeInput = process.argv.includes('--resume-input');
 if (!device) throw new Error('Usage: verify-fixture.mjs QA_SIMULATOR_UDID');
 const directory = join(root, '.runtime', `acceptance-${Date.now()}`);
 await mkdir(directory, { recursive: true, mode: 0o700 });
-const client = new Client({ name: 'poki-mcp-real-acceptance', version: '0.2.0' });
+const client = new Client({ name: 'synapse-mcp-real-acceptance', version: '0.2.0' });
 const records = [];
 const started = Date.now();
 async function call(name, args = {}) {
@@ -38,9 +38,9 @@ const find = async name => {
 };
 const awaitText = text => call('wait_for', { text, timeout_seconds: 5 });
 try {
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'src/stdio.mjs')], env: { ...process.env, POKI_MCP_SESSION: `fixture-${Date.now()}` } }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'src/stdio.mjs')], env: { ...process.env, SYNAPSE_MCP_SESSION: `fixture-${Date.now()}` } }));
   const listing = await call('list_devices');
-  assert.ok(listing.devices.some(d => d.id === device && d.kind === 'simulator' && d.name === 'Poki MCP QA'), 'Only operate the dedicated QA simulator');
+  assert.ok(listing.devices.some(d => d.id === device && d.kind === 'simulator' && d.name === 'Synapse MCP QA'), 'Only operate the dedicated QA simulator');
   await call('select_device');
   await call('launch_app', { bundle_id: 'local.pokimcp.fixture', ...(resumeInput ? {} : { arguments: ['-MCPReset', 'YES'] }) });
   const info = await call('get_device_info');
@@ -71,7 +71,7 @@ try {
   await call('tap_text', { text: 'Show Alert' }); await awaitText('Test Alert');
   await call('handle_alert', { action: 'accept' }); await awaitText('Alert accepted');
   await call('tap_text', { text: 'Open Detail' }); await awaitText('Detail');
-  await call('go_back'); await awaitText('Poki MCP Test');
+  await call('go_back'); await awaitText('Synapse MCP Test');
   const slider = (await find('test-slider')).frame;
   await call('drag', { from_x: slider.x + 16, from_y: slider.y + slider.height/2, to_x: slider.x + slider.width-18, to_y: slider.y + slider.height/2, hold_seconds: 0, duration_ms: 500 });
   const sliderValue = (await find('counter')).label;

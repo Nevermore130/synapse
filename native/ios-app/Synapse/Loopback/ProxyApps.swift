@@ -23,10 +23,9 @@ struct ProxyApp: Identifiable, Hashable {
 }
 
 enum ProxyApps {
-    /// Where the module files are served from: raw GitHub of the upstream project's main branch, which
-    /// keeps these paths.
-    /// TODO: serve deploy/proxy-modules from this fork's own repository once it is published.
-    static let modulesBase = URL(string: "https://raw.githubusercontent.com/JosssphZhou/poki/main/deploy/proxy-modules/")!
+    /// Where the module files are served from: deploy/proxy-modules on the main branch of this
+    /// project's repository, read through raw GitHub.
+    static let modulesBase = URL(string: "https://raw.githubusercontent.com/Nevermore130/synapse/main/deploy/proxy-modules/")!
 
     static func encoded(_ url: URL) -> String {
         url.absoluteString.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? url.absoluteString
@@ -37,10 +36,10 @@ enum ProxyApps {
                  install: .toggle("TUN > Loopback address > 10.7.0.1"),
                  steps: ["Open Karing's settings, then TUN.", "Set Loopback address (loopback_address) to 10.7.0.1, then reconnect Karing.", "Keep Karing connected. Choose External app in Synapse; do not enable Synapse's built-in connection."]),
         ProxyApp(id: "surge", name: "Surge", scheme: "surge", minimumVersion: "5.23.0",
-                 install: .url(URL(string: "surge:///install-module?url=\(encoded(modulesBase.appendingPathComponent("poki-loopback.sgmodule")))")!),
+                 install: .url(URL(string: "surge:///install-module?url=\(encoded(modulesBase.appendingPathComponent("synapse-loopback.sgmodule")))")!),
                  steps: ["Tap Install Module, then confirm in Surge.", "Turn on the Device Loopback module.", "Turn on Enhanced Mode (required for loopback)."]),
         ProxyApp(id: "loon", name: "Loon", scheme: "loon", minimumVersion: "3.5.3",
-                 install: .url(URL(string: "loon://import?plugin=\(encoded(modulesBase.appendingPathComponent("poki-loopback.lpx")))")!),
+                 install: .url(URL(string: "loon://import?plugin=\(encoded(modulesBase.appendingPathComponent("synapse-loopback.lpx")))")!),
                  steps: ["Tap Install Plugin, then confirm in Loon.", "Make sure the plugin and Loon VPN are turned on."]),
         ProxyApp(id: "shadowrocket", name: "Shadowrocket", scheme: "shadowrocket", minimumVersion: "",
                  install: .toggle("Settings › Other › Include route 10.7.0.1/32"),

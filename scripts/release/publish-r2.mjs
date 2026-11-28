@@ -41,20 +41,20 @@ async function sourceSettings() {
   const address = new URL(config.url);
   if (address.protocol !== 'https:' || address.username || address.password || address.search || address.hash || address.pathname !== '/catalog.json') throw new Error('The production catalog must use HTTPS at /catalog.json');
   if (!/^[a-f0-9]{64}$/i.test(config.public_key)) throw new Error('Invalid verification key');
-  const key = createPrivateKey(process.env.POKI_RELEASE_SIGNING_KEY ?? '');
+  const key = createPrivateKey(process.env.SYNAPSE_RELEASE_SIGNING_KEY ?? '');
   const publicKey = createPublicKey(key);
   if (publicKey.asymmetricKeyType !== 'ed25519' || publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('hex') !== config.public_key.toLowerCase()) throw new Error('Signing key does not match the reviewed public key');
   return { address, key, publicKey };
 }
 
 function storageSettings() {
-  for (const name of ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'POKI_R2_ENDPOINT', 'POKI_R2_BUCKET']) {
+  for (const name of ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'SYNAPSE_R2_ENDPOINT', 'SYNAPSE_R2_BUCKET']) {
     if (!process.env[name]) throw new Error(`Missing publication credential or setting: ${name}`);
   }
-  const endpoint = new URL(process.env.POKI_R2_ENDPOINT);
+  const endpoint = new URL(process.env.SYNAPSE_R2_ENDPOINT);
   if (endpoint.protocol !== 'https:' || !/^[a-f0-9]{32}\.r2\.cloudflarestorage\.com$/.test(endpoint.hostname) || endpoint.pathname !== '/' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new Error('Invalid R2 S3 endpoint');
-  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(process.env.POKI_R2_BUCKET)) throw new Error('Invalid R2 bucket');
-  return { bucket: process.env.POKI_R2_BUCKET, aws: ['--endpoint-url', endpoint.href, '--region', 'auto'] };
+  if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(process.env.SYNAPSE_R2_BUCKET)) throw new Error('Invalid R2 bucket');
+  return { bucket: process.env.SYNAPSE_R2_BUCKET, aws: ['--endpoint-url', endpoint.href, '--region', 'auto'] };
 }
 
 function upload(storage, file, object, options = []) {
@@ -135,7 +135,7 @@ async function main() {
   const release = JSON.parse(await readFile(values.release, 'utf8'));
   const tag = release.tag_name;
   if (!/^(app-\d+\.\d+\.\d+-beta\.\d+|ios-beta-\d+\.\d+\.\d+-\d+)$/.test(tag) || release.draft || !release.prerelease) throw new Error('Only published, numbered Beta releases may enter the catalog');
-  if (release.html_url !== `https://github.com/JosssphZhou/poki/releases/tag/${tag}`) throw new Error('Release must belong to the Poki repository');
+  if (release.html_url !== `https://github.com/Nevermore130/synapse/releases/tag/${tag}`) throw new Error('Release must belong to the Synapse repository');
   if (!Array.isArray(release.assets) || !release.assets.length) throw new Error('Release has no assets');
   const names = new Set();
   const assets = [];
@@ -144,14 +144,14 @@ async function main() {
     if (typeof name !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name) || names.has(name)) throw new Error('Invalid or duplicate release asset name');
     names.add(name);
     if (asset.state !== 'uploaded') throw new Error(`GitHub has not finished uploading ${name}`);
-    const expectedUrl = `https://github.com/JosssphZhou/poki/releases/download/${tag}/${name}`;
+    const expectedUrl = `https://github.com/Nevermore130/synapse/releases/download/${tag}/${name}`;
     if (asset.browser_download_url !== expectedUrl) throw new Error(`Unexpected GitHub source for ${name}`);
     const actual = await digest(join(values.assets, name));
     if (actual.size !== asset.size || asset.digest !== `sha256:${actual.sha256}`) throw new Error(`${name} does not match the published GitHub asset`);
     assets.push({ name, ...actual, browser_download_url: `${address.origin}/releases/${tag}/${name}` });
   }
-  if (!assets.some(a => /^Poki-external-\d+\.\d+\.\d+-\d+\.ipa$/.test(a.name)) || !names.has('Poki-signing.zip') || !names.has('SHA256SUMS') || !names.has('poki-relay-worker.js')) throw new Error('Beta needs a numeric-build IPA, signing archive, checksums and relay');
-  if (assets.some(a => a.name.startsWith('PokiSetup-')) && !names.has('SHA256SUMS-desktop.txt')) throw new Error('Poki Setup needs desktop checksums');
+  if (!assets.some(a => /^Synapse-external-\d+\.\d+\.\d+-\d+\.ipa$/.test(a.name)) || !names.has('Synapse-signing.zip') || !names.has('SHA256SUMS') || !names.has('synapse-relay-worker.js')) throw new Error('Beta needs a numeric-build IPA, signing archive, checksums and relay');
+  if (assets.some(a => a.name.startsWith('SynapseSetup-')) && !names.has('SHA256SUMS-desktop.txt')) throw new Error('Synapse Setup needs desktop checksums');
 
   let previousBytes;
   if (values.publish) {

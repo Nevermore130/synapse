@@ -35,5 +35,5 @@ targets:
       - package: PokiLoopback
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(POKI_BUNDLE_ID).tunnel
+        PRODUCT_BUNDLE_IDENTIFIER: $(SYNAPSE_BUNDLE_ID).tunnel
         APPLICATION_EXTENSION_API_ONLY: YES

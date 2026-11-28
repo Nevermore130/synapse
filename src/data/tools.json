@@ -91,7 +91,7 @@
     },
     {
       "name": "save_screenshot",
-      "description": "Save a full-resolution screenshot to an absolute PNG or JPEG path or directory. The file extension controls encoding. Existing files require overwrite=true; the default directory is Pictures/Poki MCP. The compatibility lossless argument does not override the extension. Optional device selects an id or name; otherwise the session selection or sole available device is used.",
+      "description": "Save a full-resolution screenshot to an absolute PNG or JPEG path or directory. The file extension controls encoding. Existing files require overwrite=true; the default directory is Pictures/Synapse MCP. The compatibility lossless argument does not override the extension. Optional device selects an id or name; otherwise the session selection or sole available device is used.",
       "inputSchema": {
         "type": "object",
         "properties": {

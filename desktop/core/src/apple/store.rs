@@ -89,8 +89,8 @@ fn entry() -> Result<keyring::Entry> {
     keyring::Entry::new(SERVICE, "apple-account").map_err(|e| Error::msg(format!("keychain: {e}")))
 }
 
-/// Tests and headless machines: POKI_SETUP_FILE_SECRETS=1 keeps the account in a 0600 file.
-fn file_mode() -> bool { !cfg!(feature = "os-keychain") || std::env::var("POKI_SETUP_FILE_SECRETS").map(|v| v == "1").unwrap_or(false) }
+/// Tests and headless machines: SYNAPSE_SETUP_FILE_SECRETS=1 keeps the account in a 0600 file.
+fn file_mode() -> bool { !cfg!(feature = "os-keychain") || std::env::var("SYNAPSE_SETUP_FILE_SECRETS").map(|v| v == "1").unwrap_or(false) }
 
 fn file_path() -> Result<std::path::PathBuf> { Ok(paths::state_dir()?.join("account.json")) }
 
@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn file_round_trip() {
         let (_lock, _dir) = crate::paths::test_home();
-        unsafe { std::env::set_var("POKI_SETUP_FILE_SECRETS", "1") };
+        unsafe { std::env::set_var("SYNAPSE_SETUP_FILE_SECRETS", "1") };
         assert!(load().unwrap().session.is_none());
         let mut a = Account::default();
         a.team_id = Some("ABC".into());

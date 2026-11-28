@@ -20,7 +20,7 @@ function verifiedTrace(request) {
 }
 
 test('A batch that fails partway gives the verifier each step it ran, the failure and the final screen', { timeout: 30000 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'poki-verification-trace-'));
+  const directory = await mkdtemp(join(tmpdir(), 'synapse-verification-trace-'));
   const services = await taskServices(join(directory, 'mcp'), { execution: [
     ['report_plan', { title: 'Read the fixture', steps: ['Read result'], currentStep: 1 }],
     ['batch_commands', { commands: [
@@ -32,8 +32,8 @@ test('A batch that fails partway gives the verifier each step it ran, the failur
       answer: { kind: 'field', items: [{ ref: 'e1', field: 'label' }] } }],
   ] });
   const before = { ...process.env };
-  Object.assign(process.env, { POKI_MCP_STATE_DIR: join(directory, 'mcp'), OPENAI_BASE_URL: services.modelURL,
-    OPENAI_API_KEY: 'sk-local-channel-fixture', POKI_AGENT_AUTH: 'api-key' });
+  Object.assign(process.env, { SYNAPSE_MCP_STATE_DIR: join(directory, 'mcp'), OPENAI_BASE_URL: services.modelURL,
+    OPENAI_API_KEY: 'sk-local-channel-fixture', SYNAPSE_AGENT_AUTH: 'api-key' });
   const task = new PhoneTask('Read fixture status', 'synthetic-device', { stateDirectory: join(directory, 'state'), auth: 'api-key', model: 'gpt-5.4', stepTimeout: 10 });
   t.after(async () => {
     await task.close(); await services.close();

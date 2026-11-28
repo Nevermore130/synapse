@@ -1,4 +1,4 @@
-//! Synapse Setup's core: everything the desktop app and the `poki-setup` command do, with no UI in it.
+//! Synapse Setup's core: everything the desktop app and the `synapse-setup` command do, with no UI in it.
 //!
 //! - [`device`]: the iPhone over USB (usbmuxd) or Wi-Fi (the pairing record): pairing, facts,
 //!   Developer Mode, installing, the app container, the developer disk image, logs.
@@ -47,7 +47,7 @@ pub use progress::{Progress, Reporter};
 /// The app's own version, for the About screen and the support bundle.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The build number baked in by the build scripts (the commit count), when there is one.
-pub const BUILD: Option<&str> = option_env!("POKI_SETUP_BUILD");
+pub const BUILD: Option<&str> = option_env!("SYNAPSE_SETUP_BUILD");
 
 /// `0.2.2-320`: the version and build as update checks compare them and release file names carry
 /// them. People see [`display_version`] instead.
@@ -75,6 +75,6 @@ mod version_tests {
 }
 
 /// Synapse's bundle id as released; a free team gets `<id>.<team>`.
-pub const POKI_BUNDLE_ID: &str = "com.jettzhang.synapse";
+pub const SYNAPSE_BUNDLE_ID: &str = "com.jettzhang.synapse";
 /// Synapse's app group as released.
-pub const POKI_APP_GROUP: &str = "group.com.jettzhang.synapse";
+pub const SYNAPSE_APP_GROUP: &str = "group.com.jettzhang.synapse";

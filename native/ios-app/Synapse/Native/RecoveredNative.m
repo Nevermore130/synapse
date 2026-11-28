@@ -253,7 +253,7 @@ static NSArray<NSString *> *SRSelectorsWith(Class cls, NSString *part) {
         @"/System/Developer/Library/Frameworks/XCUIAutomation.framework/XCUIAutomation"];
 #if TARGET_OS_SIMULATOR
     // A simulator has no Developer disk image: the same files are in Xcode's simulator platform.
-    NSString *root = NSProcessInfo.processInfo.environment[@"POKI_SIMULATOR_DEVELOPER_DIR"];
+    NSString *root = NSProcessInfo.processInfo.environment[@"SYNAPSE_SIMULATOR_DEVELOPER_DIR"];
     if (root.length) {
         // Xcode 26.3's simulator platform ships no lib_TestingInterop.dylib (XCTestCore loads without
         // it there); a file that is not in the platform is left out rather than failing the session.
@@ -281,7 +281,7 @@ static NSArray<NSString *> *SRSelectorsWith(Class cls, NSString *part) {
     // keeps holding the closed one). Waiting on the promise on every call cost 3 s per prepare once
     // it stopped fulfilling (the app check on CI: "prepare reused at 3.0 s"), and that wait plus the
     // owned open's wait ran past PokiCore's 8 s for opening a session.
-    BOOL owned = getenv("POKI_INPROCESS_OWNED_SESSION") != NULL;
+    BOOL owned = getenv("SYNAPSE_INPROCESS_OWNED_SESSION") != NULL;
     [_lifecycleLock lock];
     BOOL hadSession = _observed != nil;
     [_lifecycleLock unlock];
@@ -305,7 +305,7 @@ static NSArray<NSString *> *SRSelectorsWith(Class cls, NSString *part) {
     // of this process's own; the shared promise is read only for the first session. After a close
     // (ours, or testmanagerd's) a session of this process's own is opened: the shared promise keeps
     // holding the closed one, and enabling automation on it again hangs for a minute. With
-    // POKI_INPROCESS_OWNED_SESSION set, the shared session is never used at all.
+    // SYNAPSE_INPROCESS_OWNED_SESSION set, the shared session is never used at all.
     BOOL closed;
     if (_observed && !_invalidated && _token) { session = _observed; closed = NO; }
     else closed = (_observed != nil && _invalidated) || owned || late || !session;

@@ -1,22 +1,22 @@
-# Poki on the phone: interfaces
+# Synapse on the phone: interfaces
 
-Poki runs entirely on the iPhone. Nothing at runtime depends on a server of ours. The only server is a
+Synapse runs entirely on the iPhone. Nothing at runtime depends on a server of ours. The only server is a
 relay that carries MCP requests to the phone and stores nothing, and each person deploys it to their own
-Cloudflare account (`deploy/cf-relay/DEPLOY.md`). Poki has no default relay.
+Cloudflare account (`deploy/cf-relay/DEPLOY.md`). Synapse has no default relay.
 
 ```
-MCP client ──HTTPS──▶ Cloudflare Worker (relay) ──WebSocket (phone dialed out)──▶ Poki app
+MCP client ──HTTPS──▶ Cloudflare Worker (relay) ──WebSocket (phone dialed out)──▶ Synapse app
                                                                                    ├─ PokiCore (Swift): MCP, look/do, approvals
                                                                                    ├─ PokiLauncher (Rust): runner launch and keepalive
                                                                                    └─ app shell (SwiftUI): setup, Live Activity, approvals
-Poki app ──TCP 10.7.0.1:* (loopback tunnel)──▶ the phone's own developer services ──▶ WebDriverAgent runner (127.0.0.1:8100)
+Synapse app ──TCP 10.7.0.1:* (loopback tunnel)──▶ the phone's own developer services ──▶ WebDriverAgent runner (127.0.0.1:8100)
 ```
 
 The standalone launcher sets WebDriverAgent's `USE_IP=127.0.0.1`, which binds its HTTP and MJPEG
 listeners to the phone's loopback. PokiCore reaches the runner at `127.0.0.1:8100`; devices on the
 phone's Wi-Fi or cellular network cannot reach that standalone runner. Mac-hosted control uses the
 native bridge or RemotePairing by default. A Mac may still deliberately launch a separate,
-network-visible WDA for the explicit `POKI_CUA_BACKEND=wda` mode; see `native/ios-runner/README.md`.
+network-visible WDA for the explicit `SYNAPSE_CUA_BACKEND=wda` mode; see `native/ios-runner/README.md`.
 
 Three interfaces, each owned by one side:
 
@@ -25,7 +25,7 @@ Three interfaces, each owned by one side:
 | 1. Relay frames (Worker ⇄ phone) | `deploy/cf-relay` (Worker), PokiCore (phone) |
 | 2. PokiCore Swift API | PokiCore; used by the app (`native/ios-app`) |
 | 3. PokiLauncher C ABI | PokiLauncher (`native/launcher`); used by the app |
-| 4. What the launcher needs from the loopback | PokiTunnel (`native/ios-app/PokiTunnel`), or the user's external VPN |
+| 4. What the launcher needs from the loopback | SynapseTunnel (`native/ios-app/SynapseTunnel`), or the user's external VPN |
 
 Version: 1.4 (2026-11-09: the standalone launcher binds the runner's HTTP and MJPEG listeners to
 the phone's loopback). 1.3 (2026-11-07: the phone goes back to the app a task began in, `do {finish}`
@@ -55,7 +55,7 @@ except the keepalive.
 
 1. Worker → `{"t":"challenge","nonce":"<base64 32 bytes>"}` immediately after the upgrade.
 2. Phone → `{"t":"hello","v":1,"key":"<base64 raw public key>","sig":"<base64 signature>","access":["<hex sha256 of secret>", ...],"app":"<app version>"}`.
-   `sig` signs the bytes of `poki-relay-v1:<label>:` followed by the raw nonce bytes.
+   `sig` signs the bytes of `synapse-relay-v1:<label>:` followed by the raw nonce bytes.
    The Worker checks that base32(key) == label and that the signature verifies; otherwise it closes
    with 4401. `access` has at most 8 entries.
 3. Worker → `{"t":"ready","max_body":4194304,"req_timeout_ms":180000}`.
@@ -96,7 +96,7 @@ reconnects with backoff (1, 2, 4 … 30 s, jittered) when no `pong` arrives for 
 | Case | HTTP |
 |---|---|
 | Unknown label, or secret hash not in `access` (indistinguishable) | 404 `{"error":"not found"}` |
-| Phone not connected | 503 with a JSON-RPC error body: `{"jsonrpc":"2.0","id":<request id or null>,"error":{"code":-32001,"message":"The phone is offline: open Poki on the phone, or check its network."}}` |
+| Phone not connected | 503 with a JSON-RPC error body: `{"jsonrpc":"2.0","id":<request id or null>,"error":{"code":-32001,"message":"The phone is offline: open Synapse on the phone, or check its network."}}` |
 | The phone disconnects after the `req` was sent, before its `res` | 502 with the same JSON-RPC shape, code -32004. The request may have run on the phone, so the client should look before it retries. |
 | No `res` within `req_timeout_ms` | 504 with the same JSON-RPC shape, code -32002 |
 | Rate limit | 429 with the JSON-RPC shape, code -32003 |
@@ -124,7 +124,7 @@ public struct CoreConfig: Sendable {
     public var taskGap: Double               // a task never finished ends after this long without a call (default 300 s)
 }
 
-/// The relay the person deployed, as entered in the app: https://poki-relay.you.workers.dev.
+/// The relay the person deployed, as entered in the app: https://synapse-relay.you.workers.dev.
 /// There is no default. The phone dials phoneURL (wss://<host>/v1); connector URLs start with
 /// connectorBase (https://<host>/v1).
 public struct RelayAddress: Sendable, Equatable {
@@ -176,7 +176,7 @@ public enum CoreEvent: Sendable {
 ```
 
 `CoreConfig.accessibilityDeadline` (2 s) is WDA's check that the app's main loop answers before a
-tree is read; 0 turns it off (`POKI_AX_DEADLINE` in the simulator check compares both).
+tree is read; 0 turns it off (`SYNAPSE_AX_DEADLINE` in the simulator check compares both).
 
 `ToolFacts.thumbnail` is a JPEG about 96 pixels wide (a few kB). ActivityKit's content state is
 limited to 4 kB, so the app writes the thumbnail to its app group and the Live Activity reads it from
@@ -231,7 +231,7 @@ Each answer is facts only: the app in front, numbered elements, what each action
 - **Lean lists.** Text an element around it already says (a post's text and then each of its lines),
   scroll bars, and holders that say what the button inside them says are left out; labels over 160
   characters are cut. `full=true` skips this shortening. The app or iOS accessibility snapshot
-  can still supply partial text without a marker. The default omission count only covers text Poki
+  can still supply partial text without a marker. The default omission count only covers text Synapse
   received from the snapshot.
 - **Collapsed elements.** An element with a long label and nothing listed inside it (X shows a reply,
   its buttons included, as one cell) is marked `[collapsed]`. `full=true` adds the text Vision reads
@@ -258,7 +258,7 @@ Each answer is facts only: the app in front, numbered elements, what each action
 - **WDA's waits are off.** Each new session sets `animationCoolOffTimeout` 0 and `waitForIdleTimeout`
   0.5 s. WDA otherwise waited up to 2 s after every gesture for the app to hold still, and up to 10 s
   before events for it to be idle, which an app that never stops animating used in full (2.3 to 4.3 s
-  drags in X). Poki's own short pause before the read stays.
+  drags in X). Synapse's own short pause before the read stays.
 - **Typing** is key presses first (`/wda/keys`, the whole text in one request; CJK, kana, Hangul and
   digits are read back exactly in the tests), and every `type` says what the focused field holds
   afterwards (`the field now reads "…"`, or only its length for a password). `via: "paste"` is the
@@ -307,17 +307,17 @@ Each answer is facts only: the app in front, numbered elements, what each action
 - **Approvals**: the owner's time on an approval does not count against the actions or the read;
   a `do` that waited for one may take up to `toolDeadline + approvalWait` (about 140 s), and one
   that had to wait for the runner to start adds that wait too (at most `runnerWait`, 15 s).
-- **Poki's own screen is never worked in by mistake**: a tap near the top of the screen can land on
-  Poki's Live Activity in the Dynamic Island, and the owner's answer to an approval can open Poki
+- **Synapse's own screen is never worked in by mistake**: a tap near the top of the screen can land on
+  Synapse's Live Activity in the Dynamic Island, and the owner's answer to an approval can open Synapse
   (seen on the phone, Nov 6 2026 10:35 pm ET: `Tap "Back"` and `Tap "All Inboxes"` answered
-  `app: Poki`). The Dynamic Island (the top 64 points, middle half of the width) is never listed.
-  After an approval, and after the read that follows the actions, Poki in front where another app
-  was being worked in means that app is activated again (`note: Poki was in front …; Mail was
-  brought back`) and the read is made again; the model never sees Poki's screen as the result of
-  a tap. Working in Poki on purpose (the last read showed Poki) is left alone. The app's bundle id
+  `app: Synapse`). The Dynamic Island (the top 64 points, middle half of the width) is never listed.
+  After an approval, and after the read that follows the actions, Synapse in front where another app
+  was being worked in means that app is activated again (`note: Synapse was in front …; Mail was
+  brought back`) and the read is made again; the model never sees Synapse's screen as the result of
+  a tap. Working in Synapse on purpose (the last read showed Synapse) is left alone. The app's bundle id
   is `CoreConfig.ownBundleID`.
 - **Back to where the owner asked** (ESP-176): the app in front at a task's first `look` or `do`
-  (before any action) is where the owner asked, in Grok, Claude, ChatGPT or Poki's own chat, and
+  (before any action) is where the owner asked, in Grok, Claude, ChatGPT or Synapse's own chat, and
   the MCP session of that call is kept with it. The task ends, and that app is activated again
   (the home screen by the Home button), on the first of: a `do` with `finish: true` and no error,
   after its read (`finish: back in Grok, where the task began` as its second line, said only once Grok is in front, watched for up to 3 s, since the switch animates after WDA answers); a `DELETE` of
@@ -351,9 +351,9 @@ on the phone; the next first `look` of a task in that app names the saved routin
   import routines, and `remember`/`forget_note` the owner's notes (`PokiCore.memoryBrief(for:)` gives
   the on-device chat the same brief).
 - **Moving and backing up**: `export` answers the whole memory as JSON (schema
-  `poki.agent-backup/1`); `import {data}` merges one in (newer wins). The app keeps a copy at
-  `Documents/AgentBackup/poki-agent-backup.json`, which Poki Setup copies off and puts back; a copy put
-  back is merged in at launch. Maintainers get `debugBundle()` (schema `poki.agent-debug/1`, with the
+  `synapse.agent-backup/1`); `import {data}` merges one in (newer wins). The app keeps a copy at
+  `Documents/AgentBackup/synapse-agent-backup.json`, which Synapse Setup copies off and puts back; a copy put
+  back is merged in at launch. Maintainers get `debugBundle()` (schema `synapse.agent-debug/1`, with the
   run log) from Settings › Advanced.
 
 ### Deadlines (no hangs)
@@ -745,12 +745,12 @@ and falls back to the picture.
 
 ### Touches and typing shaped after a person's
 
-The owner's own apps must take Poki's input as the owner's. Some apps watch for scripted input (a
+The owner's own apps must take Synapse's input as the owner's. Some apps watch for scripted input (a
 tap that holds for exactly 50 ms without moving, drags in a straight line at one speed, text that
 arrives at a fixed 120 characters a second) and answer the owner's session with a captcha, a silent
 refusal or a logged-out account. `Humanize` (PokiCore, on by default) shapes each action after
 measured human movement and sends it as W3C pointer actions (`POST /actions`), which WebDriverAgent
-and Poki's in-process table both turn into one XCPointerEventPath with those waypoints:
+and Synapse's in-process table both turn into one XCPointerEventPath with those waypoints:
 
 | Action | Plain | Shaped |
 |---|---|---|
@@ -764,9 +764,9 @@ and Poki's in-process table both turn into one XCPointerEventPath with those way
 Speed is kept: a tap gains ~25 ms of hold, a drag 15-40 ms of contact; the settle pauses and reads
 are unchanged. Typing is the one trade (a 15-character phrase takes about a second instead of
 0.15 s); the in-process table reads the burst's `frequency` as XCTest's typingSpeed. A runner without
-`/actions` gets the plain endpoints. `POKI_HUMANIZE=off` (or `CoreConfig.humanize = false`) sends
-the exact plain schedules, which the gym runs beside the shaped ones; `POKI_HUMANIZE_SEED=<n>` makes
-a run repeatable. The MCP bridge on a Mac has the same idea behind `POKI_HUMANIZE` in upstream
+`/actions` gets the plain endpoints. `SYNAPSE_HUMANIZE=off` (or `CoreConfig.humanize = false`) sends
+the exact plain schedules, which the gym runs beside the shaped ones; `SYNAPSE_HUMANIZE_SEED=<n>` makes
+a run repeatable. The MCP bridge on a Mac has the same idea behind `SYNAPSE_HUMANIZE` in upstream
 PR #11 for HID input; this is its counterpart for the phone's own XCTest path.
 
 ### Sensitive actions
@@ -783,9 +783,9 @@ PR #11 for HID input; this is its counterpart for the phone's own XCTest path.
 | Any tap in Phone or FaceTime, also on a point with nothing readable under it | approval |
 | Return in a messaging app, as a key or a newline in typed text (WeChat, WhatsApp and Telegram send on it), except in a search field (the one tapped, or typed into by its number, in that `do` before any action in it may have changed the screen) | approval |
 
-The app each action lands in is followed through the `launch`, Home and `run` actions before it in the same `do`, as for the Poki check, and the actions after one of them are checked against that app. After a `launch` or `run` its screen has not been read, so any tap there asks (a tap on the home screen after Home does not). After a tap, key, swipe or drag in the same `do` the screen may have changed: a press at a point (a tap, long press, drag or pinch given as [x, y]) is sent back for a fresh read, and in a messaging app any tap asks. Every other press after such an action, or after a `launch`, Home or `run` (a numbered tap, typing into a numbered field, `back`, a swipe or `scroll_to`), is judged again just before it goes, on a fresh read of what lies where it touches: the read comes no sooner after the action that changed the screen than the pause the final read waits after it (a short wait between them does not shorten it), and it is taken once two reads in a row agree, or after 2 s on a screen that never holds still: one that needs approval there is not sent, nor anything after it, and the answer says to send it again in a new `do`. A press the owner approved goes on while it is still the step they approved. A routine run checks each step it sends by the same rules, on the screen read just before the step (for a step on an element, the read that found it), and stops there so the agent sends that step as an ordinary `do` and the owner is asked. An unanswered request ends by itself when its 120 s are up (`approvalEnded` with no answer), whether or not another call comes.
+The app each action lands in is followed through the `launch`, Home and `run` actions before it in the same `do`, as for the Synapse check, and the actions after one of them are checked against that app. After a `launch` or `run` its screen has not been read, so any tap there asks (a tap on the home screen after Home does not). After a tap, key, swipe or drag in the same `do` the screen may have changed: a press at a point (a tap, long press, drag or pinch given as [x, y]) is sent back for a fresh read, and in a messaging app any tap asks. Every other press after such an action, or after a `launch`, Home or `run` (a numbered tap, typing into a numbered field, `back`, a swipe or `scroll_to`), is judged again just before it goes, on a fresh read of what lies where it touches: the read comes no sooner after the action that changed the screen than the pause the final read waits after it (a short wait between them does not shorten it), and it is taken once two reads in a row agree, or after 2 s on a screen that never holds still: one that needs approval there is not sent, nor anything after it, and the answer says to send it again in a new `do`. A press the owner approved goes on while it is still the step they approved. A routine run checks each step it sends by the same rules, on the screen read just before the step (for a step on an element, the read that found it), and stops there so the agent sends that step as an ordinary `do` and the owner is asked. An unanswered request ends by itself when its 120 s are up (`approvalEnded` with no answer), whether or not another call comes.
 
-The app turns these rules on unless the owner switched off Agents › Safety › Approvals › Ask Me (on by default; before this, alpha builds had it off). Approvals and the Activity Log sit together in the Agents page's Safety section. Approvals has a selector and a four-stop slider. Ask Me: With Message Reply (the step is refused, the agent asks in the chat, and the owner's yes there or in the notification's reply field lets the next try through), With Confirmation (Allow / Don't Allow on the Live Activity, a notification or the chat), or Never. Sensitivity (the slider, from asks least to asks most): Permissive, Balanced and Strict let the chat model approve steps in Poki's own chat and live call that fit what the owner asked for (auto-approval), and only the rest reach the owner; Ask for Everything approves nothing automatically. An owner who never chose gets With Confirmation at Ask for Everything, as 0.3.1 (752) asked for every step; one who had turned Ask Me off in 752 gets Never, and one who had turned the Auto-Classifier on gets With Message Reply at their sensitivity (Balanced if they never moved it). A choice kept by 0.3.0 or by the test build after 752 (`approvals.mode`, which 752 ignored) counts only where it asks more than that: such an owner gets the stricter of the two, and a choice that cannot be read gets With Confirmation at Ask for Everything. An outside agent's step is always a confirmation. One answer from the owner covers the sensitive steps that follow within 45 s in the same app. Every decision is on a card in the chat and in the Activity Log, which keeps its latest 5,000 entries and filters by approvals, failures and agent.
+The app turns these rules on unless the owner switched off Agents › Safety › Approvals › Ask Me (on by default; before this, alpha builds had it off). Approvals and the Activity Log sit together in the Agents page's Safety section. Approvals has a selector and a four-stop slider. Ask Me: With Message Reply (the step is refused, the agent asks in the chat, and the owner's yes there or in the notification's reply field lets the next try through), With Confirmation (Allow / Don't Allow on the Live Activity, a notification or the chat), or Never. Sensitivity (the slider, from asks least to asks most): Permissive, Balanced and Strict let the chat model approve steps in Synapse's own chat and live call that fit what the owner asked for (auto-approval), and only the rest reach the owner; Ask for Everything approves nothing automatically. An owner who never chose gets With Confirmation at Ask for Everything, as 0.3.1 (752) asked for every step; one who had turned Ask Me off in 752 gets Never, and one who had turned the Auto-Classifier on gets With Message Reply at their sensitivity (Balanced if they never moved it). A choice kept by 0.3.0 or by the test build after 752 (`approvals.mode`, which 752 ignored) counts only where it asks more than that: such an owner gets the stricter of the two, and a choice that cannot be read gets With Confirmation at Ask for Everything. An outside agent's step is always a confirmation. One answer from the owner covers the sensitive steps that follow within 45 s in the same app. Every decision is on a card in the chat and in the Activity Log, which keeps its latest 5,000 entries and filters by approvals, failures and agent.
 
 When an action matches, the plain actions before it in that `do` are sent first (seen on the phone:
 a last selection tap held back with the Delete after it meant the Delete, once approved, would have
@@ -803,7 +803,7 @@ declined`.
 
 ## 3. PokiLauncher C ABI, v1
 
-A Rust static library (`native/launcher`, crate `poki-launcher`, `staticlib`) on idevice. It gets
+A Rust static library (`native/launcher`, crate `synapse-launcher`, `staticlib`) on idevice. It gets
 the runner up and keeps it up. Header `poki_launcher.h`:
 
 ```c
@@ -813,7 +813,7 @@ typedef void (*poki_launcher_event_cb)(void *context, const char *event_json);
 // config_json: {
 //   "device_address": "10.7.0.1",
 //   "pairing_file": "/path/in/app/container",    // RPPairing (remote pairing) or lockdown pairing plist
-//   "host_name": "Poki",                        // optional; the name the pairing was made with
+//   "host_name": "Synapse",                        // optional; the name the pairing was made with
 //   "ddi_dir": "/path/to/ddi",                  // Image.dmg, BuildManifest.plist, Image.dmg.trustcache
 //   "runner_bundle": null,                      // null: the installed app whose id contains WebDriverAgentRunner and xctrunner
 //   "wda_port": 8100
@@ -827,11 +827,11 @@ void poki_string_free(char *s);
 void poki_launcher_free(PokiLauncher *launcher);
 ```
 
-On-device pairing (iOS 27, like StikPair). Poki plays the "pairable host":
+On-device pairing (iOS 27, like StikPair). Synapse plays the "pairable host":
 
 ```c
 typedef struct PokiPairing PokiPairing;
-// config_json: {"host_name": "Poki", "out_path": "<app container>/pairing.plist", "identity_path": "<app container>/pairing-host.key"}
+// config_json: {"host_name": "Synapse", "out_path": "<app container>/pairing.plist", "identity_path": "<app container>/pairing-host.key"}
 PokiPairing *poki_pair_start(const char *config_json, poki_launcher_event_cb cb, void *context);
 void poki_pair_cancel(PokiPairing *pairing);   // stops it if running, and frees it
 ```
@@ -845,7 +845,7 @@ Events, in order:
 - `{"event":"paired","path":"…"}`: the RPPairing file is saved; give it to `poki_launcher_new` as
   `pairing_file`.
 - `{"event":"failed","detail":"…"}`.
-`identity_path` keeps the host's 16-byte identity, so the phone recognizes Poki next time. One
+`identity_path` keeps the host's 16-byte identity, so the phone recognizes Synapse next time. One
 pairing per call.
 
 Events (and `status`) are JSON:
@@ -885,14 +885,14 @@ destination swapped. The phone needs nothing else from it: no UDP, no IPv6, no D
 no other addresses. The ports used are 49152 or 62078, plus one dynamic tunnel port per session that
 the phone picks.
 
-- The built-in `PokiTunnel` uses interface `10.7.0.2/32`, includes only `10.7.0.1/32`, excludes
+- The built-in `SynapseTunnel` uses interface `10.7.0.2/32`, includes only `10.7.0.1/32`, excludes
   the default route, and sets MTU 1500. No DNS, IPv6 or proxy settings are installed. `PokiLoopback`
   validates IPv4/TCP packets from `10.7.0.2` to `10.7.0.1`, rejects fragments and malformed headers,
   and swaps addresses without changing ports, payload or checksums. It has no external socket.
 - The owner enables it in Setup and approves iOS's VPN prompt. `LoopbackTunnel` manages only the
   profile whose provider identifier matches the embedded extension (including rewritten signing
-  identifiers). It never auto-starts on app foregrounding. An explicit Turn Poki on can reconnect a
-  previously selected built-in connection; Stop turns off only Poki's own tunnel.
+  identifiers). It never auto-starts on app foregrounding. An explicit Turn Synapse on can reconnect a
+  previously selected built-in connection; Stop turns off only Synapse's own tunnel.
 - Both the app and extension require provisioned Network Extension entitlements. The separate
   `project-external.yml` omits the tunnel and that entitlement. See `docs/ios-loopback.md` for signing,
   coexistence, and device acceptance.

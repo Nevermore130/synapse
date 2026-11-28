@@ -317,7 +317,7 @@ pub async fn logs_start(app: AppHandle, state: State<'_, Shared>, udid: String, 
             let _ = app2.emit("log-lines", batch);
         }
         if let Ok(Err(e)) = stream.await {
-            let _ = app2.emit("log-lines", vec![format!("[poki-setup] log stream ended: {e}")]);
+            let _ = app2.emit("log-lines", vec![format!("[synapse-setup] log stream ended: {e}")]);
         }
     });
     *state.logs.lock().await = Some(handle);
@@ -349,17 +349,17 @@ pub async fn support_bundle(udid: Option<String>, out_dir: String) -> R<String> 
     Ok(b.path.display().to_string())
 }
 
-/// Poki Setup's own update on the chosen channel.
+/// Synapse Setup's own update on the chosen channel.
 #[tauri::command]
 pub async fn check_update() -> R<release::UpdateInfo> { Ok(release::desktop_update().await?) }
 
-/// The instructions to hand an agent on this computer; they name the poki-setup.exe installed
+/// The instructions to hand an agent on this computer; they name the synapse-setup.exe installed
 /// next to this app.
 #[tauri::command]
 pub fn agent_prompt() -> String { poki_setup_core::agent::prompt_for(poki_setup_core::agent::cli_path().as_deref()) }
 
-/// Downloads the newer Poki Setup and starts its installer in passive mode; the installer
-/// starts Poki Setup again, so this one quits.
+/// Downloads the newer Synapse Setup and starts its installer in passive mode; the installer
+/// starts Synapse Setup again, so this one quits.
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> R<release::Installed> {
     let done = release::install_desktop_update(&reporter(&app, "update")).await?;

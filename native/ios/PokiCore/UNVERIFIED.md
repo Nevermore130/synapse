@@ -1,7 +1,7 @@
 # What still needs the real phone
 
 PokiCore's look/do is tested three ways: Linux and macOS unit tests against a fake WebDriverAgent
-(fault injection included), and `poki-sim-check` against the real WebDriverAgent in the iOS
+(fault injection included), and `synapse-sim-check` against the real WebDriverAgent in the iOS
 Simulator (CI job `simulator`). These are the parts only an iPhone can confirm.
 
 | What | Why the simulator cannot settle it | How to check on the phone |

@@ -16,7 +16,7 @@ PokiCore today sends `animationCoolOffTimeout: 0, waitForIdleTimeout: 0.5, acces
 | `snapshotMaxDepth` | `30-40` (default 50) | Bounds tree size and memory; web pages and WeChat go deep. Measure how many elements are lost. |
 | `snapshotMaxChildren` | `200-500` (default `INT_MAX`) | Caps siblings per node; feeds and banners have many. |
 | `includeCustomActionsInPageSource` | `false` (default) | Custom actions cost an AX round-trip per element. JSON `/source` always resolves them; XML only on request. |
-| `defaultActiveApplication` | bundle id of the app Poki is driving when known | Removes active-app detection (one more snapshot) from each read. |
+| `defaultActiveApplication` | bundle id of the app Synapse is driving when known | Removes active-app detection (one more snapshot) from each read. |
 | `screenshotQuality` | `1` or `2` | Smaller `/screenshot` payloads; it is standalone and not queued. |
 
 **Order of changes to try**
@@ -68,7 +68,7 @@ Sources: .../Commands/FBDebugCommands.m , .../Utilities/FBXPath.m , .../Categori
 | `/wda/accessibleSource` | Same snapshot plus `isWDAccessible` per node | Slower than XML | Only accessible elements | Yes | Same |
 | Direct `XCAXClient_iOS`/AXRuntime calls from the runner process (what WDA's "custom snapshot" already is) | Same AX IPC, same main-thread dependency | Could skip XCTest's query layer; not faster than one snapshot | Full | Yes (the entitlements come from running as an XCTest bundle) | High: private selectors change per iOS; callstack/agent-device keeps ~450 lines of guarded dynamic ObjC for a simulator-only variant |
 | idb `accessibility info` | Simulator only (host-side `FBSimulatorAccessibilityCommands`) | Fast | AXLabel, AXFrame, type, traits | No | Not applicable on device |
-| `com.apple.accessibility.axAuditDaemon.remoteserver` (pymobiledevice3 `AccessibilityAudit`; RSD shim `...remoteserver.shim.remote` exists per ios-core) | Independent of XCTest quiescence | Per-element: the daemon resolves only the focused element (`deviceInspectorMoveWithOptions:` then `deviceElement:valueForAttribute:`); walking a screen is seconds | Label, identifier, value, caption, frame via attributes; no full tree, no hit-test API | No | Low for the runner, but VoiceOver-style focus moves are visible on screen; reaching the shim from the phone's own tunnel is plausible since Poki already opens RemoteXPC, **unverified** |
+| `com.apple.accessibility.axAuditDaemon.remoteserver` (pymobiledevice3 `AccessibilityAudit`; RSD shim `...remoteserver.shim.remote` exists per ios-core) | Independent of XCTest quiescence | Per-element: the daemon resolves only the focused element (`deviceInspectorMoveWithOptions:` then `deviceElement:valueForAttribute:`); walking a screen is seconds | Label, identifier, value, caption, frame via attributes; no full tree, no hit-test API | No | Low for the runner, but VoiceOver-style focus moves are visible on screen; reaching the shim from the phone's own tunnel is plausible since Synapse already opens RemoteXPC, **unverified** |
 | Vision OCR on `/screenshot` (in place) | Yes | 0.1-0.5 s | Text and boxes only; no traits/values/hierarchy | No | None |
 
 WDA XML stays primary, OCR the fallback under stall; the AX audit daemon is not a tree source.

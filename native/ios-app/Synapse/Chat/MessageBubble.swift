@@ -115,7 +115,7 @@ struct MessageBubble: View {
 
 @MainActor
 private enum AnswerMarkdown {
-    private static let pendingLink = URL(string: "poki-pending-link:")!
+    private static let pendingLink = URL(string: "synapse-pending-link:")!
     /// Each answer is parsed once: the conversation redraws on every key typed in the message field.
     private static var cache: [String: AttributedString] = [:]
 

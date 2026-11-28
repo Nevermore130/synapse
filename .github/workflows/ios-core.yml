@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch idevice and apply Poki's patches
+      - name: Fetch idevice and apply Synapse's patches
         run: native/launcher/fetch-idevice.sh
       - name: Rust targets
         run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
@@ -105,7 +105,7 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           # A phone in use has long dismissed the keyboard's slide-to-type introduction. On a fresh
           # simulator it loops an animation over the keyboard and WDA's tree reads time out while it
-          # shows (Poki stays answerable: accessibilityDeadline, the text-from-picture fallback), so it
+          # shows (Synapse stays answerable: accessibilityDeadline, the text-from-picture fallback), so it
           # is set as shown before the first boot, as on a used phone.
           prefs="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Preferences"
           mkdir -p "$prefs"
@@ -127,18 +127,18 @@ jobs:
         working-directory: native/ios/PokiCore
         run: |
           set -o pipefail
-          POKI_PICTURES=../../../build/pictures swift run -c release poki-sim-check 2>&1 | tee ../../../build/sim-check.txt
+          SYNAPSE_PICTURES=../../../build/pictures swift run -c release synapse-sim-check 2>&1 | tee ../../../build/sim-check.txt
       - name: look/do in Settings (JSON tree, for comparison)
         if: always()
         working-directory: native/ios/PokiCore
         run: |
           set -o pipefail
-          POKI_TREE_FORMAT=json POKI_PICTURES=../../../build/pictures-json swift run -c release poki-sim-check 2>&1 | tee ../../../build/sim-check-json.txt
+          SYNAPSE_TREE_FORMAT=json SYNAPSE_PICTURES=../../../build/pictures-json swift run -c release synapse-sim-check 2>&1 | tee ../../../build/sim-check-json.txt
       - name: Summary
         if: always()
         run: |
           tail -40 build/wda.log 2>/dev/null || true
-          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i poki | while read f; do head -60 ~/Library/Logs/DiagnosticReports/"$f"; done || true
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i synapse | while read f; do head -60 ~/Library/Logs/DiagnosticReports/"$f"; done || true
           { echo '## look/do on the simulator (XML tree, the default)'; echo; sed -n '/^| call/,$p' build/sim-check.txt 2>/dev/null; echo; echo '## look/do on the simulator (JSON tree, for comparison)'; echo; sed -n '/^| call/,$p' build/sim-check-json.txt 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

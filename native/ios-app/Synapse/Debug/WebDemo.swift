@@ -26,7 +26,7 @@ enum WebDemo {
             if let model = defaults.string(forKey: "pokiProbeModel") { ModelKeys.selectedModel = model }
         } else {
             ModelKeys.customURL = defaults.string(forKey: "pokiProbeModelURL") ?? "http://127.0.0.1:8765/v1"
-            ModelKeys.customModel = defaults.string(forKey: "pokiProbeModel") ?? "poki-mock"
+            ModelKeys.customModel = defaults.string(forKey: "pokiProbeModel") ?? "synapse-mock"
             ModelKeys.selectedProvider = .custom
         }
         guard let chat = AskPoki.chat else { write(["error": "no chat"]); return }

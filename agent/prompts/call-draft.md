@@ -1,4 +1,4 @@
-# Poki calling guide
+# Synapse calling guide
 
 Use a known bundle_id for launch_app rather than guessing localized names. Batch launch_app with fill when the task already supplies the text and a single input is expected. Omit field in that case. When a selector is needed, copy its exact observed label or current ref; keep the screen language. Observe before adding navigation whose target is not yet known, such as an assumed new-tab button.
 

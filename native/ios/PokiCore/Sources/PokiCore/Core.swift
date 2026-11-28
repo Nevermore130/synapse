@@ -41,7 +41,7 @@ public struct CoreConfig: Sendable {
     public var taskGap: Double
     /// Whether touches and typing are shaped after a person's (`Humanize`): varied press times, a
     /// point or two of scatter inside the element, minimum-jerk drags, typing in bursts. nil reads
-    /// `POKI_HUMANIZE` (on unless off); false sends the exact legacy schedules.
+    /// `SYNAPSE_HUMANIZE` (on unless off); false sends the exact legacy schedules.
     public var humanize: Bool?
     /// The agent's memory (routines and notes); nil uses `RoutineStore.shared`, the app's file.
     public var memory: RoutineStore?
@@ -414,7 +414,7 @@ public final class PokiCore: @unchecked Sendable {
     static let protocolVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
     /// The header Relay sets to the connector's secret hash, from the relay's own frame field.
-    public static let connectorHeader = "x-poki-connector"
+    public static let connectorHeader = "x-synapse-connector"
 
     public func handle(_ request: RelayRequest) async -> RelayResponse {
         func answer(_ status: Int, _ body: JSON?, session: String? = nil) -> RelayResponse {

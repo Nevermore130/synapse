@@ -4,7 +4,7 @@ Synapse 是一款能操作你 iPhone 的应用。它读取屏幕，在真实的�
 
 Synapse 是 [Poki](https://github.com/JosssphZhou/poki) 的 fork，从上游提交 `8c5a8da` 分出。它换了名字和标识，重画了全部品牌图形，并把每个界面改成了深色的控制台风格。它是独立的项目，不是 Poki，也没有得到 Poki 项目的背书。
 
-**现在是 MVP。** iPhone 应用已经改名、换图、换肤，能在 iOS 模拟器上构建、运行和测试。它还没有在真机上装过。桌面安装器的界面、MCP 服务、发布流程仍是上游的原样，见[还叫 Poki 的部分](#还叫-poki-的部分)。
+**现在是 MVP。** 仓库里的每个部分都叫 Synapse 了：iPhone 应用、电脑上的 Synapse Setup、MCP 服务和终端智能体、中继、发布脚本和文档。iPhone 应用另外换了图和界面，能在 iOS 模拟器上构建、运行和测试。它还没有在真机上装过，也没有发布过任何版本，见[还没验证和还没发布的部分](#还没验证和还没发布的部分)。
 
 <p align="center">
   <img src="docs/images/synapse-home.png" width="200" alt="首页：问候语和可以交代的任务">
@@ -29,16 +29,18 @@ iPhone 之所以能操作自己，是因为应用借用了 Xcode 做 UI 测试�
 | 本机隧道 | `native/ios-app/SynapseTunnel` | 把 `10.7.0.1` 连回手机自己 |
 | PokiCore | `native/ios/PokiCore` | 读屏幕、执行动作、判断哪一步要审批（Swift 包） |
 | PokiLauncher | `native/launcher` | 在手机上打开开发者服务（Rust 静态库） |
-| Setup | `desktop/` | 在电脑上把应用装进手机、配对、签名和续签 |
+| Synapse Setup | `desktop/` | 在电脑上把应用装进手机、配对、签名和续签。`core` 是不带界面的核心，`cli` 是命令行 `synapse-setup`，`mac` 和 `app` 是两种窗口（macOS 原生的和 Tauri 的） |
+| Synapse MCP 和终端智能体 | `src`、`bin`、`agent`、`skills` | 上游早先的用法，上游已不再更新：`synapse-mcp` 让电脑上的 AI 客户端（Claude Code、Codex 等）操作 iPhone 或模拟器，`synapse` 命令在终端、iMessage 或 Telegram 里接任务。见 [docs/synapse-mcp.md](docs/synapse-mcp.md) |
+| 中继和代理模块 | `deploy/` | 部署到自己 Cloudflare 账户的中继（`cf-relay`），代理应用用的回环模块（`proxy-modules`） |
 
-`PokiCore`、`PokiLauncher` 这些是从上游继承的标识符，只是代码里的名字，界面上不会出现。保留它们是为了以后还能合并上游的改动。
+`PokiCore`、`PokiLauncher` 这些是从上游继承的标识符，只是代码里的名字，界面上不会出现。保留它们是为了以后还能合并上游的改动，完整的说明见[还写着 Poki 的地方](#还写着-poki-的地方)。
 
 ## 和 Poki 相比改了什么
 
-- **名字和标识。** 应用、小组件、隧道和 Setup 核心都叫 Synapse。Bundle ID 是 `com.jettzhang.synapse`，App Group 是 `group.com.jettzhang.synapse`，三种界面语言（英文、简体中文、繁体中文）的文案都已改过。
+- **名字和标识。** 每个部分都叫 Synapse。应用的 Bundle ID 是 `com.jettzhang.synapse`，App Group 是 `group.com.jettzhang.synapse`，三种界面语言（英文、简体中文、繁体中文）的文案都已改过。电脑上的程序是 Synapse Setup、`synapse-setup`、`synapse-mcp` 和 `synapse`；模型调用的工具是 `ask_synapse`、`open_synapse`；环境变量是 `SYNAPSE_…`；打开应用的链接是 `synapse://`；各部分之间交换的文件和协议的标识是 `synapse.…`。
 - **图形。** Poki 的小熊和图标不在 AGPL 的授权范围内，已全部移除。Synapse 的标志是一个带环的核心，完全由代码画出，会随状态变色：工作时青色，等你时琥珀色，完成时绿色，出错时红色。应用图标和桌面图标都由同一段绘图代码生成。
 - **界面。** 每个界面都换成了控制台风格，见下一节。应用只有深色外观，“外观”设置已移除。
-- **工具。** `scripts/fork/rebrand.py` 改名并检查有没有漏掉的；`scripts/fork/make-icons.sh` 重画桌面图标；`native/ios-app/scripts/dev-sim.sh` 和 `dev-shots.sh` 在模拟器上构建并给每个主要界面截图。
+- **工具。** `scripts/fork/rebrand.py` 给整个仓库改名（文字、文件名、包名、链接），并检查有没有漏掉的；`scripts/fork/make-icons.sh` 重画桌面图标；`native/ios-app/scripts/dev-sim.sh` 和 `dev-shots.sh` 在模拟器上构建并给每个主要界面截图。
 
 ## 控制台风格
 
@@ -134,33 +136,62 @@ xcodebuild test -project native/ios-app/Synapse.xcodeproj -scheme Synapse -confi
 
 上游在 CI 里用的是另一种跑法，`native/ios-app/scripts/app-tests.sh`：把测试包注入应用，而不经过 `xcodebuild test`。这个脚本依赖 GNU 的 `timeout` 命令，macOS 默认没有，所以它在这个 fork 里还没有跑通过，上面这 10 个用例在那种跑法下是否通过也还不知道。
 
-## 还叫 Poki 的部分
+### 其他部分的测试
 
-下面这些还是上游的原样，名字、文案和链接都指向 Poki。**在把它们的构建产物发布出去之前必须先改名**，这是上游对 fork 的要求（见 [BRAND.md](BRAND.md)）。
+iPhone 应用之外的部分各有各的测试。给整个仓库改名之前和之后各跑了一遍，除了第一行，结果都一样：
+
+| 部分 | 命令 | 结果 |
+| --- | --- | --- |
+| MCP 服务和它的工具 | `npm test` | 314 个都通过。改名前有 4 个失败，它们找的是 `native/ios-app/Poki/…`，这个目录早先已经改叫 `Synapse` |
+| 终端智能体 | `cd agent && node --test test/<文件>`，一次一个文件 | 21 个测试文件里 19 个通过（54 个用例）。`opening.test.mjs` 和 `step-timeout-cli.test.mjs` 在这台机器上等 4 分钟也跑不完，改名前也一样，原因还没查。所以 `node --test test/*.test.mjs` 一起跑时不会自己结束 |
+| 中继 | `cd deploy/cf-relay && npm test` | 14 个都通过 |
+| Setup 的核心、命令行和桥 | `cd desktop && SYNAPSE_SETUP_FILE_SECRETS=1 cargo test -p synapse-setup-core -p synapse-setup-cli -p synapse-setup-bridge` | 48 个都通过 |
+| Setup 的窗口 | `cd desktop/mac && swift build`，`cd desktop/app && npm run build` | 都能构建 |
+| PokiLauncher | `cd native/launcher && CARGO_TARGET_DIR="$PWD/target" cargo test` | 19 个单元测试通过。`tests/soak.rs` 的 3 个失败（`AddrNotAvailable`）：它们要绑定 `127.0.0.1` 以外的回环地址，macOS 默认没有 |
+| PokiCore、PokiLoopback | `cd native/ios/PokiCore && swift test`，`cd native/ios/PokiLoopback && swift test` | 256 个和 4 个，都通过 |
+
+跑这些之前要先装好依赖：各目录里 `npm ci`，`native/launcher/fetch-idevice.sh`，以及 `npm test` 要用的原生助手。原生助手本该由 `./bin/setup` 准备，但它要求装有 ffmpeg，这台机器上没有，所以只做了它其中的两步：按 `bin/setup` 里写的版本把 idevice 克隆到 `.deps/idevice` 并编译，再跑 `npm run build:native`。`./bin/setup` 本身没有跑过。
+
+## 还没验证和还没发布的部分
+
+改名是用 `scripts/fork/rebrand.py` 对整个仓库做的：文字、文件名、包名、命令和链接。上一节是能在这台 Mac 上验证的部分。下面这些还没做：
 
 | 部分 | 位置 | 现状 |
 | --- | --- | --- |
-| Setup 的窗口和命令行 | `desktop/app`、`desktop/mac`、`desktop/cli` | 图标已换成 Synapse 的，界面文字还写着 Poki Setup |
-| MCP 服务和终端智能体 | `src`、`agent`、`bin`、`skills`、`test` | 包名 `poki-mcp`，命令 `poki` |
-| 发布和 CI | `.github`、`scripts/release`、`deploy` | 构建并发布 Poki 的流程，没有为这个 fork 配置，不要运行 |
-| 旧的 Runner 路径 | `native/ios-runner` | 显示名 Poki Runner。它的图标是小熊，已经删掉，所以 `.github` 里给 Runner 贴牌的两个流程现在会失败；要用这条路径，先给它画新图标 |
-| 文档 | `docs/`、`CONTRIBUTING.md`、`SECURITY.md`、`INSTALL-IPHONE.md`、`HANDOFF.md`、`CHANGELOG.md`、`CODE_OF_CONDUCT.md` | 上游的文档，讲的是 Poki；其中的问题反馈和安全报告地址是上游的，不是这个项目的 |
+| Synapse Setup | `desktop/` | 能构建，核心的测试通过。窗口还是上游的蓝色外观，没有换成控制台风格。还没有用它给真机装过应用 |
+| Synapse MCP 和终端智能体 | `src`、`agent`、`bin`、`skills`、`test` | 测试结果和改名前一样。没有连真机或模拟器实际用过 |
+| 发布和 CI | `.github`、`scripts/release`、`deploy` | 还是上游那套发布流程，只是换了名字。它需要的签名密钥、存储桶和域名都没有为这个项目配置；仓库的 GitHub Actions 是关着的，这些流程一次也没有跑过。配置好之前不要打开 |
+| Runner 路径 | `native/ios-runner` | 显示名是 Synapse Runner，图标用 Setup 的图标。给 WebDriverAgent 的补丁在仓库固定的那个版本上能打上，Runner 本身没有构建过 |
+| 文档 | `docs/`、`CONTRIBUTING.md`、`SECURITY.md`、`INSTALL-IPHONE.md`、`CODE_OF_CONDUCT.md`、各目录的 README | 上游的文档，改了名字和链接。它们写的是一个已经发布的产品：下载安装包、应用内更新、别人部署好的中继。这些 Synapse 都还没有 |
 
-还有三处需要知道：
+还有几处需要知道：
 
-- **更新检查没有来源。** `config/release-source.json` 是空的，所以应用和 Setup 都找不到新版本，只会提示没有发布来源。等这个 fork 有了自己的发布仓库再填。
-- **代理模块仍从上游下载。** `native/ios-app/Synapse/Loopback/ProxyApps.swift` 里的地址还指向 Poki 仓库的 `deploy/proxy-modules/`，那里有一条 TODO。
-- **标识符是占位的。** `com.jettzhang.synapse` 是按本机用户名取的。要改的话，改 `native/ios-app/project-base.yml`、`desktop/core/src/lib.rs` 和 `scripts/fork/rebrand.py` 三处。
+- **没有发布过任何版本。** `config/release-source.json` 是空的，这个仓库在 GitHub 上也没有 release。应用和 Setup 检查更新时只会提示没有发布来源；`bin/install-iphone.mjs` 和 MCP 的更新检查改名后查的是这个仓库的 release，不再是 Poki 的，所以什么也找不到。文档里“下载 Synapse Setup”“安装包”这类步骤现在走不通，只能从源码构建。
+- **各部分要用同一份代码构建。** 改名也改了各部分之间约定的名字：配对文件 `synapse-hello.json`、协议标识 `synapse.hello/1`、链接 `synapse://`、请求头 `x-synapse-mcp-session`、环境变量 `SYNAPSE_…`、电脑上的数据目录（如 `~/Library/Application Support/SynapseMCP`）。所以 Synapse 的任何一部分都不能和 Poki 的对应部分搭配使用，Poki 留下的文件和设置 Synapse 也不认。
+- **代理模块从这个仓库下载。** `native/ios-app/Synapse/Loopback/ProxyApps.swift` 里的地址是这个仓库 `main` 分支的 `deploy/proxy-modules/`。仓库改名或搬走之后要跟着改。
+- **标识符是占位的。** `com.jettzhang.synapse` 是按本机用户名取的，仓库地址 `Nevermore130/synapse` 也写进了很多文件。要换的话，在整个仓库里替换这两个字符串，包括 `scripts/fork/rebrand.py` 开头的 `APP_IDENTIFIER` 和 `FORK_REPOSITORY`。
+
+### 还写着 Poki 的地方
+
+改名之后，仓库里还有这几类地方写着 Poki，都是有意留下的。`scripts/fork/rebrand.py` 开头列着完整的规则。
+
+- **代码里的标识符。** `PokiCore`、`PokiLauncher`、`pokiScreen`、`poki_launcher`、枚举里的 `.poki` 等。用的人看不到它们；改掉的话，以后每次合并上游都会在这些行上冲突。其中有一些还是应用写进已保存对话里的值。
+- **上游自己的记录。** `CHANGELOG.md`、`HANDOFF.md`、`docs/HANDOFF-standalone.md`、两份 `NOTE-FOR-…md`、`agent/SOURCES.md`、`third_party/` 和各处的许可文本。它们记的是 Poki 做过的事，内容和上游的一样。
+- **指向上游的引用。** 上游 issue 和 PR 的链接，上游的其他仓库（`poki-remote`、`poki-for-linux`、`poki-for-windows`）和域名 `poki.bot`。
+- **说明来历的文档。** 这份 README、`AGENTS.md`、`BRAND.md`、`THIRD_PARTY_NOTICES.md` 和 `docs/images/NOTICE.md`。
+- **补丁文件里原有的行。** 补丁里只有它新增的行改了名（现在只有 `native/ios-runner/patches/wda-synapse-runner.patch` 有这样的行），其余的行要和被打补丁的代码对得上。
 
 ## 合并上游的改动
 
 ```sh
 git fetch upstream && git merge upstream/main
+# 先删掉合并带进来的 Poki 图形（Bear/、ActivityBears/、docs/images/poki-*），
+# 再跑下面的脚本：它连文件名一起改，不先删就会把这些图也改名
 scripts/fork/rebrand.py            # 给新进来的内容改名
 scripts/fork/rebrand.py --check    # 确认没有漏掉的
 ```
 
-这个 fork 重画过的文件（`Theme.swift`、对话、任务卡片、设置）和根目录的文档会有冲突，需要手工解决。合并带进来的 Poki 图形（`Bear/`、`ActivityBears/`、`docs/images/poki-*`）要在提交前再删掉。
+会有冲突的地方：这个 fork 重画过的文件（`Theme.swift`、对话、任务卡片、设置），根目录的文档，以及带着名字、上游后来又改过的那些行。一个文件如果在这个 fork 里只是被改了名，冲突时取上游的版本，再跑一遍脚本就行。到现在还没有合并过一次上游，这个办法没有实际试过。
 
 ## 许可和致谢
 

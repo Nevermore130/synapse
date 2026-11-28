@@ -2,7 +2,7 @@ import CryptoKit
 import XCTest
 @testable import Synapse
 
-/// The installer on the Mac (bin/install-iphone.mjs) and Synapse talk through Documents/PokiSetup/.
+/// The installer on the Mac (bin/install-iphone.mjs) and Synapse talk through Documents/SynapseSetup/.
 /// These run Synapse's side with what the installer writes: a hello it can read, a model key sealed to
 /// the phone's key, and Synapse turning on by itself after a Synapse Setup install.
 @MainActor

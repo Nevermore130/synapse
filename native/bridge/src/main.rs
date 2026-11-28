@@ -28,7 +28,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>
 type Touch = UniversalHidServiceClient<Box<dyn ReadWrite>>;
 type Indigo = IndigoHidClient<Box<dyn ReadWrite>>;
 fn trace(stage: &str) {
-    if std::env::var_os("POKI_MCP_NATIVE_TRACE").is_some() {
+    if std::env::var_os("SYNAPSE_MCP_NATIVE_TRACE").is_some() {
         static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
         let elapsed = START.get_or_init(std::time::Instant::now).elapsed();
         eprintln!("native stage: {stage} (+{} ms)", elapsed.as_millis());
@@ -368,7 +368,7 @@ async fn main() {
             return remote::serve(&args[2]).await;
         }
         if args.len() != 3 || args[1] != "--udid" {
-            return Err("usage: poki-native --udid ID < request.json".into());
+            return Err("usage: synapse-native --udid ID < request.json".into());
         }
         let mut input = String::new();
         std::io::stdin()
@@ -406,7 +406,7 @@ async fn connect_device(
 )> {
     let mut mux = UsbmuxdConnection::default().await?;
     let device = mux.get_device(udid).await?;
-    let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "poki-mcp");
+    let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "synapse-mcp");
     let proxy = CoreDeviceProxy::connect(&provider).await?;
     let port = proxy.tunnel_info().server_rsd_port;
     let mut adapter = proxy.create_software_tunnel()?.to_async_handle();
@@ -422,7 +422,7 @@ async fn execute(udid: &str, request: Request) -> Result<Value> {
         let result = async {
             let mut mux = UsbmuxdConnection::default().await?;
             let device = mux.get_device(udid).await?;
-            let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "poki-mcp");
+            let provider = device.to_provider(UsbmuxdAddr::from_env_var()?, "synapse-mcp");
             match request {
                 Request::InstallApp {
                     ipa_path,
@@ -824,14 +824,14 @@ fn char_usage(c: char) -> Result<(u64, bool)> {
     })
 }
 
-/// Presses the keys for `text` back to back on one keyboard session (POKI_TYPE_KEY_MS between
+/// Presses the keys for `text` back to back on one keyboard session (SYNAPSE_TYPE_KEY_MS between
 /// reports, default 12), after Command-A and Delete when `clear` is set. No settle per character.
 async fn type_keys(keyboard: &mut Keyboard, text: &str, clear: bool) -> Result<()> {
     if clear {
         chord(keyboard, 0x04, &[0xe3]).await?;
         chord(keyboard, 0x2a, &[]).await?;
     }
-    let gap = hid_wait("POKI_TYPE_KEY_MS", 12);
+    let gap = hid_wait("SYNAPSE_TYPE_KEY_MS", 12);
     let shift = KeyboardUsage::new(0xe1)?;
     let result: Result<()> = async {
         for c in text.chars() {

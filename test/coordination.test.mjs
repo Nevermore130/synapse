@@ -177,7 +177,7 @@ test('automatic recording retries remain bounded after repeated unexpected disco
   process.kill(receiver.pid,'SIGTERM');
  }
  // A real discovery request lets the server process the receiver close event.
- await f.call('poki_mcp_status');
+ await f.call('synapse_mcp_status');
  const stopped=value(await f.call('stop_recording'));
  assert.equal(stopped.automatic_retries,3);assert.equal(stopped.input_reconnects,0);
  assert.match(stopped.recovery_error,/retry limit/);
@@ -195,7 +195,7 @@ test('renewal and rejected management calls preserve SDK cancellation identity',
   await f.set({block:'ax_tree'});const before=(await f.events()).filter(e=>e.op==='ax_tree').length;
   const controller=new AbortController();const pending=f.a.callTool({name:'list_elements',arguments:{}},{signal:controller.signal});const rejected=assert.rejects(pending);
   await f.until(log=>log.split('"op":"ax_tree"').length-1>before);
-  const native=(await f.events()).filter(e=>e.tool==='poki-native').at(-1);
+  const native=(await f.events()).filter(e=>e.tool==='synapse-native').at(-1);
   const managed=await f.call(name,args);assert.equal(Boolean(managed.isError),shouldFail);
   controller.abort();await rejected;
   const available=await f.a.callTool({name:'wait',arguments:{seconds:0}},{timeout:1500});assert.ok(!available.isError);
@@ -364,7 +364,7 @@ test('launch reconnects a stalled foreground observation without relaunching the
  assert.notEqual(result.isError,true,result.content[0].text);
  assert.equal(value(result).foreground_verified,true);
  const events=await f.events();assert.equal(events.filter(e=>e.op==='launch_app').length,1);
- const processes=events.filter(e=>e.tool==='poki-native'),helpers=processes.filter(e=>e.args[0]==='--local-server'),current=helpers.at(-1).pid;
+ const processes=events.filter(e=>e.tool==='synapse-native'),helpers=processes.filter(e=>e.args[0]==='--local-server'),current=helpers.at(-1).pid;
  assert.notEqual(helpers[0].pid,current);assert.throws(()=>globalThis.process.kill(helpers[0].pid,0),{code:'ESRCH'});
  // ESP-80 keeps the current local helper running by design; the abandoned read and the first helper that ran it must still exit.
  for(const process of processes.filter(p=>p.pid!==current))assert.throws(()=>globalThis.process.kill(process.pid,0),{code:'ESRCH'});
@@ -437,9 +437,9 @@ test('interrupted installation retains a private recovery record for its exact d
   if(reason==='cancelled')await f.call('cancel_device',{lease_id:lease.lease_id});
   const result=await pending,receipt=value(result);assert.equal(result.isError,true);assert.equal(result._meta.stop_reason,reason);
   const record=JSON.parse(await readFile(receipt.recovery_record,'utf8'));assert.equal(record.bundle_id,'local.installfixture');assert.equal(record.device_id,'fixture-phone');
-  assert.match(record.device_staging_directory,/^PublicStaging\/poki-[0-9a-f-]{36}$/);assert.equal(record.status,'unknown');
-  const request=(await f.events()).slice(before).find(e=>e.op==='install_app').request;assert.equal(record.device_staging_directory,'PublicStaging/poki-'+request.staging_id);
-  assert.equal((await stat(receipt.recovery_record)).mode&0o777,0o600);assert.equal((await stat(f.env.POKI_MCP_STATE_DIR+'/install/operations')).mode&0o777,0o700);
+  assert.match(record.device_staging_directory,/^PublicStaging\/synapse-[0-9a-f-]{36}$/);assert.equal(record.status,'unknown');
+  const request=(await f.events()).slice(before).find(e=>e.op==='install_app').request;assert.equal(record.device_staging_directory,'PublicStaging/synapse-'+request.staging_id);
+  assert.equal((await stat(receipt.recovery_record)).mode&0o777,0o600);assert.equal((await stat(f.env.SYNAPSE_MCP_STATE_DIR+'/install/operations')).mode&0o777,0o700);
  }
 });
 
@@ -458,7 +458,7 @@ test('a wrong later step stops the batch before any step runs',async t=>{
 
 test('a batch accepts the prefixed tool name a client shows to its model',async t=>{
  const f=await fixture(t);
- const result=await f.call('batch_commands',{commands:[{tool:'mcp__poki-mcp__wait',arguments:{seconds:0}}]});
+ const result=await f.call('batch_commands',{commands:[{tool:'mcp__synapse-mcp__wait',arguments:{seconds:0}}]});
  assert.notEqual(result.isError,true,JSON.stringify(result.content));
 });
 
@@ -778,7 +778,7 @@ for(const [tool,args] of Object.entries(locating)){
   const begun=performance.now();
   const result=await f.call(tool,args);
   assert.equal(result.isError,true);assert.equal(inputSent(await f.events()),false);
-  const reads=(await f.events()).filter(e=>e.tool==='poki-native'&&e.pid);
+  const reads=(await f.events()).filter(e=>e.tool==='synapse-native'&&e.pid);
   assert.ok(reads.every(e=>gone(e.pid)));
   assert.ok(performance.now()-begun<20000);
  });

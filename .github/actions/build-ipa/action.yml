@@ -1,9 +1,9 @@
-# Builds Poki's unsigned IPA(s) for the phone: the steps ios-ipa.yml and prealpha.yml share.
+# Builds Synapse's unsigned IPA(s) for the phone: the steps ios-ipa.yml and prealpha.yml share.
 # The Rust library and Xcode's build folder come from caches. A run on main can read and write
 # them; a run from a tag or a new branch can only read main's, which is why release builds run on
-# main (prealpha.yml) and not from a tag. Produces out/ with the IPA(s), Poki-signing.zip and SHA256SUMS.
-name: Build Poki IPA
-description: Unsigned Poki IPA for the phone, with the Rust library and Xcode build folder cached
+# main (prealpha.yml) and not from a tag. Produces out/ with the IPA(s), Synapse-signing.zip and SHA256SUMS.
+name: Build Synapse IPA
+description: Unsigned Synapse IPA for the phone, with the Rust library and Xcode build folder cached
 
 inputs:
   version:
@@ -85,36 +85,36 @@ runs:
       env:
         RELEASE_VERSION: ${{ inputs.version }}
         RELEASE_BUILD: ${{ inputs.build }}
-        POKI_EDITIONS: ${{ inputs.editions }}
+        SYNAPSE_EDITIONS: ${{ inputs.editions }}
       run: |
         set -euo pipefail
         mkdir -p build out
         VERSION="${RELEASE_VERSION:-$(tr -d ' \n' < native/ios-app/VERSION)}"
         BUILD="${RELEASE_BUILD:-$GITHUB_RUN_NUMBER}"
-        for edition in ${POKI_EDITIONS:-external}; do
-          project=Poki
-          ipa=Poki-unsigned.ipa
-          if [ "$edition" = external ]; then project=PokiExternal; ipa=Poki-external-unsigned.ipa; fi
+        for edition in ${SYNAPSE_EDITIONS:-external}; do
+          project=Synapse
+          ipa=Synapse-unsigned.ipa
+          if [ "$edition" = external ]; then project=SynapseExternal; ipa=Synapse-external-unsigned.ipa; fi
           echo "::group::$edition edition"
           xcodebuild build \
-            -project "native/ios-app/$project.xcodeproj" -scheme Poki -configuration Release \
+            -project "native/ios-app/$project.xcodeproj" -scheme Synapse -configuration Release \
             -destination generic/platform=iOS -derivedDataPath "build/app-$edition" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO ARCHS=arm64 \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
             2>&1 | tee "build/app-$edition.log" | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)|\*\* |^=== BUILD TARGET|^SwiftDriver |^Ld "
           native/ios-app/scripts/package-app.sh \
-            "build/app-$edition/Build/Products/Release-iphoneos/Poki.app" \
+            "build/app-$edition/Build/Products/Release-iphoneos/Synapse.app" \
             "$edition" "out/$ipa" "$VERSION" "$BUILD"
           python3 native/ios-app/scripts/export-signing.py \
-            "build/app-$edition/Build/Products/Release-iphoneos/Poki.app" \
+            "build/app-$edition/Build/Products/Release-iphoneos/Synapse.app" \
             "$edition" "out/signing/$edition"
           echo "::endgroup::"
         done
-        ditto -c -k --keepParent out/signing out/Poki-signing.zip
+        ditto -c -k --keepParent out/signing out/Synapse-signing.zip
         (cd out && shasum -a 256 *.ipa | tee SHA256SUMS)
         for ipa in out/*.ipa; do
-          unzip -p "$ipa" Payload/Poki.app/Info.plist > build/ipa-Info.plist
+          unzip -p "$ipa" Payload/Synapse.app/Info.plist > build/ipa-Info.plist
           V=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/ipa-Info.plist)
           B=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' build/ipa-Info.plist)
-          echo "$ipa: Poki $V ($B)"; test "$V" = "$VERSION" && test "$B" = "$BUILD"
+          echo "$ipa: Synapse $V ($B)"; test "$V" = "$VERSION" && test "$B" = "$BUILD"
         done

@@ -199,12 +199,12 @@ final class SignInRedirect: NSObject, WKNavigationDelegate {
 }
 
 #if DEBUG && targetEnvironment(simulator)
-/// Simulator test runs only: `SIMCTL_CHILD_POKI_TEST_CREDENTIAL=<file>` names a JSON file on the Mac,
+/// Simulator test runs only: `SIMCTL_CHILD_SYNAPSE_TEST_CREDENTIAL=<file>` names a JSON file on the Mac,
 /// `{"provider": "chatgpt"|"anthropic"|…, "model"?: id, "secret": key or credential JSON}`. It is read
 /// once at launch into the keychain and the provider is selected. Nothing is printed.
 enum TestCredential {
     static func importIfGiven() {
-        guard let path = ProcessInfo.processInfo.environment["POKI_TEST_CREDENTIAL"],
+        guard let path = ProcessInfo.processInfo.environment["SYNAPSE_TEST_CREDENTIAL"],
               let data = FileManager.default.contents(atPath: path),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let provider = (json["provider"] as? String).flatMap(ModelProvider.init(rawValue:)),

@@ -31,7 +31,7 @@ const physical = async (id, args, expect) => {
 };
 async function configuration(target, method, value) {
   if (target.remote) return nativeRequest(target, { op: 'configuration', method, ...(value === undefined ? {} : { value }) });
-  const { stdout } = await platformRun(join(root, 'build/poki-native'), ['--udid', target.id], { input: JSON.stringify({ op: 'configuration', method, ...(value === undefined ? {} : { value }) }) });
+  const { stdout } = await platformRun(join(root, 'build/synapse-native'), ['--udid', target.id], { input: JSON.stringify({ op: 'configuration', method, ...(value === undefined ? {} : { value }) }) });
   return JSON.parse(stdout);
 }
 
@@ -78,7 +78,7 @@ async function prepareSimulatorAccessibility(target) {
   const directory = join(target.dataPath, 'Library/Preferences');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const path = join(directory, 'com.apple.Accessibility.plist');
-  const temporary = await mkdtemp(join(directory, '.poki-mcp-accessibility-'));
+  const temporary = await mkdtemp(join(directory, '.synapse-mcp-accessibility-'));
   const staged = join(temporary, 'preferences.plist');
   try {
     try { await copyFile(path, staged, constants.COPYFILE_EXCL); }
@@ -116,7 +116,7 @@ async function startSimulator(ctx, args) {
     checkWork();
     if (ctx.coordinator.owned(ctx)) throw new Error('Release the current device lease before creating another simulator.');
     ctx.access({ id: `simulator-model:${matches[0].id}` });
-    const id = await simctl(['create', `Poki MCP ${matches[0].name}`, matches[0].id, runtime.identifier]);
+    const id = await simctl(['create', `Synapse MCP ${matches[0].name}`, matches[0].id, runtime.identifier]);
     matches = [{ id, state: 'Shutdown' }];
     created = true;
   } else {
@@ -155,7 +155,7 @@ async function apps(target, includeSystem = false) {
       path: app.Path, executable: app.CFBundleExecutable,
     })).filter(app => includeSystem || !app.system);
   }
-  const { stdout } = await platformRun(join(root, 'build/poki-native'), ['--udid', target.id], { input: JSON.stringify({ op: 'list_apps' }), timeout: 95000 });
+  const { stdout } = await platformRun(join(root, 'build/synapse-native'), ['--udid', target.id], { input: JSON.stringify({ op: 'list_apps' }), timeout: 95000 });
   return JSON.parse(stdout).apps.filter(app => includeSystem || !app.system);
 }
 
@@ -324,13 +324,13 @@ async function applicationMutation(target, request, verify) {
     await chmod(directory, 0o700);
     const path = join(directory, `${request.staging_id}.json`);
     const record = { bundle_id: request.bundle_id, device_id: target.id,
-      device_staging_directory: `PublicStaging/poki-${request.staging_id}`, status: 'prepared' };
+      device_staging_directory: `PublicStaging/synapse-${request.staging_id}`, status: 'prepared' };
     await writeFile(path, JSON.stringify(record), { flag: 'wx', mode: 0o600 });
     recovery = { path, record };
   }
   let receipt = {}, result;
   try {
-    const { stdout } = await platformRun(join(root, 'build/poki-native'), ['--udid', target.id], {
+    const { stdout } = await platformRun(join(root, 'build/synapse-native'), ['--udid', target.id], {
       input: JSON.stringify(request), timeout: request.op === 'install_app' ? 185000 : 95000,
     });
     receipt = JSON.parse(stdout);

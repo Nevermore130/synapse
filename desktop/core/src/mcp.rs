@@ -109,7 +109,7 @@ pub async fn check(url: &str) -> Result<Check> {
     // Register a client.
     let reg = http
         .post(format!("{base}/register"))
-        .json(&serde_json::json!({ "client_name": "Synapse Setup check", "redirect_uris": ["http://127.0.0.1/poki-setup"], "token_endpoint_auth_method": "none", "grant_types": ["authorization_code"], "response_types": ["code"] }))
+        .json(&serde_json::json!({ "client_name": "Synapse Setup check", "redirect_uris": ["http://127.0.0.1/synapse-setup"], "token_endpoint_auth_method": "none", "grant_types": ["authorization_code"], "response_types": ["code"] }))
         .send()
         .await?;
     if !reg.status().is_success() {
@@ -127,7 +127,7 @@ pub async fn check(url: &str) -> Result<Check> {
     let challenge = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(verifier.as_bytes()));
     let auth = http
         .get(format!("{base}/authorize"))
-        .query(&[("response_type", "code"), ("client_id", client_id.as_str()), ("redirect_uri", "http://127.0.0.1/poki-setup"), ("code_challenge", challenge.as_str()), ("code_challenge_method", "S256"), ("state", "x")])
+        .query(&[("response_type", "code"), ("client_id", client_id.as_str()), ("redirect_uri", "http://127.0.0.1/synapse-setup"), ("code_challenge", challenge.as_str()), ("code_challenge_method", "S256"), ("state", "x")])
         .send()
         .await?;
     let code = match auth.status().as_u16() {
@@ -148,7 +148,7 @@ pub async fn check(url: &str) -> Result<Check> {
     };
     let tok = http
         .post(format!("{base}/token"))
-        .form(&[("grant_type", "authorization_code"), ("code", code.as_str()), ("redirect_uri", "http://127.0.0.1/poki-setup"), ("client_id", client_id.as_str()), ("code_verifier", verifier.as_str())])
+        .form(&[("grant_type", "authorization_code"), ("code", code.as_str()), ("redirect_uri", "http://127.0.0.1/synapse-setup"), ("client_id", client_id.as_str()), ("code_verifier", verifier.as_str())])
         .send()
         .await?;
     if !tok.status().is_success() {
@@ -203,7 +203,7 @@ pub fn record_check(url: &str, check: &Check) -> Result<()> {
 pub fn snippets(url: &str) -> Vec<(String, String)> {
     vec![
         ("Claude.ai".into(), "Settings → Connectors → Add custom connector → paste the link → Connect. The phone approves it silently; it has to be online.".into()),
-        ("Claude Code".into(), format!("claude mcp add --transport http poki \"{url}\"")),
+        ("Claude Code".into(), format!("claude mcp add --transport http synapse \"{url}\"")),
         ("Claude Desktop (claude_desktop_config.json)".into(), serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "synapse": { "type": "http", "url": url } } })).unwrap_or_default()),
         ("Cursor (.cursor/mcp.json)".into(), serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "synapse": { "url": url } } })).unwrap_or_default()),
         ("ChatGPT".into(), "Settings → Connectors → Advanced → Developer mode → Create → paste the link as the MCP server URL, authentication OAuth.".into()),
@@ -217,9 +217,9 @@ mod tests {
     #[test]
     fn parse_and_redact() {
         let label = "a".repeat(52);
-        let url = format!("https://poki-relay.me.workers.dev/v1/{label}/{}/mcp", "s".repeat(43));
+        let url = format!("https://synapse-relay.me.workers.dev/v1/{label}/{}/mcp", "s".repeat(43));
         let p = parse(&url).unwrap();
-        assert_eq!(p.origin, "https://poki-relay.me.workers.dev");
+        assert_eq!(p.origin, "https://synapse-relay.me.workers.dev");
         assert_eq!(p.label, label);
         assert!(redact(&url).contains("aaaaaaaa…"));
         assert!(!redact(&url).contains("sss"));

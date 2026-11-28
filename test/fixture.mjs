@@ -25,7 +25,7 @@ const args=process.argv.slice(2), tool=basename(process.argv[1]), state=JSON.par
 const writeState=text=>{const temporary=process.env.FIXTURE_STATE+'.'+process.pid+'.tmp';writeFileSync(temporary,text);renameSync(temporary,process.env.FIXTURE_STATE);};
 const log=(event)=>appendFileSync(process.env.FIXTURE_LOG,JSON.stringify(event)+'\\n');
 log({tool,args,pid:process.pid});
-if(tool==='poki-native'&&args[0]==='--local-server') {
+if(tool==='synapse-native'&&args[0]==='--local-server') {
  const {createServer}=await import('node:net'),{execFile}=await import('node:child_process');
  const running=new Set();
  // Like the Rust helper, an abandoned read runs to completion and an abandoned input is dropped; the helper's own exit ends both.
@@ -70,7 +70,7 @@ else if(tool==='simulator') {
  else if(req.op==='paste_text'){save({field:''});console.log(JSON.stringify({sent:true,screen_change_verified:false,clipboard_changed:true}));}
  else throw Error('Unexpected simulator request '+req.op);
 }
-else if(tool==='poki-native') {
+else if(tool==='synapse-native') {
  let input='';for await(const chunk of process.stdin)input+=chunk;const req=JSON.parse(input);log({op:req.op,request:req});
  if(req.op==='release_input')console.log(JSON.stringify({released:true}));
  else if(state.block===req.op){setInterval(()=>{},10000);}
@@ -109,7 +109,7 @@ else throw Error('Unexpected fixture command '+tool);
 `;
 export const value = result => JSON.parse(result.content.find(c => c.type === 'text').text);
 export async function fixture(t, { approvalMode = 'ask', staleNative = false, toolsProfile = '', beforeStart, extraEnv } = {}) {
- const dir=await mkdtemp(join(tmpdir(),'poki-coordination-'));
+ const dir=await mkdtemp(join(tmpdir(),'synapse-coordination-'));
  await cp(join(root,'src'),join(dir,'src'),{recursive:true});
  await cp(join(root,'package.json'),join(dir,'package.json'));
  await symlink(join(root,'node_modules'),join(dir,'node_modules'));
@@ -117,9 +117,9 @@ export async function fixture(t, { approvalMode = 'ask', staleNative = false, to
  const image=join(dir,'image.png');await sharp({create:{width:100,height:200,channels:3,background:'white'}}).png().toFile(image);
  const state=join(dir,'fixture.json'),log=join(dir,'commands.jsonl');await writeFile(state,'{}');await writeFile(log,'');
  for(const tool of ['python3','xcrun','idevice','ffmpeg','ffprobe','osascript'])await writeFile(join(dir,'bin',tool),fixtureProgram,{mode:0o755});
- for(const tool of ['poki-native','ocr','simulator'])await writeFile(join(dir,'build',tool),fixtureProgram,{mode:0o755});
- if(staleNative){await mkdir(join(dir,'native/bridge/src'),{recursive:true});await writeFile(join(dir,'native/bridge/src/main.rs'),'fn main() {}');await utimes(join(dir,'build/poki-native'),1,1);}
- const env={...process.env,POKI_NO_UPDATE_CHECK:'1',POKI_MCP_TOOLS:toolsProfile,POKI_MCP_APPROVAL_MODE:approvalMode,HOME:dir,PATH:join(dir,'bin')+':'+process.env.PATH,POKI_MCP_STATE_DIR:join(dir,'state'),IDEVICE_TOOLS:join(dir,'bin/idevice'),FIXTURE_STATE:state,FIXTURE_LOG:log,FIXTURE_IMAGE:image,...extraEnv?.(dir)};
+ for(const tool of ['synapse-native','ocr','simulator'])await writeFile(join(dir,'build',tool),fixtureProgram,{mode:0o755});
+ if(staleNative){await mkdir(join(dir,'native/bridge/src'),{recursive:true});await writeFile(join(dir,'native/bridge/src/main.rs'),'fn main() {}');await utimes(join(dir,'build/synapse-native'),1,1);}
+ const env={...process.env,SYNAPSE_NO_UPDATE_CHECK:'1',SYNAPSE_MCP_TOOLS:toolsProfile,SYNAPSE_MCP_APPROVAL_MODE:approvalMode,HOME:dir,PATH:join(dir,'bin')+':'+process.env.PATH,SYNAPSE_MCP_STATE_DIR:join(dir,'state'),IDEVICE_TOOLS:join(dir,'bin/idevice'),FIXTURE_STATE:state,FIXTURE_LOG:log,FIXTURE_IMAGE:image,...extraEnv?.(dir)};
  let stderr='';
  const daemons=[];
  const startDaemon=async(port=0)=>{const child=spawn(process.execPath,[join(dir,'src/daemon.mjs'),'--port',String(port)],{env,stdio:['ignore','pipe',staleNative?'pipe':'inherit']});child.stderr?.on('data',chunk=>{stderr+=chunk;});const exited=once(child,'exit'),lines=createInterface({input:child.stdout});await once(lines,'line');const running={stop:async(signal='SIGTERM')=>{child.kill(signal);await exited;lines.close();}};daemons.push(running);return running;};
@@ -127,7 +127,7 @@ export async function fixture(t, { approvalMode = 'ask', staleNative = false, to
  const daemon=await startDaemon();
  const clients=[];
  t.after(async()=>{await Promise.allSettled(clients.map(c=>c.close()));await Promise.all(daemons.map(d=>d.stop()));await rm(dir,{recursive:true,force:true});});
- const connect=async(profile=toolsProfile)=>{const c=new Client({name:'fixture-client',version:'1'});await c.connect(new StdioClientTransport({command:process.execPath,args:[join(dir,'src/stdio.mjs')],env:{...env,POKI_MCP_TOOLS:profile}}));clients.push(c);return c;};
+ const connect=async(profile=toolsProfile)=>{const c=new Client({name:'fixture-client',version:'1'});await c.connect(new StdioClientTransport({command:process.execPath,args:[join(dir,'src/stdio.mjs')],env:{...env,SYNAPSE_MCP_TOOLS:profile}}));clients.push(c);return c;};
  const a=await connect();
  const until=async predicate=>{ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try {const changes=watch(dir,{signal:controller.signal});if(predicate(await readFile(log,'utf8')))return;for await(const event of changes)if(event.filename==='commands.jsonl'&&predicate(await readFile(log,'utf8')))return;}finally{clearTimeout(timer);controller.abort();}};
  return {a,connect,dir,env,until,image,daemon,startDaemon,get stderr(){return stderr;},set:async data=>writeFile(state,JSON.stringify(data)),events:async()=> (await readFile(log,'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse),call:(name,args={})=>a.callTool({name,arguments:args})};

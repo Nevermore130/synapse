@@ -1,4 +1,4 @@
-//! `poki-setup`: the command line over Poki Setup's core. Same steps as the app, for maintainers,
+//! `synapse-setup`: the command line over Synapse Setup's core. Same steps as the app, for maintainers,
 //! scripts and anyone without a window system.
 use anyhow::{Context, Result, anyhow};
 use clap::{Parser, Subcommand};
@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 #[derive(Parser)]
-#[command(name = "poki-setup", version, about = "Install Poki on an iPhone, keep it signed, and manage the relay and connector links.", after_help = "For agents: start with `poki-setup next --json`, and `poki-setup prompt` prints the full instructions. With --json, results go to stdout, progress to stderr as JSON lines. Exit codes: 0 done, 1 failed, 2 a person has to act, 3 waiting for the Apple sign-in code.")]
+#[command(name = "synapse-setup", version, about = "Install Synapse on an iPhone, keep it signed, and manage the relay and connector links.", after_help = "For agents: start with `synapse-setup next --json`, and `synapse-setup prompt` prints the full instructions. With --json, results go to stdout, progress to stderr as JSON lines. Exit codes: 0 done, 1 failed, 2 a person has to act, 3 waiting for the Apple sign-in code.")]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -27,7 +27,7 @@ enum Cmd {
     },
     /// The instructions to hand an agent on this computer (Claude Code, Codex and the like).
     Prompt,
-    /// Update Poki Setup itself to the newest version on the channel.
+    /// Update Synapse Setup itself to the newest version on the channel.
     Update {
         /// Only say whether there is one.
         #[arg(long)]
@@ -42,7 +42,7 @@ enum Cmd {
         /// Seconds to wait for the Trust tap.
         #[arg(long, default_value_t = 120)]
         wait: u64,
-        /// After pairing, serve the file on the LAN and print the QR for Poki to scan.
+        /// After pairing, serve the file on the LAN and print the QR for Synapse to scan.
         #[arg(long)]
         share: bool,
     },
@@ -76,7 +76,7 @@ enum Cmd {
         #[arg(long = "use")]
         use_team: Option<String>,
     },
-    /// The whole setup: pair, Developer Mode, get Poki, sign it for your team, install it, give it the pairing file.
+    /// The whole setup: pair, Developer Mode, get Synapse, sign it for your team, install it, give it the pairing file.
     Install {
         #[arg(long)]
         udid: Option<String>,
@@ -88,12 +88,12 @@ enum Cmd {
         /// Also serve the pairing file for the phone's QR.
         #[arg(long)]
         hand_off: bool,
-        /// Pre-seed the developer disk image into Poki's container.
+        /// Pre-seed the developer disk image into Synapse's container.
         #[arg(long)]
         seed_ddi: bool,
         #[arg(long, default_value_t = 120)]
         wait: u64,
-        /// When the Apple Account is at its certificate limit, replace the Poki certificate the
+        /// When the Apple Account is at its certificate limit, replace the Synapse certificate the
         /// last attempt named. Every app it signed stops opening until it is installed again.
         #[arg(long)]
         replace_certificate: bool,
@@ -128,14 +128,14 @@ enum Cmd {
     /// For support: the team's development certificates as Apple lists them.
     #[command(hide = true)]
     DebugCerts,
-    /// Sign Poki again and reinstall it on a phone this computer set up.
+    /// Sign Synapse again and reinstall it on a phone this computer set up.
     Renew {
         #[arg(long)]
         udid: Option<String>,
         /// Every phone whose profile is due.
         #[arg(long)]
         due: bool,
-        /// As for install: replace the Poki certificate the last attempt named.
+        /// As for install: replace the Synapse certificate the last attempt named.
         #[arg(long)]
         replace_certificate: bool,
     },
@@ -171,7 +171,7 @@ enum Cmd {
         #[command(subcommand)]
         cmd: McpCmd,
     },
-    /// The latest Poki release on the chosen channel, or every channel with --all.
+    /// The latest Synapse release on the chosen channel, or every channel with --all.
     Release {
         /// List every channel and its newest release.
         #[arg(long)]
@@ -193,7 +193,7 @@ enum RelayCmd {
     },
     /// Is a relay answering at this address?
     Check { address: String },
-    /// The QR that tells Poki on the phone which relay to use.
+    /// The QR that tells Synapse on the phone which relay to use.
     Qr {
         address: Option<String>,
         #[arg(long)]
@@ -293,7 +293,7 @@ fn finish(json: bool, value: serde_json::Value, text: impl AsRef<str>) -> Result
 const PENDING: &str = "pending-sign-in";
 
 fn read_password(from_stdin: bool) -> Result<String> {
-    if let Ok(p) = std::env::var("POKI_SETUP_PASSWORD") {
+    if let Ok(p) = std::env::var("SYNAPSE_SETUP_PASSWORD") {
         if !p.is_empty() {
             return Ok(p);
         }
@@ -304,7 +304,7 @@ fn read_password(from_stdin: bool) -> Result<String> {
         std::io::stdin().lock().read_line(&mut line)?;
         let p = line.trim_end_matches(['\r', '\n']).to_string();
         if p.is_empty() {
-            return Err(poki_setup_core::Error::NeedsPerson("No password on stdin. Ask the person to run `poki-setup login <email>` in their own terminal.".into()).into());
+            return Err(poki_setup_core::Error::NeedsPerson("No password on stdin. Ask the person to run `synapse-setup login <email>` in their own terminal.".into()).into());
         }
         return Ok(p);
     }
@@ -333,12 +333,12 @@ async fn run() -> Result<()> {
             let info = release::desktop_update().await?;
             if check || !info.newer {
                 return out(cli.json, &info, |i| match (&i.latest, i.newer) {
-                    (Some(v), true) => println!("Poki Setup {} is available (this is {}). Run `poki-setup update`.", poki_setup_core::display_version(v), poki_setup_core::display_version(&i.current)),
-                    _ => println!("Poki Setup {} is up to date on the {} channel.", poki_setup_core::display_version(&i.current), i.channel.title()),
+                    (Some(v), true) => println!("Synapse Setup {} is available (this is {}). Run `synapse-setup update`.", poki_setup_core::display_version(v), poki_setup_core::display_version(&i.current)),
+                    _ => println!("Synapse Setup {} is up to date on the {} channel.", poki_setup_core::display_version(&i.current), i.channel.title()),
                 });
             }
             let done = release::install_desktop_update(&reporter).await?;
-            finish(cli.json, serde_json::json!({ "installed": done.path, "relaunching": done.relaunching, "version": info.latest }), format!("Installed Poki Setup {} at {}.", poki_setup_core::display_version(&info.latest.unwrap_or_default()), done.path.display()))
+            finish(cli.json, serde_json::json!({ "installed": done.path, "relaunching": done.relaunching, "version": info.latest }), format!("Installed Synapse Setup {} at {}.", poki_setup_core::display_version(&info.latest.unwrap_or_default()), done.path.display()))
         }
         Cmd::Phones => {
             let phones = device::Phone::list().await?;
@@ -367,10 +367,10 @@ async fn run() -> Result<()> {
             println!("Paired. Pairing file: {}", path.display());
             if share {
                 let server = pairshare::serve(record).await?;
-                println!("\nIn Poki on the iPhone, scan this (same Wi-Fi), or open {}\n", server.handoff.link);
+                println!("\nIn Synapse on the iPhone, scan this (same Wi-Fi), or open {}\n", server.handoff.link);
                 println!("{}", qr_text(&server.handoff.link));
                 if server.wait_fetched(Duration::from_secs(600)).await {
-                    println!("Poki fetched the pairing file.");
+                    println!("Synapse fetched the pairing file.");
                 } else {
                     println!("Nobody fetched it in ten minutes; run again when ready.");
                 }
@@ -387,12 +387,12 @@ async fn run() -> Result<()> {
         Cmd::Login { apple_id, password_stdin, code, keep_password, anisette } => {
             let mut signer = setup::Signer::open()?;
             if let Some(code) = code {
-                let saved = poki_setup_core::apple::store::secret_get(PENDING).ok_or_else(|| anyhow!("No sign-in is waiting for a code. Run `poki-setup login <email>` first."))?;
+                let saved = poki_setup_core::apple::store::secret_get(PENDING).ok_or_else(|| anyhow!("No sign-in is waiting for a code. Run `synapse-setup login <email>` first."))?;
                 let pending: poki_setup_core::apple::gsa::Pending = serde_json::from_str(&saved)?;
                 signer.finish_sign_in(pending, &code).await?;
                 let _ = poki_setup_core::apple::store::secret_delete(PENDING);
             } else {
-                let apple_id = apple_id.ok_or_else(|| anyhow!("Give the Apple Account email: poki-setup login you@example.com"))?;
+                let apple_id = apple_id.ok_or_else(|| anyhow!("Give the Apple Account email: synapse-setup login you@example.com"))?;
                 if let Some(a) = anisette {
                     signer.set_anisette(if a == "system" { Source::System } else { Source::Remote { url: a } })?;
                 }
@@ -405,7 +405,7 @@ async fn run() -> Result<()> {
                     use std::io::IsTerminal;
                     if cli.json || password_stdin || !std::io::stdin().is_terminal() {
                         poki_setup_core::apple::store::secret_set(PENDING, &serde_json::to_string(&pending)?)?;
-                        return Err(NeedsCode(format!("Apple sent a six-digit code to {via}. Ask the person for it, then run: poki-setup login --code <code>")).into());
+                        return Err(NeedsCode(format!("Apple sent a six-digit code to {via}. Ask the person for it, then run: synapse-setup login --code <code>")).into());
                     }
                     let code = rpassword::prompt_password(format!("Apple sent a code to {via}. Code: "))?;
                     signer.finish_sign_in(pending, &code).await?;
@@ -413,7 +413,7 @@ async fn run() -> Result<()> {
             }
             let team = signer.team().await?;
             let name = signer.account.display_name().unwrap_or_default();
-            finish(cli.json, serde_json::json!({ "signed_in": true, "account": name, "team": team.name, "team_id": team.team_id, "free": team.is_free }), format!("Signed in as {name}. Team: {} ({}){}", team.name, team.team_id, if team.is_free { ", free: Poki is signed for 7 days at a time" } else { "" }))
+            finish(cli.json, serde_json::json!({ "signed_in": true, "account": name, "team": team.name, "team_id": team.team_id, "free": team.is_free }), format!("Signed in as {name}. Team: {} ({}){}", team.name, team.team_id, if team.is_free { ", free: Synapse is signed for 7 days at a time" } else { "" }))
         }
         Cmd::Logout => {
             let mut signer = setup::Signer::open()?;
@@ -447,19 +447,19 @@ async fn run() -> Result<()> {
             }
             let mut signer = setup::Signer::open()?;
             if !signer.signed_in() {
-                return Err(anyhow!("Sign in first: poki-setup login you@example.com"));
+                return Err(anyhow!("Sign in first: synapse-setup login you@example.com"));
             }
             let done = setup::run(&mut signer, setup::Options { udid, ipa, signing_zip, wait: Some(Duration::from_secs(wait)), hand_off, seed_ddi }, &reporter).await?;
             for n in &done.notes {
                 reporter.note("install", n.clone());
             }
-            let line = format!("Poki {} ({}) is installed on {} as {}; signed until {} days from now.", done.record.version, done.record.build, done.record.phone_name, done.record.bundle_id, done.record.days_left());
+            let line = format!("Synapse {} ({}) is installed on {} as {}; signed until {} days from now.", done.record.version, done.record.build, done.record.phone_name, done.record.bundle_id, done.record.days_left());
             if done.handoff.is_none() {
                 return finish(cli.json, serde_json::json!({ "installed": &done.record, "notes": &done.notes, "days_left": done.record.days_left() }), line);
             }
             println!("{line}");
             if let Some(server) = done.handoff {
-                println!("\nOpen Poki on the iPhone and scan this to give it the pairing file:\n{}\n{}", server.handoff.link, qr_text(&server.handoff.link));
+                println!("\nOpen Synapse on the iPhone and scan this to give it the pairing file:\n{}\n{}", server.handoff.link, qr_text(&server.handoff.link));
                 server.wait_fetched(Duration::from_secs(600)).await;
             }
             Ok(())
@@ -504,7 +504,7 @@ async fn run() -> Result<()> {
                 None => phone(None).await?.udid,
             };
             let rec = setup::renew(&mut signer, &udid, &reporter).await?;
-            finish(cli.json, serde_json::json!({ "renewed": &rec, "days_left": rec.days_left() }), format!("{} renewed: Poki {} ({}) signed for {} more days.", rec.phone_name, rec.version, rec.build, rec.days_left()))
+            finish(cli.json, serde_json::json!({ "renewed": &rec, "days_left": rec.days_left() }), format!("{} renewed: Synapse {} ({}) signed for {} more days.", rec.phone_name, rec.version, rec.build, rec.days_left()))
         }
         Cmd::Status => {
             let all = keeper::all()?;
@@ -513,7 +513,7 @@ async fn run() -> Result<()> {
                     println!("No iPhone set up from this computer yet.");
                 }
                 for r in all {
-                    println!("{}  {}  Poki {} ({})  team {}{}  {} days left{}{}", r.udid, r.phone_name, r.version, r.build, r.team_name, if r.team_is_free { " (free)" } else { "" }, r.days_left(), if r.is_due() { "  DUE" } else { "" }, r.last_error.as_ref().map(|e| format!("  last error: {e}")).unwrap_or_default());
+                    println!("{}  {}  Synapse {} ({})  team {}{}  {} days left{}{}", r.udid, r.phone_name, r.version, r.build, r.team_name, if r.team_is_free { " (free)" } else { "" }, r.days_left(), if r.is_due() { "  DUE" } else { "" }, r.last_error.as_ref().map(|e| format!("  last error: {e}")).unwrap_or_default());
                 }
             })
         }
@@ -561,7 +561,7 @@ async fn run() -> Result<()> {
                 };
                 let d = cf.deploy(&acct, &reporter).await?;
                 relay::remember(&d)?;
-                println!("Your relay: {}\nIn Poki, open Connect → Relay address and enter it, or scan:\n{}", d.address, qr_text(&d.phone_link));
+                println!("Your relay: {}\nIn Synapse, open Connect → Relay address and enter it, or scan:\n{}", d.address, qr_text(&d.phone_link));
                 Ok(())
             }
             RelayCmd::Check { address } => {
@@ -623,13 +623,13 @@ async fn run() -> Result<()> {
         },
         Cmd::Release { all: false } => {
             let r = release::latest().await?;
-            out(cli.json, &r, |r| println!("{}  Poki {} ({})  {}  {}", r.tag, r.version, r.build, r.published_at, r.ipa_url))
+            out(cli.json, &r, |r| println!("{}  Synapse {} ({})  {}  {}", r.tag, r.version, r.build, r.published_at, r.ipa_url))
         }
         Cmd::Release { all: true } | Cmd::Channel { set: None } => {
             let list = release::channels().await?;
             out(cli.json, &list, |list| {
                 for c in list {
-                    let latest = c.latest.as_ref().map(|r| format!("Poki {} ({})  {}", r.version, r.build, r.tag)).unwrap_or_else(|| "nothing published".into());
+                    let latest = c.latest.as_ref().map(|r| format!("Synapse {} ({})  {}", r.version, r.build, r.tag)).unwrap_or_else(|| "nothing published".into());
                     println!("{} {:<10} {}", if c.selected { "*" } else { " " }, c.title, latest);
                 }
             })

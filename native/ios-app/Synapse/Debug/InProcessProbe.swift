@@ -31,7 +31,7 @@ final class InProcessProbe: ObservableObject {
     @Published var delay = "8"
     weak var field: UITextField?
 
-    let queue = DispatchQueue(label: "poki.inprocess.probe", qos: .userInitiated)
+    let queue = DispatchQueue(label: "synapse.inprocess.probe", qos: .userInitiated)
     private var record: [[String: Any]] = []
 
     func startFromLaunchArguments(model: AppModel) {
@@ -298,7 +298,7 @@ final class InProcessProbe: ObservableObject {
         defer { UIApplication.shared.endBackgroundTask(background) }
         let defaults = UserDefaults.standard
         ModelKeys.customURL = defaults.string(forKey: "pokiProbeModelURL") ?? "http://127.0.0.1:8765/v1"
-        ModelKeys.customModel = defaults.string(forKey: "pokiProbeModel") ?? "poki-mock"
+        ModelKeys.customModel = defaults.string(forKey: "pokiProbeModel") ?? "synapse-mock"
         ModelKeys.selectedProvider = .custom
         // ask_synapse is off by default (Diagnostics, Testing); this check hands a task over with it, so it
         // turns it on as the owner would.

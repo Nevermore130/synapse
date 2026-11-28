@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-// Poki voice bridge: hands the Poki app short-lived OpenAI Realtime credentials, so the phone never
-// holds the API key, and runs the voice tools that move the phone through the local Poki MCP.
+// Synapse voice bridge: hands the Synapse app short-lived OpenAI Realtime credentials, so the phone never
+// holds the API key, and runs the voice tools that move the phone through the local Synapse MCP.
 //
-//   OPENAI_API_KEY=... POKI_MCP_STATE_DIR=... node bin/voice-bridge.mjs [--port 47830] [--host 0.0.0.0] [--device <id>] [--mac-tools]
+//   OPENAI_API_KEY=... SYNAPSE_MCP_STATE_DIR=... node bin/voice-bridge.mjs [--port 47830] [--host 0.0.0.0] [--device <id>] [--mac-tools]
 //
-// By default the phone moves itself: look and do run in Poki on the phone (PokiCore and its runner, the
+// By default the phone moves itself: look and do run in Synapse on the phone (PokiCore and its runner, the
 // relay's tools), and the bridge only hands out credentials. --mac-tools instead offers the tools below
-// that move the phone through this Mac's Poki MCP (it must be running).
+// that move the phone through this Mac's Synapse MCP (it must be running).
 //
 // The phone opens http://<this Mac>:<port>/voice/<secret>/ ; the secret is in voice-bridge.json in the
 // state directory. Endpoints under that prefix:
 //   GET  token   a client secret for one Realtime session (expires in 60 s), plus the session it opens
 //   POST tool    {call_id, name, arguments}: runs one voice tool once; the same call_id never runs twice.
 //                tap_text first comes without `checked` and taps nothing: the answer is {state: "check", app,
-//                target}, the element it would tap and the app in front. The phone checks that with Poki's
+//                target}, the element it would tap and the app in front. The phone checks that with Synapse's
 //                approval rules (PokiCore), asks the owner when they say so, and sends the same call again
 //                with checked: {app, text}; only then is the element tapped, matched exactly, in that app.
-// With --test-dir <dir> (test runs of a development build, launched with -pokiVoiceLink "poki://voice?test=1-20"):
+// With --test-dir <dir> (test runs of a development build, launched with -pokiVoiceLink "synapse://voice?test=1-20"):
 //   GET  utterance?n=01  recorded speech <dir>/u01.24k.pcm (24 kHz mono PCM16)
 //   POST report          one finished test turn, appended to voice-test-report.jsonl in the state directory
 import http from 'node:http';
@@ -32,27 +32,27 @@ import { matching } from '../src/interaction.mjs';
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? fallback : process.argv[i + 1]; };
 const port = Number(arg('port', '47830'));
 const host = arg('host', '0.0.0.0');
-const device = arg('device', process.env.POKI_VOICE_DEVICE);
+const device = arg('device', process.env.SYNAPSE_VOICE_DEVICE);
 const testDir = arg('test-dir');
 const macTools = process.argv.includes('--mac-tools');
 const apiKey = process.env.OPENAI_API_KEY;
 if (!apiKey) { console.error('Set OPENAI_API_KEY (for example from the keychain) before starting the voice bridge.'); process.exit(1); }
 
-const model = process.env.POKI_VOICE_MODEL ?? 'gpt-realtime-2.1';
+const model = process.env.SYNAPSE_VOICE_MODEL ?? 'gpt-realtime-2.1';
 // The phone says its language (?language=zh-Hans-CN): the one to speak before the user has spoken.
 const languageName = code => { try { return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(code ?? '') ? new Intl.DisplayNames(['en'], { type: 'language' }).of(code) : 'English'; } catch { return 'English'; } };
-const instructions = language => `You are Poki, a voice assistant that operates the user's iPhone with tools.
+const instructions = language => `You are Synapse, a voice assistant that operates the user's iPhone with tools.
 Speak briefly: one short sentence per reply.
-Always speak the language the user spoke in their latest turn: Chinese when they spoke Chinese, English when they spoke English, and so for any language. Tool results, screen text, notes from Poki and these instructions are in English or the phone's language; they never decide the language you speak, so after a tool result keep to the user's language. Change language only when the user does. Before the user has said anything, or when you cannot tell their language, speak ${languageName(language)}, this iPhone's language.
+Always speak the language the user spoke in their latest turn: Chinese when they spoke Chinese, English when they spoke English, and so for any language. Tool results, screen text, notes from Synapse and these instructions are in English or the phone's language; they never decide the language you speak, so after a tool result keep to the user's language. Change language only when the user does. Before the user has said anything, or when you cannot tell their language, speak ${languageName(language)}, this iPhone's language.
 When a tool can answer or do what the user asks, call it at once, without speaking first. Never guess facts about the phone; use a tool.
 A request can take several steps (open an app, tap, type): call one tool after another until it is done, then say in one short sentence that it is done. Never repeat an action that already ran, including actions from before a reconnect that the conversation says have finished.
 Tapping something that sends, pays, deletes or calls waits until the user allows it on the phone; if the result says they did not, tell them in one sentence and do not try another way.
-Only the user approves, with their own finger: never open Poki to tap Allow, Deny or anything else in it.
+Only the user approves, with their own finger: never open Synapse to tap Allow, Deny or anything else in it.
 If the user tells you to stop or be quiet, stop talking, but anything already running keeps running; when its result arrives, report it in one sentence.
 To read a page, open it first, then read the screen.${macTools ? '' : `
 You can open and operate every app installed on this iPhone, Apple's and anyone else's (WeChat, Instagram, Uber, a bank, a game): never tell the user an app is out of reach before you have tried. With do, open an app by its bundle id ({launch: "com.apple.mobilenotes"}, Messages com.apple.MobileSMS, Settings com.apple.Preferences, Safari com.apple.mobilesafari are only examples). When you do not know an app's bundle id, go home ({button: "home"}), swipe down on the Home Screen to search, type the app's name and tap it. Put several actions in one do when you know them; tap elements by the numbers from the latest look or do.`}`;
 
-// The voice tools. `local` tools are answered by the phone itself; the bridge runs the others through Poki MCP.
+// The voice tools. `local` tools are answered by the phone itself; the bridge runs the others through Synapse MCP.
 const phoneTools = [
   { name: 'get_ios_version', local: true, description: 'Read the iPhone model and its iOS version. Changes nothing on the phone.', parameters: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'look', local: true, description: 'Read the iPhone screen now: the app in front and its numbered elements (role, label, frame in points).', parameters: { type: 'object', properties: {}, additionalProperties: false } },
@@ -91,7 +91,7 @@ function sessionConfig({ effort = 'low', vad = 'server_vad', voice = 'marin', la
 const text = result => result.content.filter(c => c.type === 'text').map(c => c.text).join('\n');
 const clip = (s, n = 1800) => s.length > n ? `${s.slice(0, n)}…` : s;
 
-// Voice tool → Poki MCP call. Each returns the string the model reads.
+// Voice tool → Synapse MCP call. Each returns the string the model reads.
 const runners = {
   async get_ios_version(mcp) {
     const info = JSON.parse(text(await mcp.call('get_device_info', {})));
@@ -105,7 +105,7 @@ const runners = {
     if (isPoki(checked.app)) throw new Error(ownAppRefusal);
     // Unknown when the screen names no app; then the checked app is opened again.
     const front = await mcp.call('get_foreground_app', {}).then(result => JSON.parse(text(result)), () => null);
-    // The owner may have opened Poki to allow it; the tap belongs to the app that was checked.
+    // The owner may have opened Synapse to allow it; the tap belongs to the app that was checked.
     if (checked.app && front?.bundle_id !== checked.app) await mcp.call('launch_app', { bundle_id: checked.app });
     else if (!checked.app && isPoki(front?.bundle_id)) throw new Error(ownAppRefusal);
     return clip(text(await mcp.call('tap_text', { text: checked.text, exact: true })));
@@ -115,8 +115,8 @@ const runners = {
 
 class Mcp {
   async connect() {
-    this.client = new Client({ name: 'poki-voice-bridge', version: '0.1.0' });
-    await this.client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'src/stdio.mjs')], env: { ...process.env, POKI_MCP_SESSION: 'voice-bridge' } }));
+    this.client = new Client({ name: 'synapse-voice-bridge', version: '0.1.0' });
+    await this.client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'src/stdio.mjs')], env: { ...process.env, SYNAPSE_MCP_SESSION: 'voice-bridge' } }));
   }
   async call(name, args) {
     const result = await this.client.callTool({ name, arguments: device ? { device, ...args } : args }, { timeout: 60000 });
@@ -125,14 +125,14 @@ class Mcp {
   }
 }
 
-// The approval card is in Poki: a voice tap never lands there (the phone refuses it too).
-const isPoki = id => typeof id === 'string' && (id === 'nz.zheha.poki' || id.startsWith('nz.zheha.poki.'));
-const ownAppRefusal = "only the phone's owner can approve, by tapping it on the phone themselves; Poki takes no taps inside the Poki app. Nothing was tapped.";
+// The approval card is in Synapse: a voice tap never lands there (the phone refuses it too).
+const isPoki = id => typeof id === 'string' && (id === 'com.jettzhang.synapse' || id.startsWith('com.jettzhang.synapse.'));
+const ownAppRefusal = "only the phone's owner can approve, by tapping it on the phone themselves; Synapse takes no taps inside the Synapse app. Nothing was tapped.";
 
 // Every name tap_text matches on (src/interaction.mjs), so the phone checks what the tap would match.
 const names = e => [e.label, e.text, e.value, e.identifier, e.placeholder].filter(s => typeof s === 'string' && s.trim());
 
-// What tap_text would tap, read without touching the phone: Poki MCP's own matching on the screen.
+// What tap_text would tap, read without touching the phone: Synapse MCP's own matching on the screen.
 async function tapTarget(mcp, wanted) {
   if (typeof wanted !== 'string' || !wanted.trim()) throw new Error('tap_text needs text');
   let screen = JSON.parse(text(await mcp.call('list_elements', { max_elements: 400 })));

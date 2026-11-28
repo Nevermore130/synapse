@@ -2,7 +2,7 @@ import NetworkExtension
 import PokiLoopback
 
 final class PacketTunnelProvider: NEPacketTunnelProvider {
-    private let packets = DispatchQueue(label: "poki.loopback.packets")
+    private let packets = DispatchQueue(label: "synapse.loopback.packets")
     private var running = false
 
     override func startTunnel(options: [String: NSObject]?, completionHandler: @escaping (Error?) -> Void) {

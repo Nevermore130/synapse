@@ -122,7 +122,7 @@ impl Launcher {
         }
         self.commands.send_replace(Command::Run);
         let me = self.clone();
-        *thread = Some(std::thread::Builder::new().name("poki-launcher".into()).stack_size(8 << 20).spawn(move || {
+        *thread = Some(std::thread::Builder::new().name("synapse-launcher".into()).stack_size(8 << 20).spawn(move || {
             let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("the launcher's runtime");
             runtime.block_on(me.run());
         }).expect("the launcher's thread"));

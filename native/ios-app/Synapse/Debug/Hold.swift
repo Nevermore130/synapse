@@ -113,7 +113,7 @@ final class Hold: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     private func beginTask() {
         guard task == .invalid else { return }
-        task = UIApplication.shared.beginBackgroundTask(withName: "poki-probe-hold") { [weak self] in
+        task = UIApplication.shared.beginBackgroundTask(withName: "synapse-probe-hold") { [weak self] in
             Task { @MainActor in self?.note("background task expired"); self?.endTask() }
         }
         note(String(format: "background task begun, %.0fs remaining", UIApplication.shared.backgroundTimeRemaining))

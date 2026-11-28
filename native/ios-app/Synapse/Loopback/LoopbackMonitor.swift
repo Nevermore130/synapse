@@ -54,7 +54,7 @@ final class LoopbackMonitor {
             let up = path.status == .satisfied
             Task { @MainActor in self?.interfaceChanged { $0.cellularUp = up } }
         }
-        let queue = DispatchQueue(label: "poki.path")
+        let queue = DispatchQueue(label: "synapse.path")
         path.start(queue: queue)
         wifiPath.start(queue: queue)
         cellularPath.start(queue: queue)

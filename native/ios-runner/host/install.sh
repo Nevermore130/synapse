@@ -12,8 +12,8 @@ mkdir -p "$APP/Frameworks"
 xcrun -sdk "$SDK" clang -dynamiclib -fobjc-arc -target "$TARGET" -framework UIKit -framework Foundation -framework QuartzCore \
   -install_name @rpath/libPokiRunnerHost.dylib "$HERE/main.m" -o "$APP/Frameworks/libPokiRunnerHost.dylib"
 # The load command, first among the app's own libraries, with LIEF (a Mach-O editor).
-python3 -m venv "${TMPDIR:-/tmp}/poki-lief" && "${TMPDIR:-/tmp}/poki-lief/bin/pip" -q install lief
-"${TMPDIR:-/tmp}/poki-lief/bin/python" - "$BIN" <<'PY'
+python3 -m venv "${TMPDIR:-/tmp}/synapse-lief" && "${TMPDIR:-/tmp}/synapse-lief/bin/pip" -q install lief
+"${TMPDIR:-/tmp}/synapse-lief/bin/python" - "$BIN" <<'PY'
 import sys, lief
 path = sys.argv[1]
 fat = lief.MachO.parse(path)

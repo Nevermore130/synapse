@@ -1558,7 +1558,7 @@ final class AppModel {
         content.body = reply
         content.sound = .default
         content.threadIdentifier = "chat"
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "poki-reply", content: content, trigger: nil))
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "synapse-reply", content: content, trigger: nil))
     }
 
     func runTool(_ name: String, arguments: String) async -> PokiCore.ToolAnswer {
@@ -1780,7 +1780,7 @@ final class AppModel {
                     do {
                         let (data, _) = try await URLSession.shared.data(from: from)
                         if let expected, SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() != expected {
-                            throw NSError(domain: "poki", code: 1, userInfo: [NSLocalizedDescriptionKey: AppLocalization.text(LocalizedStringResource("the file does not match the link"))])
+                            throw NSError(domain: "synapse", code: 1, userInfo: [NSLocalizedDescriptionKey: AppLocalization.text(LocalizedStringResource("the file does not match the link"))])
                         }
                         try importPairingFile(data, how: "fetched from \(from.host() ?? "?")")
                     } catch { pairingNote = AppLocalization.text(LocalizedStringResource("Could not get the pairing file. \(error.localizedDescription)")) }

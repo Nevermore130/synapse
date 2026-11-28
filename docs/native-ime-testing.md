@@ -42,10 +42,10 @@ without building or installing an iOS app. Prepare the pinned dependencies with
 
 ```sh
 CARGO_INCREMENTAL=0 cargo build --release --locked --manifest-path native/launcher/Cargo.toml --example native_usb --target-dir build/native-target
-swiftc -O -parse-as-library native/ios-app/Poki/Runtime/NativeIME.swift native/ios-app/scripts/native-ime-usb.swift -o /tmp/poki-native-ime
-/tmp/poki-native-ime --self-test
-/tmp/poki-native-ime --source-layout-tests
-/tmp/poki-native-ime build/native-target/release/examples/native_usb DEVICE_UDID 'Hello 你好，世界! 123'
+swiftc -O -parse-as-library native/ios-app/Synapse/Runtime/NativeIME.swift native/ios-app/scripts/native-ime-usb.swift -o /tmp/synapse-native-ime
+/tmp/synapse-native-ime --self-test
+/tmp/synapse-native-ime --source-layout-tests
+/tmp/synapse-native-ime build/native-target/release/examples/native_usb DEVICE_UDID 'Hello 你好，世界! 123'
 ```
 
 Use a disposable focused note. `--clear` replaces that field. The helper uses

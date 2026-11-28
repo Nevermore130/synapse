@@ -1,5 +1,5 @@
 # Promote to Alpha (fast): the same as Promote to Alpha without the tests. Takes a pre-alpha (by
-# default the one on app-prealpha-latest) and puts that same IPA, with its Poki Setup files, into
+# default the one on app-prealpha-latest) and puts that same IPA, with its Synapse Setup files, into
 # app-alpha-latest (and the old ios-alpha-latest) as app-<VERSION>-alpha.<build>. About a minute.
 name: Promote to Alpha (fast)
 
@@ -36,8 +36,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$WANT" ]; then
-            ipa="$(gh release view app-prealpha-latest --json assets --jq '.assets[].name' | grep -E '^Poki-external-.*\.ipa$' | head -1)"
-            stem="${ipa#Poki-external-}"; stem="${stem%.ipa}"
+            ipa="$(gh release view app-prealpha-latest --json assets --jq '.assets[].name' | grep -E '^Synapse-external-.*\.ipa$' | head -1)"
+            stem="${ipa#Synapse-external-}"; stem="${stem%.ipa}"
             WANT="app-${stem%-*}-prealpha.${stem##*-}"
           fi
           [[ "$WANT" =~ ^app-([0-9]+\.[0-9]+\.[0-9]+)-prealpha\.([0-9]+)$ ]] || { echo "::error::$WANT is not app-X.Y.Z-prealpha.N"; exit 1; }
@@ -69,7 +69,7 @@ jobs:
       - name: The pre-alpha's IPA
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "${{ needs.resolve.outputs.run }}" --name Poki-unsigned --dir app
+        run: gh run download "${{ needs.resolve.outputs.run }}" --name Synapse-unsigned --dir app
       - name: Publish to app-alpha-latest
         env:
           GH_TOKEN: ${{ github.token }}

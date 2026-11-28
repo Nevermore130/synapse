@@ -14,8 +14,8 @@ import Foundation
 /// a resting drag still ends with the finger still. Typing is the one trade: a short text goes at a
 /// quick typist's pace (about 20 characters a second plus word gaps) and a long one faster.
 ///
-/// `POKI_HUMANIZE=off` (or `CoreConfig.humanize = false`) sends the exact legacy schedules through the
-/// legacy endpoints, so the gym can compare the two; `POKI_HUMANIZE_SEED=<n>` makes a run repeatable.
+/// `SYNAPSE_HUMANIZE=off` (or `CoreConfig.humanize = false`) sends the exact legacy schedules through the
+/// legacy endpoints, so the gym can compare the two; `SYNAPSE_HUMANIZE_SEED=<n>` makes a run repeatable.
 /// Every plan is a list of fingers, each a list of (x, y, seconds since the finger went down), sent
 /// as W3C pointer actions (`POST /actions`), which WebDriverAgent and Synapse's in-process table both
 /// turn into one XCPointerEventPath with those waypoints.
@@ -25,12 +25,12 @@ struct Humanize: Sendable {
     private(set) var enabled: Bool
     private var state: UInt64
 
-    /// On unless `POKI_HUMANIZE` is off, 0 or false.
-    static let envEnabled: Bool = !["off", "0", "false", "no"].contains((ProcessInfo.processInfo.environment["POKI_HUMANIZE"] ?? "").lowercased())
+    /// On unless `SYNAPSE_HUMANIZE` is off, 0 or false.
+    static let envEnabled: Bool = !["off", "0", "false", "no"].contains((ProcessInfo.processInfo.environment["SYNAPSE_HUMANIZE"] ?? "").lowercased())
 
     init(enabled: Bool = Humanize.envEnabled, seed: UInt64? = nil) {
         self.enabled = enabled
-        let fromEnv = ProcessInfo.processInfo.environment["POKI_HUMANIZE_SEED"].flatMap { UInt64($0) }
+        let fromEnv = ProcessInfo.processInfo.environment["SYNAPSE_HUMANIZE_SEED"].flatMap { UInt64($0) }
         state = seed ?? fromEnv ?? (UInt64(DispatchTime.now().uptimeNanoseconds) ^ (UInt64(ProcessInfo.processInfo.processIdentifier) << 32))
     }
 

@@ -10,8 +10,8 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
     connection.connect('/var/run/usbmuxd')
     body = plistlib.dumps({
         'MessageType': 'ListDevices',
-        'ClientVersionString': 'poki-mcp',
-        'ProgName': 'poki-mcp',
+        'ClientVersionString': 'synapse-mcp',
+        'ProgName': 'synapse-mcp',
         'kLibUSBMuxVersion': 3,
     })
     connection.sendall(struct.pack('<IIII', len(body) + 16, 1, 8, 1) + body)

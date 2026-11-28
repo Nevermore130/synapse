@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const MARKER = '<!-- poki-issue-template-check -->';
+export const MARKER = '<!-- synapse-issue-template-check -->';
 export const LABEL = 'needs-template';
 const TEMPLATE_DIR = '.github/ISSUE_TEMPLATE';
 const EXEMPT = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
@@ -62,13 +62,13 @@ export function commentBody(forms, repo) {
   return `${MARKER}
 Thanks for opening this. It does not follow one of our issue forms, so maintainers cannot triage it yet.
 
-**If an AI agent (Claude Code, Codex, ...) filed this for you**, ask it to read [AGENTS.md: File an issue](${base}/blob/main/AGENTS.md#file-an-issue) and then edit this issue so the body has every required section of one form, as Markdown headings with the exact English labels:
+**If an AI agent (Claude Code, Codex, ...) filed this for you**, ask it to read [docs/agent-guide.md: File an issue](${base}/blob/main/docs/agent-guide.md#file-an-issue) and then edit this issue so the body has every required section of one form, as Markdown headings with the exact English labels:
 
 ${list}
 
 Edit this issue rather than opening a new one. When it matches a form, the \`${LABEL}\` label comes off on its own. Remove passcodes, tokens, pairing files, and private screen contents while you are at it.
 
-感谢反馈。这个 issue 没有使用仓库的 issue 模板，维护者暂时无法分类处理。如果是 AI 代理（Claude Code、Codex 等）代你提交的，请让它先阅读 [AGENTS.md 中的 File an issue](${base}/blob/main/AGENTS.md#file-an-issue)，再编辑本 issue，按上面任一模板补齐所有必填小节（标题保留英文原文，内容可以用中文）。请直接编辑本 issue，不要重新开一个。符合模板后 \`${LABEL}\` 标签会自动移除。`;
+感谢反馈。这个 issue 没有使用仓库的 issue 模板，维护者暂时无法分类处理。如果是 AI 代理（Claude Code、Codex 等）代你提交的，请让它先阅读 [docs/agent-guide.md 中的 File an issue](${base}/blob/main/docs/agent-guide.md#file-an-issue)，再编辑本 issue，按上面任一模板补齐所有必填小节（标题保留英文原文，内容可以用中文）。请直接编辑本 issue，不要重新开一个。符合模板后 \`${LABEL}\` 标签会自动移除。`;
 }
 
 async function api(path, init = {}) {

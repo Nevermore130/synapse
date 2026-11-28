@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Beta and Stable promotions for Poki's iPhone app (docs/release-channels.md).
+"""Beta and Stable promotions for Synapse's iPhone app (docs/release-channels.md).
 
 A promotion moves one already-built IPA up a channel without rebuilding it:
   alpha  app-0.3.0-alpha.712  ->  beta    app-0.3.0-beta.1  (prerelease)
@@ -74,8 +74,8 @@ def propose(channel, src=None, override=None):
     rec = {"channel": channel, "proposed": now().strftime("%Y-%m-%dT%H:%M:%SZ")}
     if channel == "beta":
         if not src:
-            ipa = next(n for n in gh("release", "view", "app-alpha-latest", "--json", "assets", "--jq", ".assets[].name").splitlines() if n.startswith("Poki-external-") and n.endswith(".ipa"))
-            stem = ipa[len("Poki-external-"):-len(".ipa")]
+            ipa = next(n for n in gh("release", "view", "app-alpha-latest", "--json", "assets", "--jq", ".assets[].name").splitlines() if n.startswith("Synapse-external-") and n.endswith(".ipa"))
+            stem = ipa[len("Synapse-external-"):-len(".ipa")]
             src = "app-{}-alpha.{}".format(*stem.rsplit("-", 1))
         m = re.fullmatch(r"app-(\d+\.\d+\.\d+)-alpha\.(\d+)", src)
         if not m:
@@ -86,7 +86,7 @@ def propose(channel, src=None, override=None):
         k = 1 + max([int(t.rsplit(".", 1)[1]) for t in taken], default=0)
         label = f"{version}-beta.{k}"
         if tag_exists(f"app-{version}"):
-            sys.exit(f"Poki {version} is already Stable; a beta of it would never be offered. Promote a newer alpha.")
+            sys.exit(f"Synapse {version} is already Stable; a beta of it would never be offered. Promote a newer alpha.")
         rec.update(version=label, tag=f"app-{label}", base_version=version, build=build, source=src, sha=tag_sha(src))
         # Later alphas must sort above this beta, so main moves on to the next version.
         current = VERSION_FILE.read_text().strip()

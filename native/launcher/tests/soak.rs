@@ -15,7 +15,7 @@ use std::{
 };
 
 fn pairing_file(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("poki-soak-{}-{name}.plist", std::process::id()));
+    let path = std::env::temp_dir().join(format!("synapse-soak-{}-{name}.plist", std::process::id()));
     std::fs::write(&path, RpPairingFile::generate("Synapse").to_bytes()).unwrap();
     path
 }

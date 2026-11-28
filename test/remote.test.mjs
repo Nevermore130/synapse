@@ -8,7 +8,7 @@ test('Remote screen capture survives observation cancellation and daemon restart
   const f = await fixture(t, { beforeStart: async dir => {
     await mkdir(join(dir, 'state'));
     await writeFile(join(dir, 'state/remote-devices.json'), JSON.stringify([{ id: 'remote-phone', config_path: join(dir, 'remote.json') }]));
-    await writeFile(join(dir, 'build/poki-native'), `#!/usr/bin/env node
+    await writeFile(join(dir, 'build/synapse-native'), `#!/usr/bin/env node
 import { createInterface } from 'node:readline';
 import { createServer } from 'node:net';
 import { appendFileSync, copyFileSync, existsSync, writeFileSync } from 'node:fs';

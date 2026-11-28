@@ -1,8 +1,8 @@
 // PokiLauncher: gets the WebDriverAgent runner up on this phone and keeps it up; pairs the phone with
 // itself (iOS 27). docs/ios-core.md §3. Every string passed in is UTF-8 and only read during the call;
 // event strings are valid only during the callback, which runs on a launcher thread.
-#ifndef POKI_LAUNCHER_H
-#define POKI_LAUNCHER_H
+#ifndef SYNAPSE_LAUNCHER_H
+#define SYNAPSE_LAUNCHER_H
 
 #include <stdbool.h>
 #include <stdint.h>

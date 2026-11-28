@@ -2,18 +2,18 @@ import CryptoKit
 import Foundation
 
 /// What Synapse and the installer on the Mac (`bin/install-iphone.mjs`) tell each other through Synapse's
-/// container, Documents/PokiSetup/, which Synapse Setup or Xcode's devicectl reach over USB:
-/// - `poki-hello.json` (`poki.hello/1`), written by Synapse whenever it runs: its version (a new one is
+/// container, Documents/SynapseSetup/, which Synapse Setup or Xcode's devicectl reach over USB:
+/// - `synapse-hello.json` (`synapse.hello/1`), written by Synapse whenever it runs: its version (a new one is
 ///   the installer's sign that Synapse is open), the public half of a key this phone made for a model
 ///   key, the key it last took, and whether the local connection answers, with one sentence for the
 ///   person when it does not. Nothing in it is secret.
-/// - `model-key.json` (`poki.model-key/1`), written by the installer: a model key sealed to that public
+/// - `model-key.json` (`synapse.model-key/1`), written by the installer: a model key sealed to that public
 ///   key (`ModelKeySeal`). Synapse takes it once, deletes it and makes a new key pair.
 enum PokiHandoff {
     static var folder: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("PokiSetup", isDirectory: true)
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("SynapseSetup", isDirectory: true)
     }
-    static var helloFile: URL { folder.appendingPathComponent("poki-hello.json") }
+    static var helloFile: URL { folder.appendingPathComponent("synapse-hello.json") }
     static var sealedKeyFile: URL { folder.appendingPathComponent("model-key.json") }
 
     private static let keyAccount = "handoff.model-key"
@@ -83,7 +83,7 @@ enum PokiHandoff {
         let offer: [String: String] = ["kem": ModelKeySeal.kem, "public_key": key.publicKey.x963Representation.base64URL, "key_id": ModelKeySeal.keyID(key.publicKey)]
         var loopback: [String: Any] = ["working": loopbackWorking]
         if !loopbackWorking { loopback["say"] = loopbackSay ?? "" }
-        var hello: [String: Any] = ["schema": "poki.hello/1", "model_key": offer, "loopback": loopback]
+        var hello: [String: Any] = ["schema": "synapse.hello/1", "model_key": offer, "loopback": loopback]
         hello["version"] = info?["CFBundleShortVersionString"] as? String ?? "?"
         hello["build"] = info?["CFBundleVersion"] as? String ?? "?"
         if let update = PokiUpdateInfo.read(app: .main, channelFile: AppFiles.support.appendingPathComponent("signer/state/channel.json"), requestFile: folder.appendingPathComponent("update-request.json")) {

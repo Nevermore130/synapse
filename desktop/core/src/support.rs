@@ -17,7 +17,7 @@ pub struct Bundle {
 
 pub async fn build(phone: Option<&crate::device::Phone>, out_dir: &std::path::Path) -> Result<Bundle> {
     let stamp = time::OffsetDateTime::now_utc().format(&time::macros::format_description!("[year][month][day]-[hour][minute][second]")).unwrap_or_default();
-    let path = out_dir.join(format!("poki-setup-support-{stamp}.zip"));
+    let path = out_dir.join(format!("synapse-setup-support-{stamp}.zip"));
     let file = std::fs::File::create(&path)?;
     let mut zip = zip::ZipWriter::new(file);
     let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
@@ -65,7 +65,7 @@ pub async fn build(phone: Option<&crate::device::Phone>, out_dir: &std::path::Pa
         if let Ok(Some(rec)) = crate::keeper::get(&phone.udid) {
             if let Ok(files) = crate::device::logs::poki_log_files(phone, &rec.bundle_id).await {
                 for (name, bytes) in files {
-                    add(&mut zip, &format!("phone/poki-logs/{name}"), &bytes)?;
+                    add(&mut zip, &format!("phone/synapse-logs/{name}"), &bytes)?;
                 }
             }
         }

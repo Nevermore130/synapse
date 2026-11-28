@@ -5,7 +5,7 @@ use crate::{Error, Result, Reporter};
 use serde::{Deserialize, Serialize};
 
 pub const WORKER_JS: &str = include_str!("../../../deploy/cf-relay/worker.js");
-pub const SCRIPT_NAME: &str = "poki-relay";
+pub const SCRIPT_NAME: &str = "synapse-relay";
 pub const COMPATIBILITY_DATE: &str = "2025-10-01";
 const API: &str = "https://api.cloudflare.com/client/v4";
 
@@ -49,7 +49,7 @@ fn relay_for() -> crate::release::RelayFor {
     }
 }
 
-/// The relay code to deploy: `poki-relay-worker.js` from the release of the Synapse on the iPhone
+/// The relay code to deploy: `synapse-relay-worker.js` from the release of the Synapse on the iPhone
 /// (else the newest on the chosen channel), checked against that release's SHA256SUMS; the copy
 /// built into this app when no release has one or GitHub can't be reached.
 pub async fn worker_code() -> (String, String) {
@@ -81,7 +81,7 @@ pub fn sha256_hex(s: &str) -> String {
 #[derive(Debug, Clone, Serialize)]
 pub struct WorkerStatus {
     pub source: String,
-    /// The worker.js to deploy by hand (the release's `poki-relay-worker.js`, or the source folder).
+    /// The worker.js to deploy by hand (the release's `synapse-relay-worker.js`, or the source folder).
     pub download_url: String,
     /// DEPLOY.md, the steps for deploying it by hand.
     pub guide_url: String,
@@ -270,7 +270,7 @@ mod tests {
     fn worker_is_bundled() {
         assert!(super::WORKER_JS.contains("DeviceRelay"));
         assert!(super::WORKER_JS.len() > 10_000);
-        assert_eq!(super::phone_link("https://poki-relay.me.workers.dev"), "synapse://setup?relay=https%3A%2F%2Fpoki-relay.me.workers.dev");
+        assert_eq!(super::phone_link("https://synapse-relay.me.workers.dev"), "synapse://setup?relay=https%3A%2F%2Fsynapse-relay.me.workers.dev");
     }
 }
 

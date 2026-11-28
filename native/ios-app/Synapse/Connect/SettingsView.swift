@@ -190,7 +190,7 @@ struct RelayView: View {
     var body: some View {
         ConsoleForm {
             Section {
-                TextField("https://poki-relay.you.workers.dev", text: $text)
+                TextField("https://synapse-relay.you.workers.dev", text: $text)
                     .font(.body.monospaced())
                     .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .focused($focused)
@@ -199,7 +199,7 @@ struct RelayView: View {
                 SettingsHeader("Relay Address")
             } footer: {
                 if rejected {
-                    Text("That is not a relay address. Enter the address deploy.sh printed, such as https://poki-relay.you.workers.dev.").foregroundStyle(Tint.red)
+                    Text("That is not a relay address. Enter the address deploy.sh printed, such as https://synapse-relay.you.workers.dev.").foregroundStyle(Tint.red)
                 } else {
                     Text("Synapse has no default relay. Deploy your own to your Cloudflare account with deploy/cf-relay/deploy.sh from the Synapse repository, then enter the address it prints. Screenshots and taps pass only through that relay.")
                 }

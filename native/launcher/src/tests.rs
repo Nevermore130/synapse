@@ -9,7 +9,7 @@ use std::{
 };
 
 fn temp(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("poki-launcher-{}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("synapse-launcher-{}-{name}", std::process::id()))
 }
 
 fn wait_for(events: &Arc<Mutex<Vec<Value>>>, seconds: u64, check: impl Fn(&[Value]) -> bool) -> bool {
@@ -36,7 +36,7 @@ fn standalone_runner_listens_only_on_the_phone_loopback() {
     let mut environment = plist::Dictionary::new();
     environment.insert("USE_IP".into(), "0.0.0.0".into());
     launch::secure_runner_environment(&mut environment);
-    assert_eq!(environment.get("POKI_LAUNCHER").and_then(plist::Value::as_string), Some("1"));
+    assert_eq!(environment.get("SYNAPSE_LAUNCHER").and_then(plist::Value::as_string), Some("1"));
     assert_eq!(environment.get("USE_IP").and_then(plist::Value::as_string), Some("127.0.0.1"));
 }
 

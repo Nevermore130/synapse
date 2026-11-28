@@ -1007,7 +1007,7 @@ final class RelayTests: XCTestCase {
         let hello = try JSON.parse(socket.sent[0])
         XCTAssertEqual(hello["t"], "hello")
         XCTAssertEqual(hello["access"], ["abc123"])
-        var signed = Data("poki-relay-v1:\(label):".utf8)
+        var signed = Data("synapse-relay-v1:\(label):".utf8)
         signed.append(nonce)
         XCTAssertEqual(hello["sig"]?.string, try FakeKey().sign(signed).base64EncodedString())
 
@@ -1027,7 +1027,7 @@ final class RelayTests: XCTestCase {
 
     func testTheRelayAddressThePersonEntersDecidesWhereThePhoneDials() {
         let entered: [(String, String?, String?)] = [
-            ("poki-relay.you.workers.dev", "wss://poki-relay.you.workers.dev/v1", "https://poki-relay.you.workers.dev/v1"),
+            ("synapse-relay.you.workers.dev", "wss://synapse-relay.you.workers.dev/v1", "https://synapse-relay.you.workers.dev/v1"),
             (" https://Relay.Example.com/v1/ ", "wss://relay.example.com/v1", "https://relay.example.com/v1"),
             ("http://127.0.0.1:8787", "ws://127.0.0.1:8787/v1", "http://127.0.0.1:8787/v1"),
             ("https://relay.example.com/other", nil, nil),

@@ -61,7 +61,7 @@ Includes every entry in `package-lock.json`. Optional and platform-specific entr
 
 ## Rust packages
 
-The usage column identifies the normal/build dependency graph for `poki-native` and the separately built upstream `idevice-tools` package on `aarch64-apple-darwin`. This includes `idevice_id`, another binary from that upstream package. `iOS launcher` marks the graph of PokiLauncher (`native/launcher`) on `aarch64-apple-ios`, which the iPhone app ships. Other targets, optional features and development-only dependencies can resolve additional packages; the lockfiles remain authoritative for them.
+The usage column identifies the normal/build dependency graph for `synapse-native` and the separately built upstream `idevice-tools` package on `aarch64-apple-darwin`. This includes `idevice_id`, another binary from that upstream package. `iOS launcher` marks the graph of PokiLauncher (`native/launcher`) on `aarch64-apple-ios`, which the iPhone app ships. Other targets, optional features and development-only dependencies can resolve additional packages; the lockfiles remain authoritative for them.
 
 The checked graphs are produced without building or operating a device:
 
@@ -337,7 +337,7 @@ Versions below are the contents of `@img/sharp-libvips-darwin-arm64` 1.2.4 `vers
 | libxml2 | 2.15.1 | MIT | [gitlab.gnome.org/GNOME/libxml2](https://gitlab.gnome.org/GNOME/libxml2) |
 | zlib-ng | 2.2.5 | zlib license | [github.com/zlib-ng/zlib-ng](https://github.com/zlib-ng/zlib-ng) |
 
-The same pinned build references patches from [kleisauke’s GLib patch](https://gist.github.com/kleisauke/284d685efa00908da99ea6afbaaf39ae), [m-ab-s/aom](https://github.com/m-ab-s/aom/commit/6d2b7f71b98bfa28e372b1f2d85f137280bdb3de), [google/highway](https://github.com/google/highway/commit/ad48f2bf298bac247288c8399a5c0e9a40ed8246), [lovell’s libvips patch](https://gist.github.com/lovell/313a6901e9db1bf285f2a1f1180499e4), and [libvips/build-win64-mxe](https://github.com/libvips/build-win64-mxe/blob/v8.17.3/build/patches/vips-8-heifsave-disable-hbr-support.patch). These are source references for the upstream bundle build; Poki does not apply them or rebuild that bundle.
+The same pinned build references patches from [kleisauke’s GLib patch](https://gist.github.com/kleisauke/284d685efa00908da99ea6afbaaf39ae), [m-ab-s/aom](https://github.com/m-ab-s/aom/commit/6d2b7f71b98bfa28e372b1f2d85f137280bdb3de), [google/highway](https://github.com/google/highway/commit/ad48f2bf298bac247288c8399a5c0e9a40ed8246), [lovell’s libvips patch](https://gist.github.com/lovell/313a6901e9db1bf285f2a1f1180499e4), and [libvips/build-win64-mxe](https://github.com/libvips/build-win64-mxe/blob/v8.17.3/build/patches/vips-8-heifsave-disable-hbr-support.patch). These are source references for the upstream bundle build; Synapse does not apply them or rebuild that bundle.
 
 The upstream notices also name libnsgif (MIT), but this macOS arm64 package does not report a libnsgif version. Its notice is retained without claiming it is present in the checked bundle.
 

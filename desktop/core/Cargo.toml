@@ -1,11 +1,15 @@
 [package]
-name = "poki-setup-core"
+name = "synapse-setup-core"
 description = "Everything Synapse Setup does: the phone over USB or Wi-Fi, the Apple account, signing, keeping Synapse alive, relay and MCP links, logs."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 repository.workspace = true
+
+# The name the code uses: identifiers stay as they are (scripts/fork/rebrand.py).
+[lib]
+name = "poki_setup_core"
 
 [dependencies]
 tokio.workspace = true

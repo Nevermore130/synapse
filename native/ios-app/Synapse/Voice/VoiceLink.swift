@@ -95,8 +95,8 @@ final class VoiceLink: NSObject, VoiceConnection, RTCPeerConnectionDelegate, RTC
                 try av.setActive(true)
                 session.audioSessionDidActivate(av)
             }
-            let mic = factory.audioTrack(with: factory.audioSource(with: constraints), trackId: "poki-mic")
-            peer.add(mic, streamIds: ["poki-voice"])
+            let mic = factory.audioTrack(with: factory.audioSource(with: constraints), trackId: "synapse-mic")
+            peer.add(mic, streamIds: ["synapse-voice"])
         } else {
             let receiveOnly = RTCRtpTransceiverInit()
             receiveOnly.direction = .recvOnly

@@ -19,7 +19,7 @@ setvbuf(stdout, nil, _IOLBF, 0)
 }
 
 let environment = ProcessInfo.processInfo.environment
-let url = URL(string: environment["POKI_WDA_URL"] ?? "http://127.0.0.1:8100")!
+let url = URL(string: environment["SYNAPSE_WDA_URL"] ?? "http://127.0.0.1:8100")!
 let udid = environment["UDID"] ?? "booted"
 
 final class Host: CoreHost, @unchecked Sendable {
@@ -39,7 +39,7 @@ final class Host: CoreHost, @unchecked Sendable {
     /// The simulator's own screenshot, as the launcher's DVT screenshot on a phone: a path to a
     /// picture that a wedged app cannot block.
     func screenshotWithoutRunner() async -> Data? {
-        let path = NSTemporaryDirectory() + "poki-gym-\(UUID().uuidString).png"
+        let path = NSTemporaryDirectory() + "synapse-gym-\(UUID().uuidString).png"
         let began = Date()
         sh(["xcrun", "simctl", "io", udid, "screenshot", path])
         defer { try? FileManager.default.removeItem(atPath: path) }
@@ -48,11 +48,11 @@ final class Host: CoreHost, @unchecked Sendable {
         return data
     }
     /// As the app's launcher: PokiCore asks once the runner stops answering; the start script brings
-    /// WebDriverAgent back (POKI_WDA_START), at most once every 20 s.
+    /// WebDriverAgent back (SYNAPSE_WDA_START), at most once every 20 s.
     private let lock = NSLock()
     private var lastRestart = Date.distantPast
     func restartRunner() {
-        guard let script = environment["POKI_WDA_START"] else { return }
+        guard let script = environment["SYNAPSE_WDA_START"] else { return }
         let due = lock.withLock { () -> Bool in
             guard Date().timeIntervalSince(lastRestart) > 20 else { return false }
             lastRestart = Date(); return true
@@ -92,11 +92,11 @@ var session: String?
         let pictures = (reply["result"]?["content"]?.array ?? []).filter { $0["type"]?.string == "image" }.compactMap { $0["data"]?.string.flatMap { Data(base64Encoded: $0) } }
         return (text, pictures)
     }, log: { print($0) })
-    env.pictures = environment["POKI_PICTURES"].map { URL(fileURLWithPath: $0) }
+    env.pictures = environment["SYNAPSE_PICTURES"].map { URL(fileURLWithPath: $0) }
     env.shell = { args in await Task.detached { sh(args) }.value }
     env.udid = udid
     env.runnerBundle = environment["WDA_BUNDLE"] ?? "com.facebook.WebDriverAgentRunner.xctrunner"
-    env.canRestartRunner = environment["POKI_WDA_START"] != nil
+    env.canRestartRunner = environment["SYNAPSE_WDA_START"] != nil
     env.rawTree = {
         guard let raw = try? await URLSession.shared.data(from: url.appendingPathComponent("source").appending(queryItems: [URLQueryItem(name: "format", value: "xml")])).0 else { return nil }
         return (try? JSON.parse(raw))?["value"]?.string
@@ -109,7 +109,7 @@ var session: String?
 
 let scorecard = await makeScorecard()
 
-_ = await rpc("initialize", ["protocolVersion": "2025-06-18", "capabilities": .object([:]), "clientInfo": ["name": "poki-gym-check", "version": "1"]])
+_ = await rpc("initialize", ["protocolVersion": "2025-06-18", "capabilities": .object([:]), "clientInfo": ["name": "synapse-gym-check", "version": "1"]])
 await scorecard.run()
 let report = await scorecard.report
 print(report)

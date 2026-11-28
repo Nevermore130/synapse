@@ -93,7 +93,7 @@ fn select_update_certificate(certificates: Vec<Certificate>, fingerprint: &str) 
 }
 
 /// A throwaway identity with a self-signed "Apple Development" certificate, for checking the
-/// signing pipeline without an Apple Account (`poki-setup selftest-sign`). iOS won't trust it.
+/// signing pipeline without an Apple Account (`synapse-setup selftest-sign`). iOS won't trust it.
 pub fn self_signed(team: &str) -> Result<Identity> {
     let mut rng = rand::thread_rng();
     let key = RsaPrivateKey::new(&mut rng, 2048).map_err(|e| Error::msg(format!("could not make a key: {e}")))?;
@@ -358,7 +358,7 @@ fn machine_id() -> Result<String> {
 }
 
 pub fn hostname() -> String {
-    if let Ok(name) = std::env::var("POKI_DEVICE_NAME") {
+    if let Ok(name) = std::env::var("SYNAPSE_DEVICE_NAME") {
         if !name.trim().is_empty() {
             return name;
         }

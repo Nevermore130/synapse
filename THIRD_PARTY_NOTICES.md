@@ -2,7 +2,7 @@
 
 Synapse is a fork of [Poki](https://github.com/JosssphZhou/poki), copyright (c) 2026 Joseph Zhou (周瑟夫) and Poki's contributors. The root AGPL-3.0-only license covers Poki's original code and the changes this fork makes to it. Poki's brand assets, including the Poki bear, are not covered by that license and are not part of this fork; see [BRAND.md](BRAND.md). Third-party code retains its respective copyright notices and license terms.
 
-The notices below are Poki's, with their paths brought up to date. Where one says what Poki changed in a work, the change was made upstream and this fork carries it.
+The notices below are Poki's, with their paths brought up to date. Where one says what Poki changed in a work, the change was made upstream and this fork carries it. Where one names a part of Poki (Poki MCP, the Poki app, Poki Setup), that part is in this repository under Synapse's name.
 
 ## idevice
 
@@ -34,8 +34,8 @@ The optional `bin/setup-channels` command downloads the unmodified [BlueBubbles 
 
 The on-phone runner is built from [appium/WebDriverAgent](https://github.com/appium/WebDriverAgent) v16.15.3 (commit `02cb92f0e93c8b021443bcbb8eeb80932c113220`), vendored as a git submodule at [native/ios-runner/WebDriverAgent](native/ios-runner/WebDriverAgent). WebDriverAgent is BSD-3-Clause licensed (Copyright (c) 2015-present, Facebook, Inc.); its complete license is in the submodule's [LICENSE](https://github.com/appium/WebDriverAgent/blob/02cb92f0e93c8b021443bcbb8eeb80932c113220/LICENSE) and is shipped unchanged with the source. The submodule itself is not edited. Poki changes WebDriverAgent's code and the built runner app at build time, in three places:
 
-- [native/ios-runner/patches/wda-poki-runner.patch](native/ios-runner/patches/wda-poki-runner.patch) modifies `WebDriverAgentRunner/UITestingUITests.m`. The runner's test starts WebDriverAgent's server only when the Poki launcher sets `POKI_LAUNCHER`, and while it runs it shows a "Poki is using this iPhone" screen. The build applies the patch before `xcodebuild` (`.github/workflows/ios-runner.yml`). The file keeps its original copyright header.
-- [native/ios-runner/host](native/ios-runner/host) builds PokiRunnerHost, a library that `install.sh` adds to the built runner app and loads before XCTRunner's own code. Opened by hand, the runner then starts no test and sends people to Poki.
+- [native/ios-runner/patches/wda-synapse-runner.patch](native/ios-runner/patches/wda-synapse-runner.patch) (upstream's `wda-poki-runner.patch`) modifies `WebDriverAgentRunner/UITestingUITests.m`. The runner's test starts WebDriverAgent's server only when the launcher sets `SYNAPSE_LAUNCHER`, and while it runs it shows a "Synapse is using this iPhone" screen. This fork changed the lines the patch adds, and only those: the name on that screen, the link that opens the app and the name of the launcher's setting, which upstream calls `POKI_LAUNCHER`. The build applies the patch before `xcodebuild` (`.github/workflows/ios-runner.yml`). The file keeps its original copyright header.
+- [native/ios-runner/host](native/ios-runner/host) builds PokiRunnerHost, a library that `install.sh` adds to the built runner app and loads before XCTRunner's own code. Opened by hand, the runner then starts no test and sends people to the app.
 - [native/ios-runner/branding](native/ios-runner/branding) replaces the built app's icon, display name and launch screen.
 
 ## WebRTC

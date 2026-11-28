@@ -1,12 +1,12 @@
 name: Phone task did not finish
-description: Poki ran but could not complete a real task in a specific app (blocked screen, wrong target, would not stop).
+description: Synapse ran but could not complete a real task in a specific app (blocked screen, wrong target, would not stop).
 labels: [task-failure]
 body:
   - type: markdown
     attributes:
       value: |
         Use this when the tools work but a task in a particular app fails. Crashes and tool errors go in a bug report.
-        Remove account names, messages, payment details, and other private screen contents. Agents filing for a user: read [AGENTS.md](https://github.com/JosssphZhou/poki/blob/main/AGENTS.md#file-an-issue).
+        Remove account names, messages, payment details, and other private screen contents. Agents filing for a user: read [docs/agent-guide.md](https://github.com/Nevermore130/synapse/blob/main/docs/agent-guide.md#file-an-issue).
   - type: textarea
     id: task
     attributes:
@@ -18,7 +18,7 @@ body:
     id: where
     attributes:
       label: Where it stopped
-      description: The screen it got stuck on, and what Poki did or reported there.
+      description: The screen it got stuck on, and what Synapse did or reported there.
     validations:
       required: true
   - type: dropdown
@@ -26,17 +26,17 @@ body:
     attributes:
       label: Driven by
       options:
-        - Poki Agent (terminal)
-        - Poki Agent over iMessage or Telegram
+        - Synapse Agent (terminal)
+        - Synapse Agent over iMessage or Telegram
         - Another MCP client (Claude Code, Codex, ...)
-        - Poki iPhone app
+        - Synapse iPhone app
     validations:
       required: true
   - type: input
     id: versions
     attributes:
       label: Versions
-      description: Poki version and commit or app build, the model, the connection, iPhone model, and iOS.
+      description: Synapse version and commit or app build, the model, the connection, iPhone model, and iOS.
       placeholder: 0.1.1 f4fd51e, gpt-6.1, USB, iPhone 15 Pro, iOS 27.3
     validations:
       required: true

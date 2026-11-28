@@ -58,7 +58,7 @@ pub async fn ensure(reporter: &Reporter) -> Result<(PathBuf, String)> {
     let partial = dir.with_extension("partial");
     let _ = std::fs::remove_dir_all(&partial);
     std::fs::create_dir_all(&partial)?;
-    let client = reqwest::Client::builder().user_agent(concat!("PokiSetup/", env!("CARGO_PKG_VERSION"))).build()?;
+    let client = reqwest::Client::builder().user_agent(concat!("SynapseSetup/", env!("CARGO_PKG_VERSION"))).build()?;
     for (i, name) in FILES.iter().enumerate() {
         reporter.part("ddi", i as f64 / FILES.len() as f64, Some(format!("Downloading {name}")));
         let res = client.get(format!("{MIRROR}/{name}")).send().await?;

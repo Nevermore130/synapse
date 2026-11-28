@@ -89,7 +89,7 @@ struct SetupView: View {
         switch step {
         case .runner:
             InstructionsCard(lines: [
-                "Install **Synapse Runner** (poki-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse.",
+                "Install **Synapse Runner** (synapse-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse.",
                 "Open **Settings › General › VPN & Device Management**, tap your Apple ID, then tap **Trust**.",
                 "Don’t open Synapse Runner yourself. Synapse starts it when an agent needs this iPhone.",
             ])
@@ -784,7 +784,7 @@ struct SetupStepPage: View {
     private var lines: [String] {
         switch step {
         case .runner: [
-            "Install **Synapse Runner** (poki-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse.",
+            "Install **Synapse Runner** (synapse-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse.",
             "Open **Settings › General › VPN & Device Management**, tap your Apple ID, then tap **Trust**.",
             "Don’t open Synapse Runner yourself. Synapse starts it when an agent needs this iPhone.",
         ]
@@ -849,7 +849,7 @@ struct SetupStepPage: View {
         switch step {
         case .runner:
             InstructionsCard(lines: [
-                "Install **Synapse Runner** (poki-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse.",
+                "Install **Synapse Runner** (synapse-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse.",
                 "Open **Settings › General › VPN & Device Management**, tap your Apple ID, then tap **Trust**.",
                 "Don’t open Synapse Runner yourself. Synapse starts it when an agent needs this iPhone.",
             ])

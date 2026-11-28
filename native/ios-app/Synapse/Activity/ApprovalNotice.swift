@@ -115,7 +115,7 @@ enum PairingNotice {
 /// Activity to pop up: dismissed, off in Settings, or Synapse turned on from the background, where iOS does
 /// not let an app start one. A time-sensitive banner instead.
 enum AttentionNotice {
-    static let id = "poki-attention"
+    static let id = "synapse-attention"
     @MainActor static func post(title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title

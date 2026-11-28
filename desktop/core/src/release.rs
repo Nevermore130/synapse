@@ -69,7 +69,7 @@ struct GhAsset {
     pin: Option<Pin>,
 }
 
-pub fn repo() -> String { std::env::var("POKI_RELEASE_REPO").unwrap_or_else(|_| configured_repo()) }
+pub fn repo() -> String { std::env::var("SYNAPSE_RELEASE_REPO").unwrap_or_else(|_| configured_repo()) }
 
 fn configured_repo() -> String {
     serde_json::from_str::<Publisher>(include_str!("../../../config/release-source.json")).map(|p| p.github_repository).unwrap_or_default()
@@ -201,7 +201,7 @@ pub fn set_channel(_channel: Channel) -> Result<()> {
 }
 
 fn client() -> Result<reqwest::Client> {
-    Ok(reqwest::Client::builder().user_agent(format!("PokiSetup/{}", crate::VERSION)).timeout(std::time::Duration::from_secs(600)).build()?)
+    Ok(reqwest::Client::builder().user_agent(format!("SynapseSetup/{}", crate::VERSION)).timeout(std::time::Duration::from_secs(600)).build()?)
 }
 
 const NO_RELEASE_SOURCE: &str = "This build of Synapse has no release source, so it cannot look for updates. Name one in config/release-source.json and build again.";
@@ -324,7 +324,7 @@ pub async fn channels() -> Result<Vec<ChannelInfo>> {
 
 /// Synapse Setup's own update on the chosen channel. Any release on the channel can carry it (an
 /// `ios-*` release with the desktop apps attached, or a `desktop-*` one): the asset for this
-/// platform, `PokiSetup-<version>-<build>-macos.dmg` or `PokiSetup-<version>-<build>-windows-x64-setup.exe`.
+/// platform, `SynapseSetup-<version>-<build>-macos.dmg` or `SynapseSetup-<version>-<build>-windows-x64-setup.exe`.
 #[derive(Debug, Clone, Serialize)]
 pub struct UpdateInfo {
     pub current: String,
@@ -352,7 +352,7 @@ fn platform_suffix() -> &'static str {
 
 /// The version in a Synapse Setup installer's name, for this platform.
 fn desktop_asset_version(name: &str, suffix: &str) -> Option<String> {
-    let v = name.strip_prefix("PokiSetup-")?.strip_suffix(suffix)?;
+    let v = name.strip_prefix("SynapseSetup-")?.strip_suffix(suffix)?;
     (!v.is_empty() && v.chars().next()?.is_ascii_digit()).then(|| v.to_string())
 }
 
@@ -453,7 +453,7 @@ fn install_in_place(dmg: &std::path::Path) -> Result<()> {
     let exe = std::env::current_exe()?;
     let bundle = exe.ancestors().nth(3).filter(|p| p.extension().map(|e| e == "app").unwrap_or(false))
         .ok_or_else(|| Error::msg("Synapse Setup is not running from an app bundle."))?.to_path_buf();
-    let mount = std::env::temp_dir().join(format!("poki-setup-update-{}", std::process::id()));
+    let mount = std::env::temp_dir().join(format!("synapse-setup-update-{}", std::process::id()));
     std::fs::create_dir_all(&mount)?;
     let st = Command::new("/usr/bin/hdiutil").args(["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint"]).arg(&mount).arg(dmg).status()?;
     if !st.success() {
@@ -611,7 +611,7 @@ pub async fn fetch(release: &Release, reporter: &Reporter) -> Result<(PathBuf, O
     Ok((ipa, signing))
 }
 
-const RELAY_ASSET: &str = "poki-relay-worker.js";
+const RELAY_ASSET: &str = "synapse-relay-worker.js";
 
 /// Which Synapse the relay has to match: the release it was installed from, or its version and build
 /// (for an IPA file picked by hand, found by the release's `Synapse-external-<version>-<build>.ipa`).
@@ -622,7 +622,7 @@ pub struct RelayFor {
     pub build: Option<String>,
 }
 
-/// The relay Worker (`poki-relay-worker.js`) of the release matching that Synapse, checked against
+/// The relay Worker (`synapse-relay-worker.js`) of the release matching that Synapse, checked against
 /// the release's SHA256SUMS. Without a match (or with nothing to match), the newest one on the
 /// chosen channel, stepping down like Synapse's own releases. None when no release carries one.
 pub async fn relay_worker(want: &RelayFor) -> Result<Option<(String, String, String)>> {
@@ -776,10 +776,10 @@ mod tests {
         let ipa_result = fetch(&selected, &Reporter::silent()).await;
         let dir = paths::cache_dir().unwrap().join("updates");
         std::fs::create_dir_all(&dir).unwrap();
-        let installer = dir.join("PokiSetup-0.3.0-700-macos.dmg");
+        let installer = dir.join("SynapseSetup-0.3.0-700-macos.dmg");
         std::fs::write(&installer, b"existing installer").unwrap();
         let info = UpdateInfo { current: "0.2.2-1".into(), latest: Some("0.3.0-700".into()), url: None,
-            asset_url: Some(server.url("/file")), asset_name: Some("PokiSetup-0.3.0-700-macos.dmg".into()),
+            asset_url: Some(server.url("/file")), asset_name: Some("SynapseSetup-0.3.0-700-macos.dmg".into()),
             newer: true, channel: Channel::Beta, sums_url: None, source: ReleaseSource::Github,
             source_notice: None, tag: Some(selected.tag), asset_pin: None };
         let desktop_result = fetch_desktop_update(info, &Reporter::silent()).await;
@@ -886,11 +886,11 @@ mod tests {
     #[test]
     fn desktop_installer_found_on_any_release() {
         let mut ios = gh("ios-prealpha-0.2.8-441", true, "2026-11-08T08:00:00Z", Some("Synapse-external-0.2.8-441.ipa"));
-        ios.assets.push(GhAsset { name: "PokiSetup-0.2.1-300-macos.dmg".into(), browser_download_url: "https://x/dmg".into(), pin: None });
-        ios.assets.push(GhAsset { name: "PokiSetup-0.2.1-300-windows-x64-setup.exe".into(), browser_download_url: "https://x/exe".into(), pin: None });
+        ios.assets.push(GhAsset { name: "SynapseSetup-0.2.1-300-macos.dmg".into(), browser_download_url: "https://x/dmg".into(), pin: None });
+        ios.assets.push(GhAsset { name: "SynapseSetup-0.2.1-300-windows-x64-setup.exe".into(), browser_download_url: "https://x/exe".into(), pin: None });
         let list = vec![ios];
         let (_, a, v) = pick_desktop(&list, Channel::Stable, "-macos.dmg").unwrap();
-        assert_eq!((a.name.as_str(), v.as_str()), ("PokiSetup-0.2.1-300-macos.dmg", "0.2.1-300"));
+        assert_eq!((a.name.as_str(), v.as_str()), ("SynapseSetup-0.2.1-300-macos.dmg", "0.2.1-300"));
         assert_eq!(pick_desktop(&list, Channel::Beta, "-windows-x64-setup.exe").unwrap().2, "0.2.1-300");
         assert!(version_key("0.2.1-300") > version_key("0.2.1-296"));
         assert!(version_key("0.2.1-300") > version_key("0.2.0"));
@@ -952,7 +952,7 @@ mod tests {
         assert_eq!(pick(&list[4..], Channel::PreAlpha).unwrap().tag, "ios-prealpha-latest");
 
         let mut app = gh("app-alpha-latest", true, "2026-11-09T06:00:00Z", None);
-        app.assets.push(GhAsset { name: "PokiSetup-0.2.2-640-macos.dmg".into(), browser_download_url: "https://x/a".into(), pin: None });
+        app.assets.push(GhAsset { name: "SynapseSetup-0.2.2-640-macos.dmg".into(), browser_download_url: "https://x/a".into(), pin: None });
         assert_eq!(pick_desktop(&[app], Channel::Alpha, "-macos.dmg").unwrap().2, "0.2.2-640");
     }
 
@@ -974,9 +974,9 @@ mod tests {
         assert_eq!(pick(&list, Channel::PreAlpha).unwrap().build, "700");
 
         let mut beta = gh("desktop-v0.3.0-beta.1", true, "2026-11-11T05:00:00Z", None);
-        beta.assets.push(GhAsset { name: "PokiSetup-0.3.0-beta.1-macos.dmg".into(), browser_download_url: "https://x/b".into(), pin: None });
+        beta.assets.push(GhAsset { name: "SynapseSetup-0.3.0-beta.1-macos.dmg".into(), browser_download_url: "https://x/b".into(), pin: None });
         let mut stable = gh("desktop-v0.3.0", false, "2026-11-10T05:00:00Z", None);
-        stable.assets.push(GhAsset { name: "PokiSetup-0.3.0-macos.dmg".into(), browser_download_url: "https://x/s".into(), pin: None });
+        stable.assets.push(GhAsset { name: "SynapseSetup-0.3.0-macos.dmg".into(), browser_download_url: "https://x/s".into(), pin: None });
         let desk = vec![beta, stable];
         assert_eq!(pick_desktop(&desk, Channel::Beta, "-macos.dmg").unwrap().2, "0.3.0");
         assert!(version_key("0.3.0") > version_key("0.3.0-beta.1"));
@@ -988,9 +988,9 @@ mod tests {
 mod update_tests {
     #[test]
     fn checksum_line_for_a_file() {
-        let sums = "aa11  PokiSetup-0.2.1-307-macos.dmg\nBB22 *PokiSetup-0.2.1-307-windows-x64-setup.exe\n";
-        assert_eq!(super::sum_for(sums, "PokiSetup-0.2.1-307-macos.dmg").as_deref(), Some("aa11"));
-        assert_eq!(super::sum_for(sums, "PokiSetup-0.2.1-307-windows-x64-setup.exe").as_deref(), Some("bb22"));
+        let sums = "aa11  SynapseSetup-0.2.1-307-macos.dmg\nBB22 *SynapseSetup-0.2.1-307-windows-x64-setup.exe\n";
+        assert_eq!(super::sum_for(sums, "SynapseSetup-0.2.1-307-macos.dmg").as_deref(), Some("aa11"));
+        assert_eq!(super::sum_for(sums, "SynapseSetup-0.2.1-307-windows-x64-setup.exe").as_deref(), Some("bb22"));
         assert_eq!(super::sum_for(sums, "other"), None);
     }
 }

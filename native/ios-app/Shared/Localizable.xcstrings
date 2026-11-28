@@ -5004,19 +5004,19 @@
         }
       }
     },
-    "Install **Synapse Runner** (poki-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse." : {
+    "Install **Synapse Runner** (synapse-runner-unsigned.ipa) with the same tool and Apple ID you used for Synapse." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用与安装 Synapse 相同的工具和 Apple ID 安装 **Synapse Runner** (poki-runner-unsigned.ipa)。"
+            "value" : "使用与安装 Synapse 相同的工具和 Apple ID 安装 **Synapse Runner** (synapse-runner-unsigned.ipa)。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用與安裝 Synapse 相同的工具和 Apple ID 安裝 **Synapse Runner** (poki-runner-unsigned.ipa)。"
+            "value" : "使用與安裝 Synapse 相同的工具和 Apple ID 安裝 **Synapse Runner** (synapse-runner-unsigned.ipa)。"
           }
         }
       }
@@ -5069,19 +5069,19 @@
         }
       }
     },
-    "Install Synapse Runner (poki-runner-unsigned.ipa) with the same signing tool and Apple ID as Synapse, then trust its developer in Settings → General → VPN & Device Management." : {
+    "Install Synapse Runner (synapse-runner-unsigned.ipa) with the same signing tool and Apple ID as Synapse, then trust its developer in Settings → General → VPN & Device Management." : {
       "extractionState" : "manual",
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用与 Synapse 相同的签名工具和 Apple ID 安装 Synapse Runner（poki-runner-unsigned.ipa），然后在“设置 › 通用 › VPN 与设备管理”中信任它的开发者。"
+            "value" : "用与 Synapse 相同的签名工具和 Apple ID 安装 Synapse Runner（synapse-runner-unsigned.ipa），然后在“设置 › 通用 › VPN 与设备管理”中信任它的开发者。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用與 Synapse 相同的簽名工具和 Apple ID 安裝 Synapse Runner（poki-runner-unsigned.ipa），然後在「設定 › 通用 › VPN 與裝置管理」中信任它的開發者。"
+            "value" : "用與 Synapse 相同的簽名工具和 Apple ID 安裝 Synapse Runner（synapse-runner-unsigned.ipa），然後在「設定 › 通用 › VPN 與裝置管理」中信任它的開發者。"
           }
         }
       }
@@ -12495,24 +12495,24 @@
         }
       }
     },
-    "That is not a relay address. Enter the address deploy.sh printed, such as https://poki-relay.you.workers.dev." : {
+    "That is not a relay address. Enter the address deploy.sh printed, such as https://synapse-relay.you.workers.dev." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请输入 deploy.sh 输出的中转地址，例如 https://poki-relay.you.workers.dev。"
+            "value" : "请输入 deploy.sh 输出的中转地址，例如 https://synapse-relay.you.workers.dev。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請輸入 deploy.sh 輸出的中轉位址，例如 https://poki-relay.you.workers.dev。"
+            "value" : "請輸入 deploy.sh 輸出的中轉位址，例如 https://synapse-relay.you.workers.dev。"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the relay URL printed by deploy.sh, such as https://poki-relay.you.workers.dev."
+            "value" : "Enter the relay URL printed by deploy.sh, such as https://synapse-relay.you.workers.dev."
           }
         }
       }
@@ -15099,24 +15099,24 @@
         }
       }
     },
-    "https://poki-relay.you.workers.dev" : {
+    "https://synapse-relay.you.workers.dev" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "https://poki-relay.you.workers.dev"
+            "value" : "https://synapse-relay.you.workers.dev"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "https://poki-relay.you.workers.dev"
+            "value" : "https://synapse-relay.you.workers.dev"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "https://poki-relay.you.workers.dev"
+            "value" : "https://synapse-relay.you.workers.dev"
           }
         }
       }

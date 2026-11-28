@@ -172,16 +172,16 @@ pub struct SignedBuild {
 }
 
 /// Where Synapse looks for the signing identity Synapse Setup hands over (inside its container).
-pub const SIGNING_IDENTITY_PATH: &str = "Documents/PokiSetup/signing-identity.json";
+pub const SIGNING_IDENTITY_PATH: &str = "Documents/SynapseSetup/signing-identity.json";
 
-/// `poki.signing-identity/1`: what Synapse needs to renew its own signature on the phone.
+/// `synapse.signing-identity/1`: what Synapse needs to renew its own signature on the phone.
 pub fn signing_identity_json(ident: &identity::Identity, apple_id: &str) -> Result<Vec<u8>> {
     use base64::Engine;
     use rsa::pkcs8::{DecodePrivateKey, EncodePrivateKey};
     let key = rsa::RsaPrivateKey::from_pkcs8_der(&ident.key_pkcs8).map_err(|e| Error::msg(e.to_string()))?;
     let pem = key.to_pkcs8_pem(rsa::pkcs8::LineEnding::LF).map_err(|e| Error::msg(e.to_string()))?;
     Ok(serde_json::to_vec_pretty(&serde_json::json!({
-        "schema": "poki.signing-identity/1",
+        "schema": "synapse.signing-identity/1",
         "team_id": ident.team_id,
         "key_pkcs8_pem": pem.as_str(),
         "certificate_serial": ident.certificate.serial_number,
@@ -367,7 +367,7 @@ pub async fn run(signer: &mut Signer, opts: Options, reporter: &Reporter) -> Res
 
     reporter.step("install", "Installing");
     device::install::install_profiles(&phone, &built.profiles, reporter).await?;
-    let existing = device::install::find_apps(&phone, crate::POKI_BUNDLE_ID).await.unwrap_or_default();
+    let existing = device::install::find_apps(&phone, crate::SYNAPSE_BUNDLE_ID).await.unwrap_or_default();
     let upgrade = existing.iter().any(|a| a.bundle_id == built.bundle_id);
     device::install::install_ipa(&phone, &built.ipa, upgrade, reporter).await?;
 

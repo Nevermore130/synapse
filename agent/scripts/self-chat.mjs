@@ -7,19 +7,19 @@ import { join, resolve } from 'node:path';
 import { constants } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { PiSession } from '../pi-session.mjs';
-import { PokiClient } from '../poki-client.mjs';
+import { PokiClient } from '../synapse-client.mjs';
 import { checkDeviceTools } from '../device-preflight.mjs';
 
 const { values } = parseArgs({ options: { config: { type: 'string' }, state: { type: 'string' }, check: { type: 'boolean' } } });
 assert.ok(values.config && values.state, 'Pass --config and --state for this self-chat instance.');
 const privateDir = resolve(values.state);
 const configPath = resolve(values.config);
-process.env.POKI_MCP_STATE_DIR = join(privateDir, 'mcp');
+process.env.SYNAPSE_MCP_STATE_DIR = join(privateDir, 'mcp');
 const config = JSON.parse(await readFile(configPath, 'utf8'));
 const checking = values.check ?? false;
 try { await checkDeviceTools(); }
 catch (error) { console.error(error.message); process.exit(1); }
-for (const name of ['poki-native', 'ocr']) await access(resolve('build', name), constants.X_OK);
+for (const name of ['synapse-native', 'ocr']) await access(resolve('build', name), constants.X_OK);
 const model = new PiSession(config);
 try {
   await model.open();
@@ -51,7 +51,7 @@ try {
   if (!stopping) {
     worker = spawn(process.execPath, ['agent/imessage.mjs', '--config', configPath, '--state', join(privateDir, 'worker'),
       ...(checking ? ['--check'] : [])], { stdio: ['inherit', 'inherit', 'inherit', 'ipc'] });
-    worker.on('message', message => { if (message?.type === 'poki-device-call') deviceUsed = true; });
+    worker.on('message', message => { if (message?.type === 'synapse-device-call') deviceUsed = true; });
     const [code, signal] = await once(worker, 'exit');
     worker = undefined;
     process.exitCode = code ?? (signal === 'SIGTERM' && stopping ? 0 : 1);
